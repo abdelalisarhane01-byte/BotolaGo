@@ -1,0 +1,46 @@
+import React from 'react';
+import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { FantasyScreen } from '../screens/fantasy/FantasyScreen';
+import { CreateTeamScreen } from '../screens/fantasy/CreateTeamScreen';
+import { FixtureDifficultyScreen } from '../screens/fantasy/FixtureDifficultyScreen';
+import { TransferScreen } from '../screens/fantasy/TransferScreen';
+import { ChipsScreen } from '../screens/fantasy/ChipsScreen';
+import { LeaderboardScreen } from '../screens/fantasy/LeaderboardScreen';
+import { LeaguesScreen } from '../screens/fantasy/LeaguesScreen';
+import { TeamNameScreen } from '../screens/fantasy/TeamNameScreen';
+import { HelpRulesScreen } from '../screens/shared/HelpRulesScreen';
+
+export type FantasyStackParamList = {
+  FantasyHub: undefined;
+  CreateTeam: undefined;
+  FixtureDifficulty: undefined;
+  Transfers: undefined;
+  Chips: undefined;
+  Leaderboard: undefined;
+  Leagues: undefined;
+  TeamName: undefined;
+  HelpRules: undefined;
+};
+
+const Stack = createNativeStackNavigator<FantasyStackParamList>();
+
+export function FantasyStack() {
+  return (
+    <Stack.Navigator
+      screenOptions={{
+        headerShown: false,
+        animation: 'slide_from_right',
+      }}
+    >
+      <Stack.Screen name="FantasyHub" component={FantasyScreen} />
+      <Stack.Screen name="CreateTeam" component={CreateTeamScreen} />
+      <Stack.Screen name="FixtureDifficulty" component={FixtureDifficultyScreen} />
+      <Stack.Screen name="Transfers" component={TransferScreen} />
+      <Stack.Screen name="Chips" component={ChipsScreen} />
+      <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
+      <Stack.Screen name="Leagues" component={LeaguesScreen} />
+      <Stack.Screen name="TeamName" component={TeamNameScreen} />
+      <Stack.Screen name="HelpRules" component={HelpRulesScreen} />
+    </Stack.Navigator>
+  );
+}
