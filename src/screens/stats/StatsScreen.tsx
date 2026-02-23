@@ -96,8 +96,8 @@ export function StatsScreen({ navigation }: Props) {
         <View style={[styles.linksCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
           <SectionLink icon="star-outline" label={t('stats.manOfTheMatch')} onPress={() => navigation.navigate('MOTM')} colors={colors} />
           <SectionLink icon="swap-horizontal-outline" label={t('stats.transfers')} onPress={() => navigation.navigate('Transfers')} colors={colors} />
-          <SectionLink icon="help-circle-outline" label={t('stats.quizzes')} onPress={() => navigation.navigate('Quiz')} colors={colors} />
-          <SectionLink icon="football-outline" label={t('stats.setPieceTakers')} onPress={() => navigation.navigate('SetPieceTakers')} colors={colors} />
+          <SectionLink icon="star-outline" label={t('stats.ratings')} onPress={() => navigation.navigate('Ratings')} colors={colors} />
+          <SectionLink icon="people-outline" label={t('stats.teamOfTheWeek')} onPress={() => navigation.navigate('TeamOfTheWeek')} colors={colors} />
         </View>
 
         {/* Top Scorers */}

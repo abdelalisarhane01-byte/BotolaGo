@@ -6,7 +6,6 @@ const KEYS = {
   NOTIFICATION_PREFS: '@botolago/notificationPrefs',
   EMAIL_PREFS: '@botolago/emailPrefs',
   ONBOARDING_COMPLETE: '@botolago/onboardingComplete',
-  QUIZ_ANSWERS: '@botolago/quizAnswers',
 } as const;
 
 export interface NotificationPrefs {
@@ -101,17 +100,3 @@ export async function getOnboardingComplete(): Promise<boolean> {
   return v === 'true';
 }
 
-// --- Quiz persistence ---
-
-export async function getQuizAnswers(quizId: string): Promise<(number | null)[]> {
-  try {
-    const raw = await AsyncStorage.getItem(`${KEYS.QUIZ_ANSWERS}/${quizId}`);
-    return raw ? JSON.parse(raw) : [];
-  } catch {
-    return [];
-  }
-}
-
-export async function setQuizAnswers(quizId: string, answers: (number | null)[]): Promise<void> {
-  await AsyncStorage.setItem(`${KEYS.QUIZ_ANSWERS}/${quizId}`, JSON.stringify(answers));
-}

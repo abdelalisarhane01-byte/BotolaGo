@@ -49,11 +49,36 @@ function friendlyError(message: string): string {
 export function LoginScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
-  const { signIn } = useAuth();
+  const { signIn, signInWithGoogle, signInWithApple } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<string | null>(null);
+
+  async function handleGoogleLogin() {
+    try {
+      setSocialLoading('google');
+      setError('');
+      await signInWithGoogle();
+    } catch (err: any) {
+      setError(friendlyError(err.message || 'Google sign-in failed'));
+    } finally {
+      setSocialLoading(null);
+    }
+  }
+
+  async function handleAppleLogin() {
+    try {
+      setSocialLoading('apple');
+      setError('');
+      await signInWithApple();
+    } catch (err: any) {
+      setError(friendlyError(err.message || 'Apple sign-in failed'));
+    } finally {
+      setSocialLoading(null);
+    }
+  }
 
   async function handleLogin() {
     try {
@@ -89,16 +114,32 @@ export function LoginScreen({ navigation }: Props) {
         >
           {/* Social buttons at top — visible without scrolling */}
           <View style={styles.socialRow}>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.facebook') }))}>
-              <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
+            <TouchableOpacity
+              style={[styles.socialBtn, { borderColor: colors.border }]}
+              onPress={handleGoogleLogin}
+              disabled={!!socialLoading}
+            >
+              {socialLoading === 'google' ? (
+                <ActivityIndicator size="small" color={colors.primaryAccent} />
+              ) : (
+                <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.google')}</Text>
+              )}
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.google') }))}>
-              <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.google')}</Text>
+            <TouchableOpacity
+              style={[styles.socialBtn, { borderColor: colors.border }]}
+              onPress={handleAppleLogin}
+              disabled={!!socialLoading}
+            >
+              {socialLoading === 'apple' ? (
+                <ActivityIndicator size="small" color={colors.primaryAccent} />
+              ) : (
+                <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.apple')}</Text>
+              )}
             </TouchableOpacity>
           </View>
           <View style={styles.socialRow}>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.apple') }))}>
-              <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.apple')}</Text>
+            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.facebook') }))}>
+              <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.x') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.x')}</Text>

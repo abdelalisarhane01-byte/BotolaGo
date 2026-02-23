@@ -2,6 +2,32 @@ import api from './sportmonks';
 import { supabase } from './supabase';
 import { BOTOLA_LEAGUE_ID, BOTOLA_SEASON_ID } from '../config/env';
 
+// ============ PAGINATION HELPER ============
+
+/** Fetch all pages from a SportMonks paginated endpoint */
+async function fetchAllPages(url: string, params: Record<string, any> = {}): Promise<any[]> {
+  const allData: any[] = [];
+  let page = 1;
+  let hasMore = true;
+
+  while (hasMore) {
+    const response = await api.get(url, {
+      params: { ...params, page, per_page: 50 },
+    });
+    const data = response.data.data || [];
+    allData.push(...data);
+
+    const pagination = response.data.pagination;
+    hasMore = pagination?.has_more === true;
+    page++;
+
+    // Safety: max 10 pages (500 items) to prevent infinite loops
+    if (page > 10) break;
+  }
+
+  return allData;
+}
+
 // ============ LEAGUES ============
 
 export async function searchLeague(name: string) {
@@ -59,13 +85,43 @@ export async function fetchFixturesByDate(date: string) {
 }
 
 export async function fetchFixturesBetween(startDate: string, endDate: string) {
-  const response = await api.get(`/fixtures/between/${startDate}/${endDate}`, {
-    params: {
+  // SportMonks limits date range to ~3 months per request
+  // Split into chunks to cover full season range
+  const chunks = splitDateRange(startDate, endDate, 90);
+  const allResults: any[] = [];
+
+  for (const [chunkStart, chunkEnd] of chunks) {
+    const data = await fetchAllPages(`/fixtures/between/${chunkStart}/${chunkEnd}`, {
       include: 'participants;scores;venue;state',
       filters: `fixtureLeagues:${BOTOLA_LEAGUE_ID}`,
-    },
-  });
-  return response.data.data;
+    });
+    allResults.push(...data);
+  }
+
+  return allResults;
+}
+
+/** Split a date range into chunks of maxDays each */
+function splitDateRange(start: string, end: string, maxDays: number): [string, string][] {
+  const chunks: [string, string][] = [];
+  let current = new Date(start);
+  const endDate = new Date(end);
+
+  while (current < endDate) {
+    const chunkEnd = new Date(current);
+    chunkEnd.setDate(chunkEnd.getDate() + maxDays);
+    if (chunkEnd > endDate) chunkEnd.setTime(endDate.getTime());
+
+    chunks.push([
+      current.toISOString().split('T')[0],
+      chunkEnd.toISOString().split('T')[0],
+    ]);
+
+    current = new Date(chunkEnd);
+    current.setDate(current.getDate() + 1);
+  }
+
+  return chunks;
 }
 
 export async function fetchSeasonFixtures() {
@@ -141,34 +197,45 @@ export async function searchPlayers(query: string) {
 
 // ============ TOP SCORERS / ASSISTS / CARDS ============
 
-export async function fetchTopScorers() {
-  const response = await api.get(`/topscorers/seasons/${BOTOLA_SEASON_ID}`, {
-    params: {
-      include: 'player;participant',
-      filters: 'topscorerTypes:208',
-    },
+/**
+ * Fetch all topscorer entries and aggregate per player.
+ * SportMonks returns per-round entries, so we sum totals by player_id.
+ * Botola Pro type IDs: 83 = Goals, 84 = Assists (different from generic 208/209)
+ */
+async function fetchAndAggregateTopScorers(typeId: number): Promise<any[]> {
+  // Fetch ALL pages (no topscorerTypes filter — we filter by type_id in code)
+  const data = await fetchAllPages(`/topscorers/seasons/${BOTOLA_SEASON_ID}`, {
+    include: 'player;participant',
   });
-  return response.data.data;
+
+  // Filter by type_id and aggregate per player
+  const playerMap = new Map<number, any>();
+  for (const entry of data) {
+    if (entry.type_id !== typeId) continue;
+    const existing = playerMap.get(entry.player_id);
+    if (existing) {
+      existing.total = (existing.total ?? 0) + (entry.total ?? 0);
+    } else {
+      playerMap.set(entry.player_id, { ...entry, total: entry.total ?? 0 });
+    }
+  }
+  return Array.from(playerMap.values()).sort((a: any, b: any) => (b.total ?? 0) - (a.total ?? 0));
+}
+
+export async function fetchTopScorers() {
+  return fetchAndAggregateTopScorers(83); // type_id 83 = Goals
 }
 
 export async function fetchTopAssists() {
-  const response = await api.get(`/topscorers/seasons/${BOTOLA_SEASON_ID}`, {
-    params: {
-      include: 'player;participant',
-      filters: 'topscorerTypes:209',
-    },
-  });
-  return response.data.data;
+  return fetchAndAggregateTopScorers(84); // type_id 84 = Assists
 }
 
 export async function fetchTopCards() {
-  const response = await api.get(`/topscorers/seasons/${BOTOLA_SEASON_ID}`, {
-    params: {
-      include: 'player;participant',
-      filters: 'topscorerTypes:210',
-    },
+  const data = await fetchAllPages(`/topscorers/seasons/${BOTOLA_SEASON_ID}`, {
+    include: 'player;participant',
+    filters: 'topscorerTypes:210',
   });
-  return response.data.data;
+  return data;
 }
 
 // ============ SQUADS ============

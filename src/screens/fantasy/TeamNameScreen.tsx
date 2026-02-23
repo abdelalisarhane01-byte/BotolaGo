@@ -35,49 +35,35 @@ export function TeamNameScreen({ navigation }: Props) {
   const isValid = teamName.trim().length >= 3 && teamName.trim().length <= MAX_NAME_LENGTH;
 
   const handleSave = useCallback(async () => {
-    if (!isValid || !user) return;
+    if (!isValid) return;
 
+    setSaving(true);
     try {
-      setSaving(true);
-      const trimmedName = teamName.trim();
-      const managerName = profile?.username || user.email?.split('@')[0] || 'Manager';
+      if (user) {
+        const trimmedName = teamName.trim();
+        const managerName = profile?.username || user.email?.split('@')[0] || 'Manager';
 
-      // Check if user already has a fantasy team
-      const { data: existing } = await supabase
-        .from('fantasy_teams')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
-
-      if (existing) {
-        // Update existing team name
-        const { error } = await supabase
-          .from('fantasy_teams')
-          .update({ team_name: trimmedName, manager_name: managerName })
-          .eq('user_id', user.id);
-        if (error) throw error;
-      } else {
-        // Create new fantasy team record
-        const { error } = await supabase.from('fantasy_teams').insert({
-          user_id: user.id,
-          team_name: trimmedName,
-          manager_name: managerName,
-          player_ids: [],
-          total_points: 0,
-          gw_points: 0,
-          gameweek_points: 0,
-          free_transfers: 1,
-          current_gameweek: 1,
-          bank: 100.0,
-        });
+        // Upsert: insert if new user, update if existing (user_id has UNIQUE constraint)
+        const { error } = await supabase.from('fantasy_teams').upsert(
+          {
+            user_id: user.id,
+            team_name: trimmedName,
+            manager_name: managerName,
+            player_ids: [],
+            total_points: 0,
+            gameweek_points: 0,
+            free_transfers: 1,
+            current_gameweek: 1,
+            bank: 100.0,
+          },
+          { onConflict: 'user_id' },
+        );
         if (error) throw error;
       }
 
-      // Navigate to create team
       navigation.replace('CreateTeam');
     } catch (e: any) {
       Alert.alert(t('common.error'), e?.message || t('fantasy.saveFailed', { defaultValue: 'Failed to save team name' }));
-    } finally {
       setSaving(false);
     }
   }, [teamName, isValid, user, profile, navigation, t]);

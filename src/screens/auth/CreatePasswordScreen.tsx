@@ -39,12 +39,38 @@ function RequirementRow({ met, label, colors }: { met: boolean; label: string; c
 export function CreatePasswordScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
-  const { signUp } = useAuth();
+  const { signUp, signInWithGoogle, signInWithApple } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [socialLoading, setSocialLoading] = useState<string | null>(null);
+
+  async function handleGoogleSignUp() {
+    try {
+      setSocialLoading('google');
+      setError('');
+      await signInWithGoogle();
+      // After OAuth, auth state change handles navigation
+    } catch (err: any) {
+      setError(err.message || 'Google sign-in failed');
+    } finally {
+      setSocialLoading(null);
+    }
+  }
+
+  async function handleAppleSignUp() {
+    try {
+      setSocialLoading('apple');
+      setError('');
+      await signInWithApple();
+    } catch (err: any) {
+      setError(err.message || 'Apple sign-in failed');
+    } finally {
+      setSocialLoading(null);
+    }
+  }
 
   const lenOk = password.length >= 8;
   const hasUpper = /[A-Z]/.test(password);
@@ -79,16 +105,32 @@ export function CreatePasswordScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.socialRow}>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.facebook') }))}>
-              <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
+            <TouchableOpacity
+              style={[styles.socialBtn, { borderColor: colors.border }]}
+              onPress={handleGoogleSignUp}
+              disabled={!!socialLoading}
+            >
+              {socialLoading === 'google' ? (
+                <ActivityIndicator size="small" color={colors.primaryAccent} />
+              ) : (
+                <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.google')}</Text>
+              )}
             </TouchableOpacity>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.google') }))}>
-              <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.google')}</Text>
+            <TouchableOpacity
+              style={[styles.socialBtn, { borderColor: colors.border }]}
+              onPress={handleAppleSignUp}
+              disabled={!!socialLoading}
+            >
+              {socialLoading === 'apple' ? (
+                <ActivityIndicator size="small" color={colors.primaryAccent} />
+              ) : (
+                <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.apple')}</Text>
+              )}
             </TouchableOpacity>
           </View>
           <View style={styles.socialRow}>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.apple') }))}>
-              <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.apple')}</Text>
+            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.facebook') }))}>
+              <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.x') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.x')}</Text>

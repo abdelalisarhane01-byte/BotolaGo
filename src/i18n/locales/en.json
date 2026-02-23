@@ -137,7 +137,34 @@
     "add": "Add",
     "teamNameDesc": "Choose a name for your Fantasy Botola team. You can change it later.",
     "teamNameHint": "Team name must be at least 3 characters",
-    "saveFailed": "Failed to save team name"
+    "saveFailed": "Failed to save team name",
+    "pickTeam": "Pick Team",
+    "fixtures": "Fixtures",
+    "playerStats": "Player Stats",
+    "botolaGoRatings": "Botola Go Ratings",
+    "leaguesAndCups": "Leagues & Cups",
+    "joinLeagueCompete": "Join a league and compete with friends",
+    "configure": "Configure",
+    "overallRank": "Overall Rank",
+    "fantasyNews": "Fantasy News",
+    "createYourTeam": "Create Your Team",
+    "live": "LIVE",
+    "ptsSoFar": "pts so far",
+    "at": "at",
+    "createTeamTitle": "Create Team",
+    "morePlayersNeeded": "more players needed",
+    "captain": "Captain ©",
+    "viceCaptain": "Vice Captain",
+    "remove": "Remove",
+    "confirmSquad": "Confirm Squad",
+    "selectMorePlayers": "Select {{count}} more ({{current}}/15)",
+    "allTeams": "All Teams",
+    "priceHigh": "Price ↑",
+    "priceLow": "Price ↓",
+    "byRating": "Rating",
+    "byPoints": "Points",
+    "maxPerTeam": "Max 3 per team",
+    "undo": "Undo"
   },
   "chips": {
     "wildcard": "Wildcard",
@@ -163,7 +190,10 @@
     "benchBoostDesc": "All 15 players in your squad score points, including bench players.",
     "tripleCaptainDesc": "Your captain scores 3x points instead of 2x for this gameweek.",
     "powerCaptain": "Power Captain",
-    "powerCaptainDesc": "Your captain scores 4x points instead of 2x for this gameweek."
+    "powerCaptainDesc": "Your captain scores 4x points instead of 2x for this gameweek.",
+    "activateConfirm": "Activate {{chip}} for Gameweek {{gw}}?",
+    "appliesToCurrentGW": "Active chip applies to current gameweek only",
+    "noTeam": "Create your team first to use chips"
   },
   "transfer": {
     "title": "Transfers",
@@ -184,7 +214,16 @@
     "extraCost": "Extra transfers cost 4 points each.",
     "windowClosed": "Transfer Window Closed",
     "windowClosedMsg": "The transfer deadline has passed for this gameweek.",
-    "deadlinePassed": "Deadline was"
+    "deadlinePassed": "Deadline was",
+    "available": "Available",
+    "used": "Used",
+    "squadView": "Squad View",
+    "listView": "List View",
+    "free": "Free"
+  },
+  "leaderboard": {
+    "overall": "Overall",
+    "gameweek": "Gameweek"
   },
   "leagues": {
     "title": "Leagues",
@@ -232,7 +271,11 @@
     "joined": "Joined!",
     "joinedMsg": "You have successfully joined the league.",
     "joinFailed": "Failed to join league.",
-    "beFirst": "Be the first to create a fantasy team and compete!"
+    "beFirst": "Be the first to create a fantasy team and compete!",
+    "generalLeagues": "General Leagues",
+    "privateLeagues": "Private Leagues",
+    "countryLeague": "Country League",
+    "noPrivateLeagues": "No private leagues yet"
   },
   "players": {
     "title": "Players",
@@ -285,14 +328,17 @@
     "transfersSubtitle": "All deals",
     "loadingTransfers": "Loading transfers...",
     "noTransfers": "No recent transfers found",
-    "quizzes": "Quizzes",
-    "quiz": "Botola Quiz",
-    "setPieceTakers": "Set Piece Takers",
-    "setPieceTakersMessage": "Set piece taker data including penalties, free kicks, and corners will be available here as the season progresses.",
-    "penalties": "Penalties",
-    "freeKicks": "Free Kicks",
-    "cornersLeft": "Corners (L)",
-    "cornersRight": "Corners (R)",
+    "ratings": "Botola Go Ratings",
+    "teamOfTheWeek": "Team of the Week",
+    "attacking": "Attacking",
+    "defending": "Defending",
+    "possession": "Possession",
+    "discipline": "Discipline",
+    "noRatingsYet": "No Ratings Yet",
+    "noRatingsMessage": "Player ratings will appear here once matches are played and ratings are calculated.",
+    "noTotwYet": "No Team of the Week Yet",
+    "noTotwMessage": "The best XI will appear here once match ratings are calculated.",
+    "honourableMentions": "Honourable Mentions",
     "motmComingSoon": "Man of the Match awards are determined by our player rating algorithm. MOTM data will appear here as matches are played and ratings are calculated.",
     "motmSubtitle": "Highest rated player per match",
     "loadingMotm": "Loading MOTM awards...",
@@ -304,11 +350,7 @@
     "noScorersMessage": "Top scorer data is not available yet.",
     "noAssists": "No Assists",
     "noAssistsMessage": "Assist data is not available yet.",
-    "noDataYet": "No data available yet",
-    "retakeQuiz": "Retake Quiz",
-    "showAnswers": "Show Answers",
-    "hideAnswers": "Hide Answers",
-    "outOf": "{{correct}} out of {{total}}"
+    "noDataYet": "No data available yet"
   },
   "more": {
     "title": "More",
@@ -367,7 +409,7 @@
     "deletionFavourites": "Favourite teams and preferences",
     "deletionNotifications": "Notification settings",
     "deletionPersonal": "Personal details and email",
-    "deletionQuiz": "Quiz scores and achievements",
+    "deletionRatings": "Player ratings and history",
     "gracePeriod": "21-Day Grace Period",
     "gracePeriodDesc": "You can cancel the deletion by logging back in within 21 days. After that, your data is permanently and irreversibly removed.",
     "accountRemoval": "Account Removal",
@@ -490,16 +532,6 @@
   "help": {
     "title": "Help & Rules",
     "subtitle": "How can we help?"
-  },
-  "quiz": {
-    "title": "Botola Quiz",
-    "question": "Question",
-    "of": "of",
-    "correct": "Correct!",
-    "incorrect": "Incorrect",
-    "score": "Score",
-    "playAgain": "Play Again",
-    "quizComplete": "Quiz Complete!"
   },
   "teams": {
     "WAC": "Wydad AC",

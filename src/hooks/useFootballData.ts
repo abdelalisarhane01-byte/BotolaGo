@@ -201,7 +201,7 @@ export function useMatchDetail(fixtureId: string) {
 
 export function useTopScorers() {
   const { data, loading, error, refresh } = useFetch(
-    () => getCachedOrFetch<any[]>('botola_topscorers', apiFetchTopScorers, 1440).then(
+    () => getCachedOrFetch<any[]>('botola_topscorers_v2', apiFetchTopScorers, 360).then(
       (raw) => (raw || []).map(mapTopScorer)
     ),
   );
@@ -212,7 +212,7 @@ export function useTopScorers() {
 
 export function useTopAssists() {
   const { data, loading, error, refresh } = useFetch(
-    () => getCachedOrFetch<any[]>('botola_topassists', apiFetchTopAssists, 1440).then(
+    () => getCachedOrFetch<any[]>('botola_topassists_v2', apiFetchTopAssists, 360).then(
       (raw) => (raw || []).map(mapTopScorer)
     ),
   );

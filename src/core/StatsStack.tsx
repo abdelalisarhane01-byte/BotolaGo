@@ -3,15 +3,15 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { StatsScreen } from '../screens/stats/StatsScreen';
 import { MOTMScreen } from '../screens/stats/MOTMScreen';
 import { TransfersScreen } from '../screens/stats/TransfersScreen';
-import { QuizScreen } from '../screens/stats/QuizScreen';
-import { SetPieceTakersScreen } from '../screens/stats/SetPieceTakersScreen';
+import { RatingsScreen } from '../screens/stats/RatingsScreen';
+import { TeamOfTheWeekScreen } from '../screens/stats/TeamOfTheWeekScreen';
 
 export type StatsStackParamList = {
   StatsHub: undefined;
   MOTM: undefined;
   Transfers: undefined;
-  Quiz: undefined;
-  SetPieceTakers: undefined;
+  Ratings: undefined;
+  TeamOfTheWeek: undefined;
 };
 
 const Stack = createNativeStackNavigator<StatsStackParamList>();
@@ -27,8 +27,8 @@ export function StatsStack() {
       <Stack.Screen name="StatsHub" component={StatsScreen} />
       <Stack.Screen name="MOTM" component={MOTMScreen} />
       <Stack.Screen name="Transfers" component={TransfersScreen} />
-      <Stack.Screen name="Quiz" component={QuizScreen} />
-      <Stack.Screen name="SetPieceTakers" component={SetPieceTakersScreen} />
+      <Stack.Screen name="Ratings" component={RatingsScreen} />
+      <Stack.Screen name="TeamOfTheWeek" component={TeamOfTheWeekScreen} />
     </Stack.Navigator>
   );
 }

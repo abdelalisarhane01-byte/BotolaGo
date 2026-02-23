@@ -1,7 +1,15 @@
 export default {
   expo: {
     name: 'Botola Go',
-    plugins: ['expo-asset', 'expo-font', 'expo-localization'],
+    plugins: [
+      'expo-asset',
+      'expo-font',
+      'expo-localization',
+      'expo-web-browser',
+      [
+        'expo-apple-authentication',
+      ],
+    ],
     slug: 'botola-go',
     version: '1.0.0',
     orientation: 'portrait',

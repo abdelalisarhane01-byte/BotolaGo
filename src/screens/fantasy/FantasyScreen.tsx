@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect, useMemo } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import {
   View,
   Text,
@@ -6,8 +6,9 @@ import {
   StyleSheet,
   TouchableOpacity,
   RefreshControl,
-  ActivityIndicator,
-  Alert,
+  Animated,
+  Image,
+  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,17 +16,74 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
+import { SkeletonLoader } from '../../components/common/SkeletonLoader';
+import { EmptyState } from '../../components/common/EmptyState';
+import { ArticleCard } from '../../components/news/ArticleCard';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import { useFantasyPlayers } from '../../hooks/useFantasyPlayers';
 import { useFixtures } from '../../hooks/useFootballData';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
-import { getTransferDeadline, getCurrentGameweek } from '../../services/gameweekProcessor';
+import { getCurrentGameweek, getTransferDeadline } from '../../services/gameweekProcessor';
+import { BOTOLA_SEASON_ID } from '../../config/env';
+import { BOTOLA_TEAMS } from '../../data/teams';
 import type { FantasyPlayer } from '../../data/mockFantasyData';
+import type { Article } from '../../data/mockData';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
 
 type Props = NativeStackScreenProps<FantasyStackParamList, 'FantasyHub'>;
 
+/* ─── Chip definitions per spec ─── */
+const CHIP_DEFS = [
+  { type: 'wildcard', nameKey: 'chips.wildcard', icon: '\u{1F0CF}', color: '#3498DB' },
+  { type: 'free_hit', nameKey: 'chips.freeHit', icon: '\u26A1', color: '#2ECC71' },
+  { type: 'bench_boost', nameKey: 'chips.benchBoost', icon: '\u{1F4C8}', color: '#E67E22' },
+  { type: 'triple_captain', nameKey: 'chips.tripleCaptain', icon: '\u{1F451}', color: '#9B59B6' },
+];
+
+/* ─── Action Button Grid definitions (exact order from spec) ─── */
+interface ActionButton {
+  labelKey: string;
+  icon: string;
+  onPress: (nav: any, hasTeam: boolean) => void;
+  disabledWhenNoTeam?: boolean;
+}
+
+const ACTION_BUTTONS: ActionButton[] = [
+  {
+    labelKey: 'fantasy.pickTeam',
+    icon: 'trophy',
+    onPress: (nav) => nav.navigate('CreateTeam'),
+  },
+  {
+    labelKey: 'fantasy.transfers',
+    icon: 'swap-horizontal',
+    onPress: (nav) => nav.navigate('Transfers'),
+    disabledWhenNoTeam: true,
+  },
+  {
+    labelKey: 'fantasy.fixtures',
+    icon: 'calendar',
+    onPress: (nav) => nav.getParent()?.navigate('Botola', { screen: 'Fixtures' }),
+  },
+  {
+    labelKey: 'fantasy.fixtureDifficulty',
+    icon: 'bar-chart',
+    onPress: (nav) => nav.navigate('FixtureDifficulty'),
+  },
+  {
+    labelKey: 'fantasy.playerStats',
+    icon: 'person',
+    onPress: (nav) => nav.getParent()?.navigate('Botola', { screen: 'PlayerSearch' }),
+  },
+  {
+    labelKey: 'fantasy.botolaGoRatings',
+    icon: 'star',
+    onPress: (nav) => nav.getParent()?.navigate('Stats', { screen: 'Ratings' }),
+  },
+];
+
+/* ─── Interfaces ─── */
 interface FantasyTeamData {
   team_name: string;
   manager_name: string;
@@ -35,38 +93,38 @@ interface FantasyTeamData {
   gameweek_points: number;
   free_transfers: number;
   current_gameweek: number;
-  wildcard_used?: number;
-  free_hit_used?: number;
-  bench_boost_used?: number;
-  triple_captain_used?: number;
+  overall_rank: number | null;
+  formation: string | null;
+  captain_id: number | null;
+  vice_captain_id: number | null;
 }
 
-const MAX_USES_PER_CHIP = 2;
-
-interface ChipCardData {
-  type: string;
+interface LeagueRow {
+  id: string;
   name: string;
-  icon: string;
-  color: string;
-  usedKey: keyof Pick<FantasyTeamData, 'wildcard_used' | 'free_hit_used' | 'bench_boost_used' | 'triple_captain_used'>;
+  rank?: number;
 }
 
-const CHIP_CARDS: ChipCardData[] = [
-  { type: 'wildcard', name: 'Wildcard', icon: 'refresh-outline', color: '#FF6F00', usedKey: 'wildcard_used' },
-  { type: 'free_hit', name: 'Free Hit', icon: 'flash-outline', color: '#7B1FA2', usedKey: 'free_hit_used' },
-  { type: 'bench_boost', name: 'Bench Boost', icon: 'people-outline', color: '#00897B', usedKey: 'bench_boost_used' },
-  { type: 'triple_captain', name: 'Triple Cpt', icon: 'trophy-outline', color: '#C62828', usedKey: 'triple_captain_used' },
-];
+/* ─── Pulsing LIVE dot component ─── */
+function LiveDot() {
+  const opacity = useRef(new Animated.Value(1)).current;
 
-function SectionLink({ icon, label, onPress, colors: themeColors }: { icon: string; label: string; onPress: () => void; colors: any }) {
-  return (
-    <TouchableOpacity style={[styles.sectionLink, { borderBottomColor: themeColors.borderLight }]} onPress={onPress} activeOpacity={0.7}>
-      <Ionicons name={icon as any} size={22} color={themeColors.primaryAccent} />
-      <Text style={[styles.sectionLinkLabel, { color: themeColors.text }]}>{label}</Text>
-      <Ionicons name="chevron-forward" size={20} color={themeColors.border} />
-    </TouchableOpacity>
-  );
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(opacity, { toValue: 0.3, duration: 600, useNativeDriver: true }),
+        Animated.timing(opacity, { toValue: 1, duration: 600, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [opacity]);
+
+  return <Animated.View style={[styles.liveDot, { opacity }]} />;
 }
+
+/* ─── Leagues Tab Toggle ─── */
+type LeagueTabType = 'leagues' | 'cups';
 
 export function FantasyScreen({ navigation }: Props) {
   const { t } = useTranslation();
@@ -78,84 +136,26 @@ export function FantasyScreen({ navigation }: Props) {
   const [teamData, setTeamData] = useState<FantasyTeamData | null>(null);
   const [loadingTeam, setLoadingTeam] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
-  const [deadlineCountdown, setDeadlineCountdown] = useState<string>('');
-  const [deadlineDate, setDeadlineDate] = useState<Date | null>(null);
 
-  const currentGameweek = teamData?.current_gameweek || 1;
+  // Chip usage counts
+  const [chipUsage, setChipUsage] = useState<Record<string, number>>({});
 
-  // Fetch deadline from gameweek processor
-  useEffect(() => {
-    async function fetchDeadline() {
-      try {
-        const gw = await getCurrentGameweek();
-        const dl = await getTransferDeadline(gw + 1) || await getTransferDeadline(gw);
-        setDeadlineDate(dl);
-      } catch {
-        setDeadlineDate(null);
-      }
-    }
-    fetchDeadline();
-  }, [currentGameweek]);
+  // Leagues
+  const [userLeagues, setUserLeagues] = useState<LeagueRow[]>([]);
+  const [leagueTab, setLeagueTab] = useState<LeagueTabType>('leagues');
 
-  // Countdown timer
-  useEffect(() => {
-    if (!deadlineDate) {
-      setDeadlineCountdown('TBD');
-      return;
-    }
+  // News articles
+  const [articles, setArticles] = useState<Article[]>([]);
 
-    function updateCountdown() {
-      const now = new Date();
-      const diff = deadlineDate!.getTime() - now.getTime();
-      if (diff <= 0) {
-        setDeadlineCountdown(t('transfer.windowClosed', { defaultValue: 'Deadline passed' }));
-        return;
-      }
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
-      const mins = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
-      if (days > 0) {
-        setDeadlineCountdown(`${days}d ${hours}h ${mins}m`);
-      } else {
-        setDeadlineCountdown(`${hours}h ${mins}m`);
-      }
-    }
+  // Gameweek + deadline
+  const [currentGameweek, setCurrentGameweek] = useState(1);
+  const [deadlineText, setDeadlineText] = useState('');
+  const [isLive, setIsLive] = useState(false);
+  const [livePts, setLivePts] = useState(0);
 
-    updateCountdown();
-    const interval = setInterval(updateCountdown, 60000);
-    return () => clearInterval(interval);
-  }, [deadlineDate, t]);
+  const hasTeam = teamData !== null && teamData.player_ids && teamData.player_ids.length > 0;
 
-  const loadTeamData = useCallback(async () => {
-    if (!user) {
-      setLoadingTeam(false);
-      return;
-    }
-    try {
-      const { data } = await supabase
-        .from('fantasy_teams')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
-      setTeamData(data || null);
-    } catch {
-      setTeamData(null);
-    } finally {
-      setLoadingTeam(false);
-    }
-  }, [user]);
-
-  useEffect(() => {
-    loadTeamData();
-  }, [loadTeamData]);
-
-  const onRefresh = useCallback(async () => {
-    setRefreshing(true);
-    await loadTeamData();
-    setRefreshing(false);
-  }, [loadTeamData]);
-
-  // Squad from team data
+  /* ─── Squad resolution ─── */
   const squadPlayers = useMemo(() => {
     if (!teamData?.player_ids || allFantasyPlayers.length === 0) return [];
     return teamData.player_ids
@@ -163,16 +163,147 @@ export function FantasyScreen({ navigation }: Props) {
       .filter(Boolean) as FantasyPlayer[];
   }, [teamData, allFantasyPlayers]);
 
-  const hasTeam = teamData !== null && teamData.player_ids && teamData.player_ids.length > 0;
+  /* ─── Data loading ─── */
+  const loadAllData = useCallback(async () => {
+    if (!user) {
+      setLoadingTeam(false);
+      return;
+    }
 
+    try {
+      // 1. Load fantasy team
+      const { data: team } = await supabase
+        .from('fantasy_teams')
+        .select('*')
+        .eq('user_id', user.id)
+        .maybeSingle();
+      setTeamData(team || null);
+
+      const gw = team?.current_gameweek || (await getCurrentGameweek()) || 1;
+      setCurrentGameweek(gw);
+
+      // 2. Load deadline
+      try {
+        const dl = await getTransferDeadline(gw + 1) || await getTransferDeadline(gw);
+        if (dl) {
+          const dayName = dl.toLocaleDateString('en-US', { weekday: 'long' });
+          const dateStr = dl.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          const timeStr = dl.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+          setDeadlineText(`${t('fantasy.deadline')}: ${dayName}, ${dateStr} ${t('fantasy.at')} ${timeStr}`);
+        }
+      } catch {
+        setDeadlineText('');
+      }
+
+      // 3. Check live fixtures
+      if (fixtures && fixtures.length > 0) {
+        const liveStatuses = ['LIVE', 'HT', '1H', '2H', 'ET', 'PEN'];
+        const liveMatches = fixtures.filter(
+          (f: any) => f.gameweek === gw && liveStatuses.includes(f.status),
+        );
+        setIsLive(liveMatches.length > 0);
+        setLivePts(team?.gw_points || team?.gameweek_points || 0);
+      }
+
+      // 4. Load chip usages
+      const { data: chipRecords } = await supabase
+        .from('fantasy_chips')
+        .select('chip_type')
+        .eq('user_id', user.id)
+        .eq('season_id', BOTOLA_SEASON_ID);
+      const counts: Record<string, number> = {};
+      for (const rec of chipRecords || []) {
+        counts[rec.chip_type] = (counts[rec.chip_type] || 0) + 1;
+      }
+      setChipUsage(counts);
+
+      // 5. Load user's leagues
+      const { data: memberships } = await supabase
+        .from('fantasy_league_members')
+        .select('league_id')
+        .eq('user_id', user.id);
+      if (memberships && memberships.length > 0) {
+        const leagueIds = memberships.map((m: any) => m.league_id);
+        const { data: leagues } = await supabase
+          .from('fantasy_leagues')
+          .select('id, name')
+          .in('id', leagueIds);
+        setUserLeagues(
+          (leagues || []).map((l: any) => ({ id: l.id, name: l.name })),
+        );
+      } else {
+        setUserLeagues([]);
+      }
+
+      // 6. Load news articles
+      const { data: articleData } = await supabase
+        .from('articles')
+        .select('*')
+        .in('category', ['fantasy', 'transfer'])
+        .order('published_at', { ascending: false })
+        .limit(3);
+      if (articleData && articleData.length > 0) {
+        setArticles(
+          articleData.map((a: any) => ({
+            id: a.id,
+            title: a.title,
+            subtitle: a.subtitle || '',
+            category: a.category,
+            imageColor: '#003399',
+            imageUrl: a.image_url || a.imageUrl || undefined,
+            publishedAt: a.published_at
+              ? new Date(a.published_at).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                  year: 'numeric',
+                })
+              : '',
+            content: a.content,
+          })),
+        );
+      } else {
+        setArticles([]);
+      }
+    } catch {
+      // Silently handle errors
+    } finally {
+      setLoadingTeam(false);
+    }
+  }, [user, fixtures, t]);
+
+  useEffect(() => {
+    loadAllData();
+  }, [loadAllData]);
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await loadAllData();
+    setRefreshing(false);
+  }, [loadAllData]);
+
+  /* ─── Formation-based squad grouping for mini pitch ─── */
+  const formationGroups = useMemo(() => {
+    const gk = squadPlayers.filter((p) => p.position === 'GKP');
+    const def = squadPlayers.filter((p) => p.position === 'DEF');
+    const mid = squadPlayers.filter((p) => p.position === 'MID');
+    const fwd = squadPlayers.filter((p) => p.position === 'FWD');
+    return { gk, def, mid, fwd };
+  }, [squadPlayers]);
+
+  /* ─── Loading State ─── */
   if (loadingTeam) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
-          <Text style={[styles.logoText, { color: colors.primaryDark }]}>{t('fantasy.title')}</Text>
-        </View>
-        <View style={styles.loadingWrap}>
-          <ActivityIndicator size="large" color={colors.primaryAccent} />
+        <LinearGradient colors={['#00BCD4', '#4CAF50']} style={styles.gradientHeader}>
+          <View style={styles.headerRow}>
+            <Ionicons name="trophy" size={24} color="#FFFFFF" />
+            <Text style={styles.headerTitle}>{t('fantasy.title')}</Text>
+          </View>
+        </LinearGradient>
+        <View style={styles.loadingContainer}>
+          <SkeletonLoader width="90%" height={60} radius={borderRadius.md} />
+          <SkeletonLoader width="90%" height={80} radius={borderRadius.md} style={{ marginTop: spacing.md }} />
+          <SkeletonLoader width="90%" height={120} radius={borderRadius.md} style={{ marginTop: spacing.md }} />
         </View>
       </SafeAreaView>
     );
@@ -180,141 +311,383 @@ export function FantasyScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
-        <Text style={[styles.logoText, { color: colors.primaryDark }]}>{t('fantasy.title')}</Text>
-      </View>
-
       <ScrollView
-        style={styles.scroll}
-        contentContainerStyle={styles.scrollContent}
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primaryAccent} colors={[colors.primaryAccent]} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primaryAccent}
+            colors={[colors.primaryAccent]}
+          />
         }
       >
-        {/* Gameweek Banner */}
-        <LinearGradient colors={[colors.primaryDark, colors.primaryAccent]} style={styles.gwBanner}>
-          <Text style={[styles.gwLabel, { color: colors.textWhite }]}>{t('fantasy.gameweek')} {currentGameweek}</Text>
-          <Text style={styles.gwDeadline}>{t('fantasy.deadline')}: {deadlineCountdown}</Text>
+        {/* ─── TOP SECTION: Gradient Header ─── */}
+        <LinearGradient colors={['#00BCD4', '#4CAF50']} style={styles.gradientHeader}>
+          <View style={styles.headerRow}>
+            <Ionicons name="trophy" size={24} color="#FFFFFF" />
+            <Text style={styles.headerTitle}>{t('fantasy.title')}</Text>
+          </View>
         </LinearGradient>
 
-        {!hasTeam ? (
-          /* No Team - Create CTA */
-          <View style={[styles.noTeamCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-            <Ionicons name="shield-outline" size={56} color={colors.primaryAccent} style={{ opacity: 0.7 }} />
-            <Text style={[styles.noTeamTitle, { color: colors.primaryDark }]}>{t('fantasy.createTeam')}</Text>
-            <Text style={[styles.noTeamSubtitle, { color: colors.text }]}>
-              {t('fantasy.createTeamDesc')}
+        {/* ─── Team Name Card ─── */}
+        <TouchableOpacity
+          style={[styles.teamNameCard, { backgroundColor: colors.surface }]}
+          onPress={() => navigation.navigate('CreateTeam')}
+          activeOpacity={0.7}
+        >
+          <Text
+            style={[
+              styles.teamNameText,
+              { color: hasTeam ? colors.text : colors.primaryAccent },
+            ]}
+          >
+            {hasTeam
+              ? `${teamData?.team_name} \u2192`
+              : `${t('fantasy.createYourTeam')} \u2192`}
+          </Text>
+          <Ionicons
+            name="chevron-forward"
+            size={20}
+            color={hasTeam ? colors.text : colors.primaryAccent}
+          />
+        </TouchableOpacity>
+
+        {/* ─── Gameweek Card ─── */}
+        <View style={[styles.gwCard, { backgroundColor: colors.surface }]}>
+          <View style={styles.gwPillRow}>
+            <View style={styles.gwPill}>
+              <Text style={styles.gwPillText}>
+                {t('fantasy.gameweek')} {currentGameweek}
+              </Text>
+            </View>
+            {isLive && (
+              <View style={styles.liveRow}>
+                <LiveDot />
+                <Text style={styles.liveText}>{t('fantasy.live')}</Text>
+              </View>
+            )}
+          </View>
+          {deadlineText ? (
+            <Text style={[styles.gwDeadline, { color: colors.textSecondary || colors.text }]}>
+              {deadlineText}
             </Text>
+          ) : null}
+          {isLive && (
+            <Text style={[styles.livePtsText, { color: colors.text }]}>
+              {livePts} {t('fantasy.ptsSoFar')}
+            </Text>
+          )}
+        </View>
+
+        {/* ─── Action Button Grid (3×2) ─── */}
+        <View style={styles.actionGrid}>
+          {[0, 1, 2].map((row) => (
+            <View key={row} style={styles.actionRow}>
+              {ACTION_BUTTONS.slice(row * 2, row * 2 + 2).map((btn) => {
+                const disabled = btn.disabledWhenNoTeam && !hasTeam;
+                return (
+                  <TouchableOpacity
+                    key={btn.labelKey}
+                    style={[
+                      styles.actionCard,
+                      {
+                        backgroundColor: colors.surface,
+                        ...Platform.select({
+                          ios: {
+                            shadowColor: '#000',
+                            shadowOffset: { width: 0, height: 1 },
+                            shadowOpacity: 0.1,
+                            shadowRadius: 2,
+                          },
+                          android: { elevation: 2 },
+                        }),
+                      },
+                      disabled && { opacity: 0.5 },
+                    ]}
+                    onPress={() => !disabled && btn.onPress(navigation, hasTeam)}
+                    activeOpacity={disabled ? 1 : 0.7}
+                    accessibilityLabel={t(btn.labelKey)}
+                  >
+                    <Ionicons
+                      name={btn.icon as any}
+                      size={24}
+                      color={colors.primaryAccent}
+                    />
+                    <Text style={[styles.actionLabel, { color: colors.text }]}>
+                      {t(btn.labelKey)}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+
+        {/* ─── Chips Status (Horizontal ScrollView) ─── */}
+        {hasTeam && (
+          <>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {t('fantasy.chips')}
+            </Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.chipsScroll}
+            >
+              {CHIP_DEFS.map((chip) => {
+                const used = chipUsage[chip.type] || 0;
+                const remaining = 2 - used;
+                const exhausted = remaining <= 0;
+                return (
+                  <TouchableOpacity
+                    key={chip.type}
+                    style={[
+                      styles.chipCard,
+                      { backgroundColor: colors.surface, borderColor: chip.color },
+                      exhausted && { opacity: 0.4 },
+                    ]}
+                    onPress={() => navigation.navigate('Chips')}
+                    activeOpacity={0.7}
+                  >
+                    <Text style={styles.chipIcon}>{chip.icon}</Text>
+                    <Text
+                      style={[styles.chipName, { color: colors.text }]}
+                      numberOfLines={1}
+                    >
+                      {t(chip.nameKey)}
+                    </Text>
+                    <Text style={[styles.chipRemaining, { color: chip.color }]}>
+                      {remaining}/2 {t('chips.remaining')}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </>
+        )}
+
+        {/* ─── Leagues & Cups Section ─── */}
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>
+          {t('fantasy.leaguesAndCups')}
+        </Text>
+
+        {/* League/Cup Tabs */}
+        <View style={[styles.leagueTabBar, { borderColor: colors.borderLight }]}>
+          <TouchableOpacity
+            style={[
+              styles.leagueTabBtn,
+              leagueTab === 'leagues' && { borderBottomColor: colors.primaryAccent, borderBottomWidth: 2 },
+            ]}
+            onPress={() => setLeagueTab('leagues')}
+          >
+            <Text
+              style={[
+                styles.leagueTabText,
+                { color: colors.text },
+                leagueTab === 'leagues' && { color: colors.primaryAccent, opacity: 1 },
+              ]}
+            >
+              {t('leagues.title')}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.leagueTabBtn,
+              leagueTab === 'cups' && { borderBottomColor: colors.primaryAccent, borderBottomWidth: 2 },
+            ]}
+            onPress={() => setLeagueTab('cups')}
+          >
+            <Text
+              style={[
+                styles.leagueTabText,
+                { color: colors.text },
+                leagueTab === 'cups' && { color: colors.primaryAccent, opacity: 1 },
+              ]}
+            >
+              {t('leagues.cups')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {leagueTab === 'leagues' ? (
+          <View style={[styles.leagueContent, { backgroundColor: colors.surface }]}>
+            {userLeagues.length > 0 ? (
+              userLeagues.map((league, idx) => (
+                <View
+                  key={league.id}
+                  style={[
+                    styles.leagueRow,
+                    idx < userLeagues.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.borderLight },
+                  ]}
+                >
+                  <Text style={[styles.leagueRank, { color: colors.primaryAccent }]}>
+                    {league.rank || idx + 1}
+                  </Text>
+                  <Text style={[styles.leagueName, { color: colors.text }]}>
+                    {league.name}
+                  </Text>
+                </View>
+              ))
+            ) : (
+              <EmptyState
+                icon="people-outline"
+                title={t('fantasy.joinLeagueCompete')}
+                actionLabel={t('leagues.joinLeague')}
+                onAction={() => navigation.navigate('Leagues')}
+              />
+            )}
+          </View>
+        ) : (
+          <View style={[styles.leagueContent, { backgroundColor: colors.surface }]}>
+            <EmptyState
+              icon="trophy-outline"
+              title={t('common.comingSoon')}
+            />
+          </View>
+        )}
+
+        {/* Action buttons below leagues */}
+        <View style={styles.leagueActions}>
+          <TouchableOpacity
+            style={[styles.leagueActionBtn, { backgroundColor: colors.primaryAccent }]}
+            onPress={() => navigation.navigate('Leagues')}
+            activeOpacity={0.7}
+          >
+            <Text style={styles.leagueActionBtnText}>
+              + {t('leagues.joinLeague')}
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[
+              styles.leagueActionBtn,
+              {
+                backgroundColor: 'transparent',
+                borderWidth: 1,
+                borderColor: colors.primaryAccent,
+              },
+            ]}
+            onPress={() => navigation.navigate('Leagues')}
+            activeOpacity={0.7}
+          >
+            <Text style={[styles.leagueActionBtnText, { color: colors.primaryAccent }]}>
+              {'\u2699'} {t('fantasy.configure')}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* ─── Squad Overview ─── */}
+        {hasTeam ? (
+          <>
+            <View style={styles.miniPitch}>
+              {/* Simplified pitch lines */}
+              <View style={styles.pitchCenter} />
+              <View style={styles.pitchCircle} />
+
+              {/* Formation rows */}
+              <View style={styles.formationRow}>
+                {formationGroups.gk.map((p) => (
+                  <Text key={p.id} style={styles.pitchPlayerName} numberOfLines={1}>
+                    {p.lastName}
+                  </Text>
+                ))}
+              </View>
+              <View style={styles.formationRow}>
+                {formationGroups.def.map((p) => (
+                  <Text key={p.id} style={styles.pitchPlayerName} numberOfLines={1}>
+                    {p.lastName}
+                  </Text>
+                ))}
+              </View>
+              <View style={styles.formationRow}>
+                {formationGroups.mid.map((p) => (
+                  <Text key={p.id} style={styles.pitchPlayerName} numberOfLines={1}>
+                    {p.lastName}
+                  </Text>
+                ))}
+              </View>
+              <View style={styles.formationRow}>
+                {formationGroups.fwd.map((p) => (
+                  <Text key={p.id} style={styles.pitchPlayerName} numberOfLines={1}>
+                    {p.lastName}
+                  </Text>
+                ))}
+              </View>
+            </View>
+
+            {/* Stat boxes */}
+            <View style={styles.statBoxRow}>
+              <View style={[styles.statBox, { backgroundColor: colors.surface }]}>
+                <Text style={[styles.statBoxValue, { color: colors.primaryAccent }]}>
+                  {teamData?.total_points || 0}
+                </Text>
+                <Text style={[styles.statBoxLabel, { color: colors.text }]}>
+                  {t('fantasy.totalPts')}
+                </Text>
+              </View>
+              <View style={[styles.statBox, { backgroundColor: colors.surface }]}>
+                <Text style={[styles.statBoxValue, { color: colors.primaryAccent }]}>
+                  {teamData?.gw_points || teamData?.gameweek_points || 0}
+                </Text>
+                <Text style={[styles.statBoxLabel, { color: colors.text }]}>
+                  {t('fantasy.gwPts')}
+                </Text>
+              </View>
+              <View style={[styles.statBox, { backgroundColor: colors.surface }]}>
+                <Text style={[styles.statBoxValue, { color: colors.primaryAccent }]}>
+                  {teamData?.overall_rank || '-'}
+                </Text>
+                <Text style={[styles.statBoxLabel, { color: colors.text }]}>
+                  {t('fantasy.overallRank')}
+                </Text>
+              </View>
+            </View>
+          </>
+        ) : (
+          /* No team CTA */
+          <View style={[styles.noTeamCTA, { backgroundColor: colors.surface }]}>
             <TouchableOpacity
               style={[styles.createTeamBtn, { backgroundColor: colors.primaryAccent }]}
               onPress={() => navigation.navigate('TeamName')}
               activeOpacity={0.8}
             >
-              <Ionicons name="add-circle-outline" size={20} color={colors.textWhite} />
-              <Text style={[styles.createTeamBtnText, { color: colors.textWhite }]}>{t('fantasy.getStarted')}</Text>
+              <Text style={styles.createTeamBtnText}>
+                {t('fantasy.createYourTeam')}
+              </Text>
             </TouchableOpacity>
           </View>
-        ) : (
-          /* Team Summary */
-          <>
-            {/* Quick Stats */}
-            <View style={styles.quickStats}>
-              <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-                <Text style={[styles.quickStatValue, { color: colors.primaryDark }]}>{teamData?.free_transfers || 1}</Text>
-                <Text style={[styles.quickStatLabel, { color: colors.text }]}>{t('fantasy.transfers')}</Text>
-              </View>
-              <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-                <Text style={[styles.quickStatValue, { color: colors.primaryDark }]}>{teamData?.total_points || 0}</Text>
-                <Text style={[styles.quickStatLabel, { color: colors.text }]}>{t('fantasy.totalPts')}</Text>
-              </View>
-              <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-                <Text style={[styles.quickStatValue, { color: colors.primaryDark }]}>{teamData?.gw_points || teamData?.gameweek_points || 0}</Text>
-                <Text style={[styles.quickStatLabel, { color: colors.text }]}>{t('fantasy.gwPts')}</Text>
-              </View>
-            </View>
-
-            {/* Team Name */}
-            <View style={[styles.teamNameCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-              <View>
-                <Text style={[styles.teamNameText, { color: colors.primaryDark }]}>{teamData?.team_name}</Text>
-                <Text style={[styles.managerText, { color: colors.text }]}>{teamData?.manager_name}</Text>
-              </View>
-              <Text style={[styles.squadCount, { color: colors.primaryAccent }]}>{t('fantasy.squadCount', { count: squadPlayers.length })}</Text>
-            </View>
-          </>
         )}
 
-        {/* Chips Section */}
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('fantasy.chips')}</Text>
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => navigation.navigate('Chips')}
-        >
-          <View style={styles.chipsGrid}>
-            {CHIP_CARDS.map((chip) => {
-              const usedCount = teamData ? (teamData[chip.usedKey] || 0) : 0;
-              const remaining = MAX_USES_PER_CHIP - usedCount;
-              return (
-                <View key={chip.type} style={[styles.chipMiniCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-                  <View style={[styles.chipMiniIcon, { backgroundColor: chip.color }]}>
-                    <Ionicons name={chip.icon as any} size={18} color={colors.textWhite} />
-                  </View>
-                  <Text style={[styles.chipMiniName, { color: colors.text }]} numberOfLines={1}>{chip.name}</Text>
-                  <Text style={[styles.chipMiniUses, { color: colors.primaryAccent }]}>{remaining}/{MAX_USES_PER_CHIP}</Text>
+        {/* ─── News Section ─── */}
+        {articles.length > 0 && (
+          <>
+            <View style={styles.newsHeader}>
+              <Text style={[styles.sectionTitle, { color: colors.text, marginBottom: 0 }]}>
+                {t('fantasy.fantasyNews')}
+              </Text>
+              <TouchableOpacity
+                onPress={() =>
+                  (navigation as any).getParent()?.navigate('Latest')
+                }
+              >
+                <Text style={[styles.viewAllLink, { color: colors.primaryAccent }]}>
+                  {t('common.viewAll')} {'\u2192'}
+                </Text>
+              </TouchableOpacity>
+            </View>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.newsScroll}
+            >
+              {articles.map((article) => (
+                <View key={article.id} style={styles.newsCardWrap}>
+                  <ArticleCard article={article} />
                 </View>
-              );
-            })}
-          </View>
-        </TouchableOpacity>
-
-        {/* Navigation Links */}
-        <View style={[styles.linksCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-          <SectionLink
-            icon="football-outline"
-            label={hasTeam ? t('fantasy.editTeam') : t('fantasy.createTeam')}
-            onPress={() => hasTeam ? navigation.navigate('CreateTeam') : navigation.navigate('TeamName')}
-            colors={colors}
-          />
-          <SectionLink
-            icon="swap-horizontal-outline"
-            label={t('fantasy.transfers')}
-            onPress={() => navigation.navigate('Transfers')}
-            colors={colors}
-          />
-          <SectionLink
-            icon="flash-outline"
-            label={t('fantasy.specialChips')}
-            onPress={() => navigation.navigate('Chips')}
-            colors={colors}
-          />
-          <SectionLink
-            icon="podium-outline"
-            label={t('fantasy.standings')}
-            onPress={() => navigation.navigate('Leagues')}
-            colors={colors}
-          />
-          <SectionLink
-            icon="grid-outline"
-            label={t('fantasy.fixtureDifficulty')}
-            onPress={() => navigation.navigate('FixtureDifficulty')}
-            colors={colors}
-          />
-          <SectionLink
-            icon="football"
-            label={t('fantasy.setPieceTakers')}
-            onPress={() =>
-              Alert.alert(t('common.comingSoon'), t('fantasy.setPieceTakersMessage'))
-            }
-            colors={colors}
-          />
-          <SectionLink
-            icon="help-circle-outline"
-            label={t('fantasy.helpRules')}
-            onPress={() => navigation.navigate('HelpRules')}
-            colors={colors}
-          />
-        </View>
+              ))}
+            </ScrollView>
+          </>
+        )}
 
         <View style={styles.bottomSpacer} />
       </ScrollView>
@@ -324,176 +697,340 @@ export function FantasyScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  header: {
-    paddingVertical: spacing.md,
-    alignItems: 'center',
-    borderBottomWidth: 1,
-  },
-  logoText: { ...typography.headline },
-  scroll: { flex: 1 },
-  scrollContent: { paddingTop: spacing.sm },
-  loadingWrap: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: spacing.xl,
-  },
-  gwBanner: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.md,
-    borderRadius: borderRadius.lg,
-    padding: spacing.lg,
-    alignItems: 'center',
-  },
-  gwLabel: {
-    ...typography.headlineSmall,
-    letterSpacing: 1,
-  },
-  gwDeadline: {
-    ...typography.bodySmall,
-    color: 'rgba(255,255,255,0.8)',
-    marginTop: spacing.xs,
-  },
 
-  // No Team CTA
-  noTeamCard: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.lg,
-    borderRadius: borderRadius.lg,
-    padding: spacing.xl,
-    alignItems: 'center',
-    borderWidth: 1,
-  },
-  noTeamTitle: {
-    ...typography.headline,
-    marginTop: spacing.md,
-    textAlign: 'center',
-  },
-  noTeamSubtitle: {
-    ...typography.body,
-    opacity: 0.6,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    lineHeight: 22,
-  },
-  createTeamBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.md,
-    marginTop: spacing.lg,
-  },
-  createTeamBtnText: {
-    ...typography.label,
-    fontSize: 16,
-  },
-
-  // Quick Stats
-  quickStats: {
-    flexDirection: 'row',
-    gap: spacing.sm,
+  /* Gradient Header */
+  gradientHeader: {
+    height: 120,
+    justifyContent: 'flex-end',
     paddingHorizontal: spacing.md,
-    marginTop: spacing.md,
+    paddingBottom: spacing.md,
   },
-  quickStatCard: {
-    flex: 1,
-    borderRadius: borderRadius.md,
-    paddingVertical: spacing.md,
+  headerRow: {
+    flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
+    gap: spacing.sm,
   },
-  quickStatValue: { ...typography.headline, fontSize: 18 },
-  quickStatLabel: {
-    ...typography.labelSmall,
-    opacity: 0.5,
-    marginTop: spacing.xs,
-    textTransform: 'none',
-    fontSize: 11,
+  headerTitle: {
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
 
-  // Team Name Card
+  /* Loading */
+  loadingContainer: {
+    padding: spacing.md,
+    gap: spacing.md,
+  },
+
+  /* Team Name Card */
   teamNameCard: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
     marginHorizontal: spacing.md,
-    marginTop: spacing.md,
+    marginTop: -spacing.md,
     borderRadius: borderRadius.md,
     padding: spacing.md,
-    borderWidth: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    ...Platform.select({
+      ios: { shadowColor: '#000', shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.1, shadowRadius: 4 },
+      android: { elevation: 3 },
+    }),
   },
   teamNameText: {
     ...typography.label,
     fontSize: 16,
+    flex: 1,
   },
-  managerText: {
+
+  /* Gameweek Card */
+  gwCard: {
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    borderRadius: borderRadius.md,
+    padding: 12,
+  },
+  gwPillRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+  },
+  gwPill: {
+    backgroundColor: '#6C5CE7',
+    borderRadius: borderRadius.full,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+  },
+  gwPillText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
+    fontSize: 13,
+  },
+  gwDeadline: {
     ...typography.bodySmall,
-    opacity: 0.5,
-    marginTop: 2,
+    marginTop: spacing.sm,
+    fontSize: 13,
   },
-  squadCount: {
-    ...typography.label,
+  liveRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+  },
+  liveDot: {
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#FF0000',
+  },
+  liveText: {
+    color: '#FF0000',
+    fontWeight: '700',
+    fontSize: 12,
+  },
+  livePtsText: {
+    ...typography.bodySmall,
+    marginTop: spacing.xs,
     fontSize: 13,
   },
 
-  // Chips Grid
-  sectionTitle: {
-    ...typography.headlineSmall,
+  /* Action Grid */
+  actionGrid: {
     paddingHorizontal: spacing.md,
-    marginBottom: spacing.xs,
-    marginTop: spacing.lg,
-    fontSize: 16,
+    marginTop: spacing.md,
+    gap: 8,
   },
-  chipsGrid: {
+  actionRow: {
     flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.xs,
+    gap: 8,
   },
-  chipMiniCard: {
+  actionCard: {
     flex: 1,
-    borderRadius: borderRadius.md,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: 8,
+    paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
-    alignItems: 'center',
-    borderWidth: 1,
-    gap: 4,
+    minHeight: 44,
+    gap: spacing.sm,
   },
-  chipMiniIcon: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  chipMiniName: {
-    ...typography.labelSmall,
-    fontSize: 9,
-    textTransform: 'none',
-  },
-  chipMiniUses: {
-    ...typography.label,
-    fontSize: 11,
+  actionLabel: {
+    ...typography.body,
+    fontSize: 14,
+    fontWeight: '500',
+    flex: 1,
   },
 
-  // Navigation Links
-  linksCard: {
-    marginHorizontal: spacing.md,
-    marginTop: spacing.lg,
-    borderRadius: borderRadius.lg,
-    borderWidth: 1,
-    overflow: 'hidden',
-  },
-  sectionLink: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.md,
+  /* Section Title */
+  sectionTitle: {
+    ...typography.headlineSmall,
+    fontSize: 16,
+    fontWeight: '700',
     paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
+    marginTop: spacing.lg,
+    marginBottom: spacing.sm,
+  },
+
+  /* Chips */
+  chipsScroll: {
+    paddingHorizontal: spacing.md,
     gap: spacing.sm,
   },
-  sectionLinkLabel: { ...typography.body, flex: 1 },
+  chipCard: {
+    width: 100,
+    borderRadius: borderRadius.md,
+    padding: spacing.sm,
+    alignItems: 'center',
+    borderWidth: 1,
+    marginRight: spacing.sm,
+  },
+  chipIcon: {
+    fontSize: 24,
+  },
+  chipName: {
+    ...typography.labelSmall,
+    fontSize: 11,
+    textTransform: 'none',
+    marginTop: 4,
+    textAlign: 'center',
+  },
+  chipRemaining: {
+    ...typography.bodySmall,
+    fontSize: 10,
+    marginTop: 2,
+  },
+
+  /* Leagues & Cups */
+  leagueTabBar: {
+    flexDirection: 'row',
+    marginHorizontal: spacing.md,
+    borderBottomWidth: 1,
+  },
+  leagueTabBtn: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    alignItems: 'center',
+    borderBottomWidth: 2,
+    borderBottomColor: 'transparent',
+  },
+  leagueTabText: {
+    ...typography.label,
+    fontSize: 14,
+    opacity: 0.5,
+  },
+  leagueContent: {
+    marginHorizontal: spacing.md,
+    borderRadius: borderRadius.md,
+    overflow: 'hidden',
+    marginTop: spacing.sm,
+  },
+  leagueRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    padding: spacing.md,
+    gap: spacing.md,
+  },
+  leagueRank: {
+    ...typography.label,
+    fontSize: 16,
+    width: 30,
+    textAlign: 'center',
+  },
+  leagueName: {
+    ...typography.body,
+    flex: 1,
+  },
+  leagueActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.md,
+  },
+  leagueActionBtn: {
+    flex: 1,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  leagueActionBtnText: {
+    ...typography.label,
+    fontSize: 14,
+    color: '#FFFFFF',
+  },
+
+  /* Mini Pitch */
+  miniPitch: {
+    marginHorizontal: spacing.md,
+    marginTop: spacing.lg,
+    height: 180,
+    backgroundColor: '#2E7D32',
+    borderRadius: borderRadius.md,
+    justifyContent: 'space-evenly',
+    paddingVertical: spacing.sm,
+    overflow: 'hidden',
+  },
+  pitchCenter: {
+    position: 'absolute',
+    top: '50%',
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: 'rgba(255,255,255,0.3)',
+  },
+  pitchCircle: {
+    position: 'absolute',
+    top: '50%',
+    left: '50%',
+    width: 40,
+    height: 40,
+    marginLeft: -20,
+    marginTop: -20,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+  },
+  formationRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+  },
+  pitchPlayerName: {
+    color: '#FFFFFF',
+    fontSize: 10,
+    fontWeight: '600',
+    textAlign: 'center',
+    maxWidth: 60,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    paddingHorizontal: 4,
+    paddingVertical: 2,
+    borderRadius: 3,
+    overflow: 'hidden',
+  },
+
+  /* Stat Boxes */
+  statBoxRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.sm,
+  },
+  statBox: {
+    flex: 1,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    alignItems: 'center',
+  },
+  statBoxValue: {
+    ...typography.headline,
+    fontSize: 18,
+  },
+  statBoxLabel: {
+    ...typography.bodySmall,
+    fontSize: 11,
+    opacity: 0.6,
+    marginTop: 2,
+  },
+
+  /* No Team CTA */
+  noTeamCTA: {
+    marginHorizontal: spacing.md,
+    marginTop: spacing.lg,
+    borderRadius: borderRadius.md,
+    padding: spacing.lg,
+    alignItems: 'center',
+  },
+  createTeamBtn: {
+    width: '100%',
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.md,
+    alignItems: 'center',
+  },
+  createTeamBtnText: {
+    ...typography.label,
+    fontSize: 16,
+    color: '#FFFFFF',
+  },
+
+  /* News */
+  newsHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.lg,
+  },
+  viewAllLink: {
+    ...typography.label,
+    fontSize: 13,
+  },
+  newsScroll: {
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.sm,
+    gap: spacing.sm,
+  },
+  newsCardWrap: {
+    width: 200,
+    marginRight: spacing.sm,
+  },
 
   bottomSpacer: { height: spacing.xxl },
 });

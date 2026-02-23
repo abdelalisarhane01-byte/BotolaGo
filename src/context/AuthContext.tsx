@@ -1,6 +1,12 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Platform, Alert } from 'react-native';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../services/supabase';
+import * as WebBrowser from 'expo-web-browser';
+import * as AuthSession from 'expo-auth-session';
+
+// Required for web browser auth session to complete properly
+WebBrowser.maybeCompleteAuthSession();
 
 interface Profile {
   id: string;
@@ -19,6 +25,8 @@ interface AuthContextType {
   profile: Profile | null;
   signUp: (email: string, password: string) => Promise<void>;
   signIn: (email: string, password: string) => Promise<void>;
+  signInWithGoogle: () => Promise<void>;
+  signInWithApple: () => Promise<void>;
   signOut: () => Promise<void>;
   updateProfile: (updates: Record<string, unknown>) => Promise<void>;
 }
@@ -48,8 +56,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
       setSession(session);
       setUser(session?.user ?? null);
-      if (session?.user) fetchProfile(session.user.id);
-      else setProfile(null);
+      if (session?.user) {
+        fetchProfile(session.user.id);
+        ensureProfile(session.user);
+      } else {
+        setProfile(null);
+      }
     });
 
     return () => subscription.unsubscribe();
@@ -66,6 +78,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } catch (e: any) {
       console.warn('fetchProfile failed:', e?.message);
       setProfile(null);
+    }
+  }
+
+  /** Auto-create profile row after OAuth login if one doesn't exist */
+  async function ensureProfile(authUser: User) {
+    try {
+      const { data } = await supabase
+        .from('profiles')
+        .select('id')
+        .eq('id', authUser.id)
+        .maybeSingle();
+
+      if (!data) {
+        const username =
+          authUser.user_metadata?.full_name ||
+          authUser.user_metadata?.name ||
+          authUser.email?.split('@')[0] ||
+          'User';
+
+        await supabase.from('profiles').insert({
+          id: authUser.id,
+          username,
+        });
+      }
+    } catch {
+      // Non-fatal — profile might already exist
     }
   }
 
@@ -87,6 +125,95 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   async function handleSignIn(email: string, password: string) {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) throw error;
+  }
+
+  async function handleSignInWithGoogle() {
+    try {
+      const redirectUrl = AuthSession.makeRedirectUri({
+        path: 'auth/callback',
+      });
+
+      const { data, error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: redirectUrl,
+          skipBrowserRedirect: true,
+        },
+      });
+
+      if (error) throw error;
+      if (!data.url) throw new Error('No OAuth URL returned');
+
+      // Open the OAuth URL in the system browser
+      const result = await WebBrowser.openAuthSessionAsync(
+        data.url,
+        redirectUrl,
+      );
+
+      if (result.type === 'success' && result.url) {
+        // Extract tokens from the callback URL
+        const url = new URL(result.url);
+        // Supabase returns tokens as URL fragment (#access_token=...&refresh_token=...)
+        const params = new URLSearchParams(
+          url.hash ? url.hash.substring(1) : url.search.substring(1),
+        );
+        const accessToken = params.get('access_token');
+        const refreshToken = params.get('refresh_token');
+
+        if (accessToken && refreshToken) {
+          const { error: sessionError } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          if (sessionError) throw sessionError;
+        }
+      }
+    } catch (e: any) {
+      if (e?.message?.includes('cancelled') || e?.message?.includes('dismiss')) {
+        return; // User cancelled — not an error
+      }
+      throw e;
+    }
+  }
+
+  async function handleSignInWithApple() {
+    if (Platform.OS !== 'ios') {
+      Alert.alert('Apple Sign In', 'Apple Sign In is only available on iOS devices.');
+      return;
+    }
+
+    try {
+      // Dynamic import to avoid crashing on Android
+      const AppleAuthentication = require('expo-apple-authentication');
+      const Crypto = require('expo-crypto');
+
+      const nonce = Crypto.randomUUID();
+
+      const credential = await AppleAuthentication.signInAsync({
+        requestedScopes: [
+          AppleAuthentication.AppleAuthenticationScope.FULL_NAME,
+          AppleAuthentication.AppleAuthenticationScope.EMAIL,
+        ],
+        nonce,
+      });
+
+      if (!credential.identityToken) {
+        throw new Error('No identity token returned from Apple');
+      }
+
+      const { error } = await supabase.auth.signInWithIdToken({
+        provider: 'apple',
+        token: credential.identityToken,
+        nonce,
+      });
+
+      if (error) throw error;
+    } catch (e: any) {
+      if (e?.code === 'ERR_REQUEST_CANCELED') {
+        return; // User cancelled
+      }
+      throw e;
+    }
   }
 
   async function handleSignOut() {
@@ -112,6 +239,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       user, session, loading, profile,
       signUp: handleSignUp,
       signIn: handleSignIn,
+      signInWithGoogle: handleSignInWithGoogle,
+      signInWithApple: handleSignInWithApple,
       signOut: handleSignOut,
       updateProfile: handleUpdateProfile,
     }}>

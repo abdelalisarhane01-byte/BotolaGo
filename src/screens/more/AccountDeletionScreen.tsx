@@ -64,7 +64,7 @@ export function AccountDeletionScreen({ navigation }: Props) {
           <DeletionItem icon="heart-outline" label={t('account.deletionFavourites')} colors={colors} />
           <DeletionItem icon="notifications-outline" label={t('account.deletionNotifications')} colors={colors} />
           <DeletionItem icon="person-outline" label={t('account.deletionPersonal')} colors={colors} />
-          <DeletionItem icon="trophy-outline" label={t('account.deletionQuiz')} colors={colors} />
+          <DeletionItem icon="star-outline" label={t('account.deletionRatings')} colors={colors} />
         </View>
 
         {/* Grace period notice */}

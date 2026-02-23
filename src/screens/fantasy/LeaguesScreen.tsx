@@ -3,28 +3,29 @@ import {
   View,
   Text,
   ScrollView,
-  FlatList,
   StyleSheet,
   TouchableOpacity,
   TextInput,
-  ActivityIndicator,
-  RefreshControl,
+  Modal,
   Alert,
+  RefreshControl,
+  Share,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { Header } from '../../components/common';
+import { SkeletonLoader } from '../../components/common/SkeletonLoader';
+import { EmptyState } from '../../components/common/EmptyState';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
+import { BOTOLA_SEASON_ID } from '../../config/env';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
 
 type Props = NativeStackScreenProps<FantasyStackParamList, 'Leagues'>;
-
 type TabType = 'leagues' | 'cups';
 
 interface LeagueEntry {
@@ -32,10 +33,9 @@ interface LeagueEntry {
   name: string;
   code: string | null;
   league_type: string;
-  member_count?: number;
 }
 
-interface LeaderboardEntry {
+interface RankEntry {
   rank: number;
   team_name: string;
   manager_name: string;
@@ -60,72 +60,74 @@ export function LeaguesScreen({ navigation }: Props) {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  // Overall leaderboard
-  const [overallEntries, setOverallEntries] = useState<LeaderboardEntry[]>([]);
-  const [userRank, setUserRank] = useState<LeaderboardEntry | null>(null);
+  // General leagues data
+  const [overallRank, setOverallRank] = useState<RankEntry | null>(null);
+  const [clubRank, setClubRank] = useState<string | null>(null);
 
   // Private leagues
-  const [myLeagues, setMyLeagues] = useState<LeagueEntry[]>([]);
+  const [privateLeagues, setPrivateLeagues] = useState<LeagueEntry[]>([]);
 
-  // Create / Join state
+  // Modals
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showJoinModal, setShowJoinModal] = useState(false);
   const [newLeagueName, setNewLeagueName] = useState('');
   const [joinCode, setJoinCode] = useState('');
   const [actionLoading, setActionLoading] = useState(false);
+  const [createdCode, setCreatedCode] = useState<string | null>(null);
 
   const loadData = useCallback(async () => {
+    if (!user) {
+      setLoading(false);
+      return;
+    }
     try {
-      // Load overall leaderboard
-      const { data: teams } = await supabase
+      // Get user's overall rank
+      const { data: allTeams } = await supabase
         .from('fantasy_teams')
         .select('user_id, team_name, manager_name, total_points')
+        .eq('season_id', BOTOLA_SEASON_ID)
         .order('total_points', { ascending: false })
-        .limit(100);
+        .limit(1000);
 
-      if (teams) {
-        const ranked: LeaderboardEntry[] = teams.map((tm, i) => ({
-          rank: i + 1,
-          team_name: tm.team_name || t('leagues.unnamed', { defaultValue: 'Unnamed Team' }),
-          manager_name: tm.manager_name || t('leagues.anonymous', { defaultValue: 'Anonymous' }),
-          total_points: tm.total_points || 0,
-          user_id: tm.user_id,
-        }));
-        setOverallEntries(ranked);
-        const myEntry = ranked.find((e) => e.user_id === user?.id);
-        setUserRank(myEntry || null);
-      }
-
-      // Load user's private leagues
-      if (user) {
-        const { data: memberships } = await supabase
-          .from('fantasy_league_members')
-          .select('league_id')
-          .eq('user_id', user.id);
-
-        if (memberships && memberships.length > 0) {
-          const leagueIds = memberships.map((m) => m.league_id);
-          const { data: leagues } = await supabase
-            .from('fantasy_leagues')
-            .select('*')
-            .in('id', leagueIds);
-
-          if (leagues) {
-            setMyLeagues(
-              leagues.map((l) => ({
-                id: l.id,
-                name: l.name,
-                code: l.code,
-                league_type: l.league_type,
-              })),
-            );
-          }
-        } else {
-          setMyLeagues([]);
+      if (allTeams) {
+        const myIndex = allTeams.findIndex((t) => t.user_id === user.id);
+        if (myIndex >= 0) {
+          const my = allTeams[myIndex];
+          setOverallRank({
+            rank: myIndex + 1,
+            team_name: my.team_name || t('leagues.unnamed'),
+            manager_name: my.manager_name || t('leagues.anonymous'),
+            total_points: my.total_points || 0,
+            user_id: my.user_id,
+          });
         }
       }
-    } catch (e: any) {
-      console.warn('Failed to load leagues data:', e?.message);
+
+      // Private leagues
+      const { data: memberships } = await supabase
+        .from('fantasy_league_members')
+        .select('league_id')
+        .eq('user_id', user.id);
+
+      if (memberships && memberships.length > 0) {
+        const leagueIds = memberships.map((m: any) => m.league_id);
+        const { data: leagues } = await supabase
+          .from('fantasy_leagues')
+          .select('*')
+          .in('id', leagueIds);
+        setPrivateLeagues(
+          (leagues || []).map((l: any) => ({
+            id: l.id,
+            name: l.name,
+            code: l.code,
+            league_type: l.league_type,
+          })),
+        );
+      } else {
+        setPrivateLeagues([]);
+      }
+    } catch {
+      // Silent
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -143,11 +145,12 @@ export function LeaguesScreen({ navigation }: Props) {
 
   const handleCreateLeague = useCallback(async () => {
     if (!user) {
-      Alert.alert(t('leagues.signInRequired', { defaultValue: 'Sign In Required' }), t('leagues.signInToCreate', { defaultValue: 'You need to be signed in to create a league.' }));
+      Alert.alert(t('leagues.signInRequired'), t('leagues.signInToCreate'));
       return;
     }
-    if (!newLeagueName.trim()) {
-      Alert.alert(t('leagues.invalidName', { defaultValue: 'Invalid Name' }), t('leagues.enterLeagueName'));
+    const name = newLeagueName.trim();
+    if (name.length < 3 || name.length > 30) {
+      Alert.alert(t('leagues.invalidName'), t('leagues.enterLeagueName'));
       return;
     }
 
@@ -155,19 +158,17 @@ export function LeaguesScreen({ navigation }: Props) {
     try {
       const code = generateCode();
 
-      // Get current season (use default from schema)
       const { data: teamData } = await supabase
         .from('fantasy_teams')
         .select('season_id')
         .eq('user_id', user.id)
         .single();
-
-      const seasonId = teamData?.season_id || 26027;
+      const seasonId = teamData?.season_id || BOTOLA_SEASON_ID;
 
       const { data: league, error } = await supabase
         .from('fantasy_leagues')
         .insert({
-          name: newLeagueName.trim(),
+          name,
           code,
           league_type: 'private',
           created_by: user.id,
@@ -178,7 +179,6 @@ export function LeaguesScreen({ navigation }: Props) {
 
       if (error) throw error;
 
-      // Auto-join the creator
       if (league) {
         await supabase.from('fantasy_league_members').insert({
           league_id: league.id,
@@ -186,16 +186,11 @@ export function LeaguesScreen({ navigation }: Props) {
         });
       }
 
-      Alert.alert(
-        t('leagues.leagueCreated', { defaultValue: 'League Created!' }),
-        `${t('leagues.leagueCreatedMsg', { defaultValue: `Your league "${newLeagueName.trim()}" has been created.` })}\n\n${t('leagues.leagueCode')}: ${code}\n\n${t('leagues.shareCodeMsg', { defaultValue: 'Share this code with friends so they can join.' })}`,
-      );
-
+      setCreatedCode(code);
       setNewLeagueName('');
-      setShowCreateModal(false);
       loadData();
     } catch (e: any) {
-      Alert.alert(t('common.error'), e?.message || t('leagues.createFailed', { defaultValue: 'Failed to create league.' }));
+      Alert.alert(t('common.error'), e?.message || t('leagues.createFailed'));
     } finally {
       setActionLoading(false);
     }
@@ -203,17 +198,16 @@ export function LeaguesScreen({ navigation }: Props) {
 
   const handleJoinLeague = useCallback(async () => {
     if (!user) {
-      Alert.alert(t('leagues.signInRequired', { defaultValue: 'Sign In Required' }), t('leagues.signInToJoin', { defaultValue: 'You need to be signed in to join a league.' }));
+      Alert.alert(t('leagues.signInRequired'), t('leagues.signInToJoin'));
       return;
     }
     if (!joinCode.trim()) {
-      Alert.alert(t('leagues.invalidCode', { defaultValue: 'Invalid Code' }), t('leagues.enterLeagueCode'));
+      Alert.alert(t('leagues.invalidCode'), t('leagues.enterLeagueCode'));
       return;
     }
 
     setActionLoading(true);
     try {
-      // Look up league by code
       const { data: league, error: lookupError } = await supabase
         .from('fantasy_leagues')
         .select('*')
@@ -221,58 +215,53 @@ export function LeaguesScreen({ navigation }: Props) {
         .single();
 
       if (lookupError || !league) {
-        Alert.alert(t('leagues.notFound', { defaultValue: 'Not Found' }), t('leagues.notFoundMsg', { defaultValue: 'No league found with that code. Please check and try again.' }));
+        Alert.alert(t('leagues.notFound'), t('leagues.notFoundMsg'));
         return;
       }
 
-      // Check if already a member
       const { data: existing } = await supabase
         .from('fantasy_league_members')
         .select('id')
         .eq('league_id', league.id)
         .eq('user_id', user.id)
-        .single();
+        .maybeSingle();
 
       if (existing) {
-        Alert.alert(t('leagues.alreadyJoined', { defaultValue: 'Already Joined' }), t('leagues.alreadyJoinedMsg', { defaultValue: `You are already a member of "${league.name}".` }));
+        Alert.alert(t('leagues.alreadyJoined'), t('leagues.alreadyJoinedMsg'));
         return;
       }
 
-      // Join
       const { error: joinError } = await supabase
         .from('fantasy_league_members')
-        .insert({
-          league_id: league.id,
-          user_id: user.id,
-        });
-
+        .insert({ league_id: league.id, user_id: user.id });
       if (joinError) throw joinError;
 
-      Alert.alert(t('leagues.joined', { defaultValue: 'Joined!' }), t('leagues.joinedMsg', { defaultValue: `You have successfully joined "${league.name}".` }));
+      Alert.alert(t('leagues.joined'), t('leagues.joinedMsg'));
       setJoinCode('');
       setShowJoinModal(false);
       loadData();
     } catch (e: any) {
-      Alert.alert(t('common.error'), e?.message || t('leagues.joinFailed', { defaultValue: 'Failed to join league.' }));
+      Alert.alert(t('common.error'), e?.message || t('leagues.joinFailed'));
     } finally {
       setActionLoading(false);
     }
   }, [user, joinCode, loadData, t]);
 
-  const renderRankIcon = (rank: number) => {
-    if (rank === 1) return <Ionicons name="trophy" size={16} color="#FFD700" />;
-    if (rank === 2) return <Ionicons name="trophy" size={16} color="#C0C0C0" />;
-    if (rank === 3) return <Ionicons name="trophy" size={16} color="#CD7F32" />;
-    return <Text style={[styles.rankNumber, { color: colors.text }]}>{rank}</Text>;
-  };
+  const handleShareCode = useCallback(async (code: string) => {
+    try {
+      await Share.share({ message: `${t('leagues.leagueCode')}: ${code}` });
+    } catch {
+      // Cancelled
+    }
+  }, [t]);
 
   if (loading) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <Header title={t('leagues.title')} showBack onBack={() => navigation.goBack()} />
-        <View style={styles.centerContent}>
-          <ActivityIndicator size="large" color={colors.primaryAccent} />
-          <Text style={[styles.loadingText, { color: colors.text }]}>{t('common.loading')}</Text>
+        <View style={styles.loadingContainer}>
+          <SkeletonLoader width="90%" height={60} radius={borderRadius.md} />
+          <SkeletonLoader width="90%" height={100} radius={borderRadius.md} style={{ marginTop: spacing.md }} />
         </View>
       </SafeAreaView>
     );
@@ -283,9 +272,9 @@ export function LeaguesScreen({ navigation }: Props) {
       <Header title={t('leagues.title')} showBack onBack={() => navigation.goBack()} />
 
       {/* Tabs */}
-      <View style={[styles.tabBar, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
+      <View style={[styles.tabBar, { borderBottomColor: colors.borderLight }]}>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'leagues' && { borderBottomColor: colors.primaryAccent }]}
+          style={[styles.tab, activeTab === 'leagues' && { borderBottomColor: colors.primaryAccent, borderBottomWidth: 2 }]}
           onPress={() => setActiveTab('leagues')}
         >
           <Text style={[styles.tabText, { color: colors.text }, activeTab === 'leagues' && { color: colors.primaryAccent, opacity: 1 }]}>
@@ -293,7 +282,7 @@ export function LeaguesScreen({ navigation }: Props) {
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'cups' && { borderBottomColor: colors.primaryAccent }]}
+          style={[styles.tab, activeTab === 'cups' && { borderBottomColor: colors.primaryAccent, borderBottomWidth: 2 }]}
           onPress={() => setActiveTab('cups')}
         >
           <Text style={[styles.tabText, { color: colors.text }, activeTab === 'cups' && { color: colors.primaryAccent, opacity: 1 }]}>
@@ -302,182 +291,194 @@ export function LeaguesScreen({ navigation }: Props) {
         </TouchableOpacity>
       </View>
 
-      {activeTab === 'leagues' ? (
+      {activeTab === 'cups' ? (
+        <EmptyState
+          icon="trophy-outline"
+          title={t('common.comingSoon')}
+          message={t('leagues.cupsComingSoon')}
+        />
+      ) : (
         <ScrollView
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              tintColor={colors.primaryAccent}
-              colors={[colors.primaryAccent]}
-            />
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primaryAccent} colors={[colors.primaryAccent]} />
           }
         >
-          {/* User's Rank Card */}
-          {userRank && (
-            <LinearGradient
-              colors={[colors.primaryDark, colors.primaryAccent]}
-              style={styles.userRankCard}
+          {/* Action Buttons */}
+          <View style={styles.actionRow}>
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: colors.primaryAccent }]}
+              onPress={() => { setShowJoinModal(true); setJoinCode(''); }}
+              activeOpacity={0.7}
             >
-              <Text style={styles.userRankLabel}>{t('leagues.yourRank', { defaultValue: 'Your Overall Position' })}</Text>
-              <View style={styles.userRankRow}>
-                <Text style={[styles.userRankNumber, { color: colors.textWhite }]}>#{userRank.rank}</Text>
-                <View style={styles.userRankInfo}>
-                  <Text style={[styles.userRankTeam, { color: colors.textWhite }]}>{userRank.team_name}</Text>
-                  <Text style={styles.userRankPoints}>{userRank.total_points} {t('common.pts')}</Text>
-                </View>
-              </View>
-            </LinearGradient>
-          )}
+              <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
+              <Text style={styles.actionBtnText}>+ {t('leagues.joinLeague')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.actionBtn, { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.primaryAccent }]}
+              onPress={() => { setShowCreateModal(true); setNewLeagueName(''); setCreatedCode(null); }}
+              activeOpacity={0.7}
+            >
+              <Ionicons name="trophy-outline" size={18} color={colors.primaryAccent} />
+              <Text style={[styles.actionBtnText, { color: colors.primaryAccent }]}>{t('leagues.createLeague')}</Text>
+            </TouchableOpacity>
+          </View>
+
+          {/* GENERAL LEAGUES */}
+          <View style={[styles.sectionBadge, { backgroundColor: '#6C5CE7' }]}>
+            <Text style={styles.sectionBadgeText}>{t('leagues.generalLeagues')}</Text>
+          </View>
 
           {/* Overall League */}
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('leagues.overallLeague')}</Text>
-          <View style={[styles.leagueCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-            <View style={[styles.leagueCardHeader, { borderBottomColor: colors.borderLight }]}>
-              <Ionicons name="globe-outline" size={20} color={colors.primaryAccent} />
-              <Text style={[styles.leagueCardName, { color: colors.text }]}>{t('leagues.overallStandings', { defaultValue: 'Overall Standings' })}</Text>
-              <Text style={[styles.leagueCardBadge, { color: colors.primaryAccent, backgroundColor: colors.primaryAccent + '12' }]}>{t('leagues.autoJoined', { defaultValue: 'Auto-joined' })}</Text>
-            </View>
-            <View style={[styles.tableHeader, { backgroundColor: colors.background, borderBottomColor: colors.borderLight }]}>
-              <Text style={[styles.tableHeaderText, { width: 36, color: colors.text }]}>#</Text>
-              <Text style={[styles.tableHeaderText, { flex: 1, textAlign: 'left', color: colors.text }]}>{t('standings.team')}</Text>
-              <Text style={[styles.tableHeaderText, { width: 56, color: colors.text }]}>{t('standings.points')}</Text>
-            </View>
-            {overallEntries.slice(0, 10).map((entry) => {
-              const isUser = entry.user_id === user?.id;
-              return (
-                <View
-                  key={`${entry.user_id}-${entry.rank}`}
-                  style={[styles.tableRow, { borderBottomColor: colors.borderLight }, isUser && { backgroundColor: colors.primaryAccent + '10' }]}
-                >
-                  <View style={styles.rankCell}>{renderRankIcon(entry.rank)}</View>
-                  <View style={styles.teamInfoCell}>
-                    <Text
-                      style={[styles.teamName, { color: colors.text }, isUser && { color: colors.primaryAccent }]}
-                      numberOfLines={1}
-                    >
-                      {entry.team_name}
-                    </Text>
-                    <Text style={[styles.managerName, { color: colors.text }]} numberOfLines={1}>
-                      {entry.manager_name}
-                    </Text>
-                  </View>
-                  <Text style={[styles.totalPointsCell, { color: colors.text }, isUser && { color: colors.primaryAccent }]}>
-                    {entry.total_points}
+          <TouchableOpacity
+            style={[styles.leagueRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
+            onPress={() => navigation.navigate('Leaderboard')}
+            activeOpacity={0.7}
+          >
+            <View style={styles.leagueRankWrap}>
+              {overallRank ? (
+                overallRank.rank <= 3 ? (
+                  <Ionicons name="medal" size={18} color={overallRank.rank === 1 ? '#FFD700' : overallRank.rank === 2 ? '#C0C0C0' : '#CD7F32'} />
+                ) : (
+                  <Text style={[styles.leagueRankNum, { color: colors.primaryAccent }]}>
+                    {overallRank.rank}
                   </Text>
-                </View>
-              );
-            })}
-            {overallEntries.length === 0 && (
-              <View style={styles.emptyState}>
-                <Ionicons name="podium-outline" size={40} color={colors.border} />
-                <Text style={[styles.emptyText, { color: colors.text }]}>{t('leagues.noTeams', { defaultValue: 'No teams yet' })}</Text>
-              </View>
-            )}
+                )
+              ) : (
+                <Text style={[styles.leagueRankNum, { color: colors.text }]}>-</Text>
+              )}
+            </View>
+            <Text style={[styles.leagueRowName, { color: colors.text }]}>{t('leagues.overallLeague')}</Text>
+            <Ionicons name="chevron-forward" size={18} color={colors.border} />
+          </TouchableOpacity>
+
+          {/* Club League */}
+          <View style={[styles.leagueRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
+            <View style={styles.leagueRankWrap}>
+              <Text style={[styles.leagueRankNum, { color: colors.text }]}>-</Text>
+            </View>
+            <Text style={[styles.leagueRowName, { color: colors.text }]}>{t('leagues.clubLeague')}</Text>
+            <Text style={[styles.comingSoonBadge, { color: colors.primaryAccent }]}>{t('common.comingSoon')}</Text>
           </View>
 
-          {/* Club League placeholder */}
-          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('leagues.clubLeague')}</Text>
-          <View style={[styles.leagueCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-            <View style={[styles.leagueCardHeader, { borderBottomColor: colors.borderLight }]}>
-              <Ionicons name="shield-outline" size={20} color={colors.primaryAccent} />
-              <Text style={[styles.leagueCardName, { color: colors.text }]}>{t('leagues.clubLeague')}</Text>
-              <Text style={[styles.leagueCardBadge, { color: colors.primaryAccent, backgroundColor: colors.primaryAccent + '12' }]}>{t('common.comingSoon')}</Text>
+          {/* Country League */}
+          <View style={[styles.leagueRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
+            <View style={styles.leagueRankWrap}>
+              <Text style={[styles.leagueRankNum, { color: colors.text }]}>-</Text>
             </View>
-            <View style={styles.placeholderContent}>
-              <Text style={[styles.placeholderText, { color: colors.text }]}>
-                {t('leagues.clubLeagueComingSoon')}
+            <Text style={[styles.leagueRowName, { color: colors.text }]}>{t('leagues.countryLeague')}</Text>
+            <Text style={[styles.comingSoonBadge, { color: colors.primaryAccent }]}>{t('common.comingSoon')}</Text>
+          </View>
+
+          {/* PRIVATE LEAGUES */}
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('leagues.privateLeagues')}</Text>
+
+          {privateLeagues.length > 0 ? (
+            privateLeagues.map((league) => (
+              <TouchableOpacity
+                key={league.id}
+                style={[styles.leagueRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
+                onPress={() => navigation.navigate('Leaderboard')}
+                activeOpacity={0.7}
+              >
+                <View style={styles.leagueRankWrap}>
+                  <Ionicons name="people" size={16} color={colors.primaryAccent} />
+                </View>
+                <Text style={[styles.leagueRowName, { color: colors.text }]}>{league.name}</Text>
+                {league.code && (
+                  <TouchableOpacity onPress={() => handleShareCode(league.code!)}>
+                    <Text style={[styles.codeBadge, { color: colors.primaryDark || colors.primaryAccent, backgroundColor: colors.background }]}>
+                      {league.code}
+                    </Text>
+                  </TouchableOpacity>
+                )}
+                <Ionicons name="chevron-forward" size={18} color={colors.border} />
+              </TouchableOpacity>
+            ))
+          ) : (
+            <View style={[styles.emptyPrivate, { backgroundColor: colors.surface }]}>
+              <Text style={[styles.emptyPrivateText, { color: colors.text }]}>
+                {t('leagues.noPrivateLeagues')}
               </Text>
             </View>
-          </View>
-
-          {/* Private Leagues */}
-          {myLeagues.length > 0 && (
-            <>
-              <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('leagues.myLeagues')}</Text>
-              {myLeagues.map((league) => (
-                <View key={league.id} style={[styles.leagueCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-                  <View style={[styles.leagueCardHeader, { borderBottomColor: colors.borderLight }]}>
-                    <Ionicons name="people-outline" size={20} color={colors.primaryAccent} />
-                    <Text style={[styles.leagueCardName, { color: colors.text }]}>{league.name}</Text>
-                    {league.code && (
-                      <TouchableOpacity
-                        onPress={() =>
-                          Alert.alert(t('leagues.leagueCode'), `${t('leagues.shareCode')}: ${league.code}`)
-                        }
-                      >
-                        <Text style={[styles.leagueCodeBadge, { color: colors.primaryDark, backgroundColor: colors.background }]}>{league.code}</Text>
-                      </TouchableOpacity>
-                    )}
-                  </View>
-                </View>
-              ))}
-            </>
           )}
 
-          {/* Create / Join Buttons */}
-          <View style={styles.actionButtons}>
-            <TouchableOpacity
-              style={[styles.createLeagueBtn, { backgroundColor: colors.primaryAccent }]}
-              onPress={() => setShowCreateModal(true)}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="add-circle-outline" size={20} color={colors.textWhite} />
-              <Text style={[styles.actionBtnText, { color: colors.textWhite }]}>{t('leagues.createLeague')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.joinLeagueBtn, { backgroundColor: colors.surface, borderColor: colors.primaryAccent }]}
-              onPress={() => setShowJoinModal(true)}
-              activeOpacity={0.7}
-            >
-              <Ionicons name="enter-outline" size={20} color={colors.primaryAccent} />
-              <Text style={[styles.joinBtnText, { color: colors.primaryAccent }]}>{t('leagues.joinLeague')}</Text>
-            </TouchableOpacity>
-          </View>
+          <View style={styles.bottomSpacer} />
+        </ScrollView>
+      )}
 
-          {/* Create League Modal-like inline form */}
-          {showCreateModal && (
-            <View style={[styles.inlineForm, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-              <Text style={[styles.inlineFormTitle, { color: colors.text }]}>{t('leagues.createLeague')}</Text>
-              <TextInput
-                style={[styles.input, { color: colors.text, backgroundColor: colors.background, borderColor: colors.borderLight }]}
-                placeholder={t('leagues.enterLeagueName')}
-                placeholderTextColor={colors.border}
-                value={newLeagueName}
-                onChangeText={setNewLeagueName}
-                maxLength={40}
-                autoFocus
-              />
-              <View style={styles.inlineFormActions}>
+      {/* CREATE LEAGUE MODAL */}
+      <Modal visible={showCreateModal} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.borderLight }]}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>{t('leagues.createLeague')}</Text>
+              <TouchableOpacity onPress={() => setShowCreateModal(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+
+            {createdCode ? (
+              /* Success: show code */
+              <View style={styles.modalBody}>
+                <Ionicons name="checkmark-circle" size={48} color="#4CAF50" />
+                <Text style={[styles.successTitle, { color: colors.text }]}>{t('leagues.leagueCreated')}</Text>
+                <Text style={[styles.codeDisplay, { color: colors.primaryAccent }]}>{createdCode}</Text>
+                <Text style={[styles.shareHint, { color: colors.textSecondary || colors.text }]}>
+                  {t('leagues.shareCodeMsg')}
+                </Text>
+                <View style={styles.codeActions}>
+                  <TouchableOpacity
+                    style={[styles.codeActionBtn, { backgroundColor: colors.primaryAccent }]}
+                    onPress={() => handleShareCode(createdCode)}
+                  >
+                    <Ionicons name="share-outline" size={18} color="#FFFFFF" />
+                    <Text style={styles.codeActionText}>{t('leagues.shareCode')}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity
+                    style={[styles.codeActionBtn, { backgroundColor: colors.background, borderWidth: 1, borderColor: colors.borderLight }]}
+                    onPress={() => setShowCreateModal(false)}
+                  >
+                    <Text style={[styles.codeActionText, { color: colors.text }]}>{t('common.done')}</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            ) : (
+              /* Create form */
+              <View style={styles.modalBody}>
+                <TextInput
+                  style={[styles.input, { color: colors.text, backgroundColor: colors.background, borderColor: colors.borderLight }]}
+                  placeholder={t('leagues.enterLeagueName')}
+                  placeholderTextColor={colors.border}
+                  value={newLeagueName}
+                  onChangeText={setNewLeagueName}
+                  maxLength={30}
+                  autoFocus
+                />
                 <TouchableOpacity
-                  style={[styles.cancelBtn, { backgroundColor: colors.background }]}
-                  onPress={() => {
-                    setShowCreateModal(false);
-                    setNewLeagueName('');
-                  }}
-                >
-                  <Text style={[styles.cancelBtnText, { color: colors.text }]}>{t('common.cancel')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.confirmBtn, { backgroundColor: colors.primaryAccent }, actionLoading && styles.btnDisabled]}
+                  style={[styles.createBtn, { backgroundColor: colors.primaryAccent }, actionLoading && { opacity: 0.6 }]}
                   onPress={handleCreateLeague}
                   disabled={actionLoading}
                 >
-                  {actionLoading ? (
-                    <ActivityIndicator size="small" color={colors.textWhite} />
-                  ) : (
-                    <Text style={[styles.confirmBtnText, { color: colors.textWhite }]}>{t('common.create')}</Text>
-                  )}
+                  <Text style={styles.createBtnText}>{t('common.create')}</Text>
                 </TouchableOpacity>
               </View>
-            </View>
-          )}
+            )}
+          </View>
+        </View>
+      </Modal>
 
-          {/* Join League inline form */}
-          {showJoinModal && (
-            <View style={[styles.inlineForm, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-              <Text style={[styles.inlineFormTitle, { color: colors.text }]}>{t('leagues.joinLeague')}</Text>
+      {/* JOIN LEAGUE MODAL */}
+      <Modal visible={showJoinModal} animationType="slide" transparent>
+        <View style={styles.modalOverlay}>
+          <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
+            <View style={[styles.modalHeader, { borderBottomColor: colors.borderLight }]}>
+              <Text style={[styles.modalTitle, { color: colors.text }]}>{t('leagues.joinLeague')}</Text>
+              <TouchableOpacity onPress={() => setShowJoinModal(false)}>
+                <Ionicons name="close" size={24} color={colors.text} />
+              </TouchableOpacity>
+            </View>
+            <View style={styles.modalBody}>
               <TextInput
                 style={[styles.input, { color: colors.text, backgroundColor: colors.background, borderColor: colors.borderLight }]}
                 placeholder={t('leagues.enterLeagueCode')}
@@ -488,74 +489,30 @@ export function LeaguesScreen({ navigation }: Props) {
                 autoCapitalize="characters"
                 autoFocus
               />
-              <View style={styles.inlineFormActions}>
-                <TouchableOpacity
-                  style={[styles.cancelBtn, { backgroundColor: colors.background }]}
-                  onPress={() => {
-                    setShowJoinModal(false);
-                    setJoinCode('');
-                  }}
-                >
-                  <Text style={[styles.cancelBtnText, { color: colors.text }]}>{t('common.cancel')}</Text>
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={[styles.confirmBtn, { backgroundColor: colors.primaryAccent }, actionLoading && styles.btnDisabled]}
-                  onPress={handleJoinLeague}
-                  disabled={actionLoading}
-                >
-                  {actionLoading ? (
-                    <ActivityIndicator size="small" color={colors.textWhite} />
-                  ) : (
-                    <Text style={[styles.confirmBtnText, { color: colors.textWhite }]}>{t('common.join')}</Text>
-                  )}
-                </TouchableOpacity>
-              </View>
+              <TouchableOpacity
+                style={[styles.createBtn, { backgroundColor: colors.primaryAccent }, actionLoading && { opacity: 0.6 }]}
+                onPress={handleJoinLeague}
+                disabled={actionLoading}
+              >
+                <Text style={styles.createBtnText}>{t('common.join')}</Text>
+              </TouchableOpacity>
             </View>
-          )}
-
-          <View style={styles.bottomSpacer} />
-        </ScrollView>
-      ) : (
-        /* Cups Tab - Coming Soon */
-        <View style={styles.centerContent}>
-          <View style={[styles.comingSoonCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-            <Ionicons
-              name="trophy-outline"
-              size={72}
-              color={colors.primaryAccent}
-              style={{ opacity: 0.6 }}
-            />
-            <Text style={[styles.comingSoonTitle, { color: colors.text }]}>{t('leagues.cups')}</Text>
-            <Text style={[styles.comingSoonLabel, { color: colors.primaryAccent }]}>{t('common.comingSoon')}</Text>
-            <Text style={[styles.comingSoonDescription, { color: colors.text }]}>
-              {t('leagues.cupsComingSoon')}
-            </Text>
           </View>
         </View>
-      )}
+      </Modal>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  centerContent: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
+  loadingContainer: {
     padding: spacing.lg,
-  },
-  loadingText: {
-    ...typography.body,
-    opacity: 0.6,
-    marginTop: spacing.sm,
+    alignItems: 'center',
   },
 
-  // Tabs
-  tabBar: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-  },
+  /* Tabs */
+  tabBar: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: {
     flex: 1,
     paddingVertical: spacing.md,
@@ -563,274 +520,145 @@ const styles = StyleSheet.create({
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
-  tabText: {
-    ...typography.label,
-    opacity: 0.5,
-    fontSize: 14,
-  },
+  tabText: { ...typography.label, fontSize: 14, opacity: 0.5 },
 
-  // User Rank
-  userRankCard: {
-    margin: spacing.md,
-    borderRadius: borderRadius.lg,
+  /* Action Buttons */
+  actionRow: {
+    flexDirection: 'row',
+    gap: spacing.sm,
     padding: spacing.md,
   },
-  userRankLabel: {
-    ...typography.labelSmall,
-    color: 'rgba(255,255,255,0.7)',
-    textTransform: 'none',
-    fontSize: 11,
-    marginBottom: spacing.xs,
-  },
-  userRankRow: {
+  actionBtn: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    minHeight: 44,
   },
-  userRankNumber: {
-    ...typography.headlineLarge,
-    fontSize: 32,
-  },
-  userRankInfo: {
-    flex: 1,
-    gap: 2,
-  },
-  userRankTeam: {
-    ...typography.label,
-    fontSize: 16,
-  },
-  userRankPoints: {
-    ...typography.bodySmall,
-    color: 'rgba(255,255,255,0.8)',
-  },
+  actionBtnText: { ...typography.label, fontSize: 13, color: '#FFFFFF' },
 
-  // Section
+  /* Section Badge */
+  sectionBadge: {
+    alignSelf: 'flex-start',
+    marginHorizontal: spacing.md,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+    borderRadius: borderRadius.full,
+    marginBottom: spacing.sm,
+  },
+  sectionBadgeText: { ...typography.label, fontSize: 12, color: '#FFFFFF' },
+
+  /* Section Title */
   sectionTitle: {
     ...typography.headlineSmall,
+    fontSize: 16,
     paddingHorizontal: spacing.md,
     marginTop: spacing.lg,
     marginBottom: spacing.sm,
-    fontSize: 16,
   },
 
-  // League Card
-  leagueCard: {
-    marginHorizontal: spacing.md,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-    overflow: 'hidden',
-    marginBottom: spacing.sm,
-  },
-  leagueCardHeader: {
+  /* League Rows */
+  leagueRow: {
     flexDirection: 'row',
     alignItems: 'center',
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.xs,
     padding: spacing.md,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
     gap: spacing.sm,
-    borderBottomWidth: 1,
   },
-  leagueCardName: {
+  leagueRankWrap: {
+    width: 30,
+    alignItems: 'center',
+  },
+  leagueRankNum: { ...typography.label, fontSize: 14 },
+  leagueRowName: { ...typography.body, flex: 1 },
+  comingSoonBadge: { ...typography.bodySmall, fontSize: 10, opacity: 0.6 },
+  codeBadge: {
     ...typography.label,
-    fontSize: 14,
-    flex: 1,
-  },
-  leagueCardBadge: {
-    ...typography.labelSmall,
-    fontSize: 10,
-    textTransform: 'none',
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: borderRadius.full,
-    overflow: 'hidden',
-  },
-  leagueCodeBadge: {
-    ...typography.label,
-    fontSize: 12,
+    fontSize: 11,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: borderRadius.sm,
     overflow: 'hidden',
   },
-  placeholderContent: {
-    padding: spacing.md,
-    alignItems: 'center',
-  },
-  placeholderText: {
-    ...typography.bodySmall,
-    opacity: 0.5,
-    textAlign: 'center',
-  },
 
-  // Table
-  tableHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
-  },
-  tableHeaderText: {
-    ...typography.labelSmall,
-    opacity: 0.5,
-    textTransform: 'none',
-    fontSize: 11,
-    textAlign: 'center',
-  },
-  tableRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
-  },
-  rankCell: {
-    width: 36,
-    alignItems: 'center',
-  },
-  rankNumber: {
-    ...typography.label,
-    fontSize: 13,
-  },
-  teamInfoCell: {
-    flex: 1,
-    gap: 1,
-    paddingHorizontal: spacing.xs,
-  },
-  teamName: {
-    ...typography.label,
-    fontSize: 13,
-  },
-  managerName: {
-    ...typography.bodySmall,
-    opacity: 0.5,
-    fontSize: 11,
-  },
-  totalPointsCell: {
-    ...typography.label,
-    width: 56,
-    textAlign: 'center',
-    fontSize: 14,
-  },
-
-  // Empty state
-  emptyState: {
-    padding: spacing.xl,
-    alignItems: 'center',
-    gap: spacing.sm,
-  },
-  emptyText: {
-    ...typography.body,
-    opacity: 0.5,
-  },
-
-  // Action Buttons
-  actionButtons: {
-    flexDirection: 'row',
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.lg,
-  },
-  createLeagueBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.md,
-  },
-  actionBtnText: {
-    ...typography.label,
-    fontSize: 14,
-  },
-  joinLeagueBtn: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: spacing.sm,
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.md,
-    borderWidth: 1,
-  },
-  joinBtnText: {
-    ...typography.label,
-    fontSize: 14,
-  },
-
-  // Inline Form
-  inlineForm: {
+  /* Empty */
+  emptyPrivate: {
     marginHorizontal: spacing.md,
-    marginTop: spacing.md,
-    borderRadius: borderRadius.lg,
-    padding: spacing.md,
-    borderWidth: 1,
+    padding: spacing.lg,
+    borderRadius: borderRadius.md,
+    alignItems: 'center',
   },
-  inlineFormTitle: {
-    ...typography.headlineSmall,
-    fontSize: 16,
-    marginBottom: spacing.md,
+  emptyPrivateText: { ...typography.body, opacity: 0.5, textAlign: 'center' },
+
+  /* Modal */
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.5)',
+    justifyContent: 'center',
+    padding: spacing.lg,
+  },
+  modalContent: {
+    borderRadius: borderRadius.lg,
+    overflow: 'hidden',
+  },
+  modalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    padding: spacing.md,
+    borderBottomWidth: 1,
+  },
+  modalTitle: { ...typography.headlineSmall },
+  modalBody: {
+    padding: spacing.lg,
+    alignItems: 'center',
+    gap: spacing.md,
   },
   input: {
     ...typography.body,
+    width: '100%',
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
     borderWidth: 1,
     fontSize: 15,
   },
-  inlineFormActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: spacing.sm,
-    marginTop: spacing.md,
-  },
-  cancelBtn: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.md,
-  },
-  cancelBtnText: {
-    ...typography.label,
-    fontSize: 14,
-  },
-  confirmBtn: {
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.md,
-  },
-  confirmBtnText: {
-    ...typography.label,
-    fontSize: 14,
-  },
-  btnDisabled: {
-    opacity: 0.6,
-  },
-
-  // Coming Soon
-  comingSoonCard: {
-    borderRadius: borderRadius.lg,
-    padding: spacing.xl,
-    alignItems: 'center',
-    borderWidth: 1,
+  createBtn: {
     width: '100%',
-    maxWidth: 360,
+    paddingVertical: spacing.md,
+    borderRadius: borderRadius.md,
+    alignItems: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
   },
-  comingSoonTitle: {
-    ...typography.headline,
-    marginTop: spacing.md,
+  createBtnText: { ...typography.label, fontSize: 16, color: '#FFFFFF' },
+
+  /* Success state */
+  successTitle: { ...typography.headlineSmall, marginTop: spacing.sm },
+  codeDisplay: { ...typography.headlineLarge, fontSize: 32, letterSpacing: 4 },
+  shareHint: { ...typography.bodySmall, textAlign: 'center', opacity: 0.6 },
+  codeActions: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    width: '100%',
   },
-  comingSoonLabel: {
-    ...typography.label,
-    fontSize: 14,
-    marginTop: spacing.xs,
+  codeActionBtn: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.md,
+    minHeight: 44,
   },
-  comingSoonDescription: {
-    ...typography.bodySmall,
-    opacity: 0.6,
-    textAlign: 'center',
-    marginTop: spacing.sm,
-    lineHeight: 20,
-  },
+  codeActionText: { ...typography.label, fontSize: 14, color: '#FFFFFF' },
 
   bottomSpacer: { height: spacing.xxl },
 });
