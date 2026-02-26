@@ -10,11 +10,11 @@ import {
   Image,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   RefreshControl,
   FlatList,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -39,9 +39,6 @@ const SHADOW_SM = {
   shadowRadius: 2,
   elevation: 1,
 };
-
-/* Rating badge bg for non-first players (Stitch: bg-slate-700) */
-const BADGE_DARK = '#334155';
 
 /* ─── Ring wrapper for TeamLogo (Stitch: ring-1 ring-slate-100) ───────── */
 function RingedTeamLogo({ team, size, borderColor }: { team: Fixture['homeTeam']; size: number; borderColor: string }) {
@@ -79,7 +76,8 @@ function RingedPlayerPhoto({ player, ringColor, colors }: { player: TopRatedPlay
 export function LatestScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors, isDark } = useAppTheme();
-  const { articles, fixtures, standings, topRated, loading, refresh } = useLatestFeed();
+  const insets = useSafeAreaInsets();
+  const { articles, fixtures, standings, topRated, loading, error, refresh } = useLatestFeed();
 
   const parentNav = navigation.getParent();
   const goTo = (screen?: string, params?: any) => {
@@ -112,9 +110,13 @@ export function LatestScreen({ navigation }: Props) {
           </View>
           <Text style={[$.logoTitle, { color: colors.text }]}>BOTOLA GO</Text>
         </View>
-        <TouchableOpacity style={[$.searchBtn, { backgroundColor: colors.background }]} activeOpacity={0.7}>
+        <Pressable
+          style={[$.searchBtn, { backgroundColor: colors.background }]}
+          accessibilityLabel={t('common.search')}
+          accessibilityRole="button"
+        >
           <Ionicons name="search" size={22} color={colors.textSecondary} />
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       <ScrollView
@@ -123,6 +125,21 @@ export function LatestScreen({ navigation }: Props) {
       >
         {loading && !refreshing ? (
           <SkeletonPlaceholder colors={colors} />
+        ) : error && !refreshing ? (
+          /* ═══════════════════ ERROR STATE ═══════════════════ */
+          <View style={$.errorWrap} accessibilityLabel="Error loading feed">
+            <Ionicons name="alert-circle-outline" size={40} color={colors.error} />
+            <Text style={[$.errorText, { color: colors.error }]}>{error}</Text>
+            <Pressable
+              style={[$.retryBtn, { borderColor: colors.error }]}
+              onPress={onRefresh}
+              accessibilityLabel={t('common.retry')}
+              accessibilityRole="button"
+            >
+              <Ionicons name="refresh-outline" size={16} color={colors.error} />
+              <Text style={[$.retryText, { color: colors.error }]}>{t('common.retry')}</Text>
+            </Pressable>
+          </View>
         ) : (
           <>
             {/* ═══════════════════ 2. HERO ARTICLE ═══════════════════
@@ -132,7 +149,12 @@ export function LatestScreen({ navigation }: Props) {
                 Title: text-xl bold white. Date: text-xs slate-300 medium. */}
             <View style={$.heroPad}>
               {hero ? (
-                <TouchableOpacity activeOpacity={0.9} onPress={() => openArticle(hero.id)} style={[$.heroCard, { backgroundColor: colors.border }]}>
+                <Pressable
+                  onPress={() => openArticle(hero.id)}
+                  style={[$.heroCard, { backgroundColor: colors.border }]}
+                  accessibilityLabel={hero.title}
+                  accessibilityRole="button"
+                >
                   {hero.imageUrl ? (
                     <Image source={{ uri: hero.imageUrl }} style={StyleSheet.absoluteFillObject} resizeMode="cover" />
                   ) : (
@@ -146,10 +168,10 @@ export function LatestScreen({ navigation }: Props) {
                     <View style={[$.heroPill, { backgroundColor: colors.primary }]}>
                       <Text style={[$.heroPillText, { color: colors.textWhite }]}>{hero.category}</Text>
                     </View>
-                    <Text style={$.heroTitle} numberOfLines={2}>{hero.title}</Text>
-                    <Text style={$.heroDate}>{hero.publishedAt}</Text>
+                    <Text style={[$.heroTitle, { color: colors.textWhite }]} numberOfLines={2}>{hero.title}</Text>
+                    <Text style={[$.heroDate, { color: colors.textWhite, opacity: 0.7 }]}>{hero.publishedAt}</Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ) : (
                 <View style={[$.heroCard, { backgroundColor: colors.primary, justifyContent: 'flex-end', padding: spacing.md }]}>
                   <Text style={{ color: colors.textWhite, fontSize: 28, fontWeight: '800', letterSpacing: 4, opacity: 0.8 }}>BOTOLA GO</Text>
@@ -164,9 +186,14 @@ export function LatestScreen({ navigation }: Props) {
               <Text style={[$.mwTitle, { color: colors.text }]}>
                 {mw ? `${t('latest.matchweek')} ${mw}` : t('latest.fixtures')}
               </Text>
-              <TouchableOpacity onPress={() => goTo('Fixtures')} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
-                <Text style={[$.mwLink, { color: colors.primary }]}>{t('common.viewAll', { defaultValue: 'View all' })}</Text>
-              </TouchableOpacity>
+              <Pressable
+                onPress={() => goTo('Fixtures')}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                accessibilityLabel={t('common.viewAll')}
+                accessibilityRole="button"
+              >
+                <Text style={[$.mwLink, { color: colors.primary }]}>{t('common.viewAll')}</Text>
+              </Pressable>
             </View>
 
             {/* ═══════════════════ 4. FIXTURES LIST ═══════════════════
@@ -180,11 +207,12 @@ export function LatestScreen({ navigation }: Props) {
                 <Text style={[$.emptyText, { color: colors.textSecondary }]}>{t('latest.noFixtures')}</Text>
               ) : (
                 fixtures.map((f) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={f.id}
                     style={[$.fixtureRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
                     onPress={() => goTo('MatchDetail', { matchId: f.id })}
-                    activeOpacity={0.7}
+                    accessibilityLabel={`${f.homeTeam.shortName} vs ${f.awayTeam.shortName}`}
+                    accessibilityRole="button"
                   >
                     {/* Home side */}
                     <View style={$.fxSide}>
@@ -202,7 +230,7 @@ export function LatestScreen({ navigation }: Props) {
                       <Text style={[$.fxName, { color: colors.text, textAlign: 'right' }]} numberOfLines={1}>{f.awayTeam.shortName}</Text>
                       <RingedTeamLogo team={f.awayTeam} size={24} borderColor={colors.borderLight} />
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))
               )}
             </View>
@@ -216,17 +244,21 @@ export function LatestScreen({ navigation }: Props) {
             <View style={$.tableWrap}>
               <View style={[$.tableCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
                 {/* Banner */}
-                <TouchableOpacity activeOpacity={0.8} onPress={() => goTo('Tables')}>
+                <Pressable
+                  onPress={() => goTo('Tables')}
+                  accessibilityLabel={t('latest.leagueTable')}
+                  accessibilityRole="button"
+                >
                   <LinearGradient colors={[colors.primary, colors.primaryDark]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 0 }} style={$.tableBanner}>
-                    <Text style={[$.tableBannerText, { color: colors.textWhite }]}>{t('latest.leagueTable', { defaultValue: 'League Table' }).toUpperCase()}</Text>
+                    <Text style={[$.tableBannerText, { color: colors.textWhite }]}>{t('latest.leagueTable').toUpperCase()}</Text>
                     <Ionicons name="arrow-forward" size={16} color={colors.textWhite} />
                   </LinearGradient>
-                </TouchableOpacity>
+                </Pressable>
 
                 {/* Thead */}
                 <View style={[$.tHead, { backgroundColor: colors.background, borderBottomColor: colors.borderLight }]}>
                   <Text style={[$.th, $.thPos, { color: colors.textSecondary }]}>#</Text>
-                  <Text style={[$.th, $.thTeam, { color: colors.textSecondary }]}>{t('standings.team', { defaultValue: 'Team' })}</Text>
+                  <Text style={[$.th, $.thTeam, { color: colors.textSecondary }]}>{t('standings.team')}</Text>
                   <Text style={[$.th, $.thStat, { color: colors.textSecondary }]}>PL</Text>
                   <Text style={[$.th, $.thStat, { color: colors.textSecondary }]}>GD</Text>
                   <Text style={[$.th, $.thPts, { color: colors.text }]}>PTS</Text>
@@ -266,7 +298,7 @@ export function LatestScreen({ navigation }: Props) {
             {topRated.length > 0 && (
               <View style={$.topSection}>
                 <Text style={[$.topTitle, { color: colors.text }]}>
-                  {t('latest.topRatedThisWeek', { defaultValue: 'Top Rated This Week' })}
+                  {t('latest.topRatedThisWeek')}
                 </Text>
                 <FlatList
                   data={topRated}
@@ -277,10 +309,11 @@ export function LatestScreen({ navigation }: Props) {
                   renderItem={({ item, index }) => {
                     const isFirst = index === 0;
                     return (
-                      <TouchableOpacity
+                      <Pressable
                         style={[$.topCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
                         onPress={() => goTo('PlayerProfile', { playerId: String(item.player_id) })}
-                        activeOpacity={0.7}
+                        accessibilityLabel={item.player_name}
+                        accessibilityRole="button"
                       >
                         <View style={$.topPhotoWrap}>
                           <RingedPlayerPhoto
@@ -288,13 +321,13 @@ export function LatestScreen({ navigation }: Props) {
                             ringColor={isFirst ? colors.primary : colors.border}
                             colors={colors}
                           />
-                          <View style={[$.topBadge, { backgroundColor: isFirst ? colors.primary : BADGE_DARK, borderColor: colors.surface }]}>
-                            <Text style={$.topBadgeText}>{item.rating}</Text>
+                          <View style={[$.topBadge, { backgroundColor: isFirst ? colors.primary : colors.card, borderColor: colors.surface }]}>
+                            <Text style={[$.topBadgeText, { color: colors.textWhite }]}>{item.rating}</Text>
                           </View>
                         </View>
                         <Text style={[$.topName, { color: colors.text }]} numberOfLines={1}>{item.player_name}</Text>
                         <Text style={[$.topTeam, { color: colors.textSecondary }]} numberOfLines={1}>{item.team_short}</Text>
-                      </TouchableOpacity>
+                      </Pressable>
                     );
                   }}
                 />
@@ -312,11 +345,16 @@ export function LatestScreen({ navigation }: Props) {
             {news.length > 0 && (
               <View style={$.newsSection}>
                 <Text style={[$.newsHeading, { color: colors.text }]}>
-                  {t('latest.latestNews', { defaultValue: 'Latest News' })}
+                  {t('latest.latestNews')}
                 </Text>
                 {news.map((a, idx) => (
                   <React.Fragment key={a.id}>
-                    <TouchableOpacity style={$.newsRow} onPress={() => openArticle(a.id)} activeOpacity={0.7}>
+                    <Pressable
+                      style={$.newsRow}
+                      onPress={() => openArticle(a.id)}
+                      accessibilityLabel={a.title}
+                      accessibilityRole="button"
+                    >
                       {a.imageUrl ? (
                         <Image source={{ uri: a.imageUrl }} style={$.newsThumb} resizeMode="cover" />
                       ) : (
@@ -327,7 +365,7 @@ export function LatestScreen({ navigation }: Props) {
                         <Text style={[$.newsTitle, { color: colors.text }]} numberOfLines={2}>{a.title}</Text>
                         <Text style={[$.newsTime, { color: colors.textSecondary }]}>{a.publishedAt}</Text>
                       </View>
-                    </TouchableOpacity>
+                    </Pressable>
                     {idx < news.length - 1 && (
                       <View style={[$.newsDivider, { backgroundColor: colors.borderLight }]} />
                     )}
@@ -336,7 +374,7 @@ export function LatestScreen({ navigation }: Props) {
               </View>
             )}
 
-            <View style={{ height: spacing.xxl * 2 }} />
+            <View style={{ height: insets.bottom + spacing.xl }} />
           </>
         )}
       </ScrollView>
@@ -430,8 +468,8 @@ const $ = StyleSheet.create({
     borderRadius: borderRadius.full, // rounded-full
   },
   heroPillText: { fontSize: 12, fontWeight: '600' },
-  heroTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '700', lineHeight: 26 },
-  heroDate: { color: '#cbd5e1', fontSize: 12, fontWeight: '500', marginTop: spacing.xs },
+  heroTitle: { fontSize: 20, fontWeight: '700', lineHeight: 26 },
+  heroDate: { fontSize: 12, fontWeight: '500', marginTop: spacing.xs },
 
   /* ── 3. Matchweek header ── */
   mwHeader: {
@@ -537,7 +575,7 @@ const $ = StyleSheet.create({
     borderRadius: borderRadius.full,
     borderWidth: 2,
   },
-  topBadgeText: { color: '#FFFFFF', fontSize: 10, fontWeight: '700' },
+  topBadgeText: { fontSize: 10, fontWeight: '700' },
   topName: { fontSize: 12, fontWeight: '700', textAlign: 'center' },
   topTeam: { fontSize: 10, textAlign: 'center' },
 
@@ -556,6 +594,29 @@ const $ = StyleSheet.create({
   newsTitle: { fontSize: 14, fontWeight: '700', lineHeight: 20 },
   newsTime: { fontSize: 12 },
   newsDivider: { height: 1, width: '100%' },
+
+  /* ── Error state ── */
+  errorWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+    gap: spacing.sm,
+    marginTop: spacing.xxl,
+  },
+  errorText: { fontSize: 14, textAlign: 'center' },
+  retryBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    marginTop: spacing.sm,
+    minHeight: 48,
+  },
+  retryText: { fontSize: 14, fontWeight: '600' },
 
   /* ── Misc ── */
   emptyText: { fontSize: 13, textAlign: 'center', paddingVertical: 12 },
