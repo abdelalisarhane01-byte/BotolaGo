@@ -175,6 +175,9 @@
     "byPoints": "Points",
     "maxPerTeam": "Max 3 par équipe",
     "undo": "Annuler",
+    "addPlayer": "Ajouter Joueur",
+    "confirmTeam": "Confirmer Équipe",
+    "bench": "BANC",
     "notifications": "Notifications",
     "leaguesCups": "Ligues & Coupes",
     "cups": "Coupes",
@@ -213,7 +216,9 @@
     "cost": "Coût",
     "bench": "Banc",
     "addPlayer": "Ajouter Joueur",
-    "confirmTeam": "Confirmer l'Équipe"
+    "confirmTeam": "Confirmer l'Équipe",
+    "bonusPointsTitle": "Système de Points Bonus",
+    "breakdown": "Détail"
   },
   "chips": {
     "wildcard": "Joker",
@@ -272,7 +277,8 @@
   },
   "leaderboard": {
     "overall": "Général",
-    "gameweek": "Journée"
+    "gameweek": "Journée",
+    "globalLeague": "Ligue Mondiale Botola Go"
   },
   "leagues": {
     "title": "Ligues",
@@ -317,7 +323,21 @@
     "generalLeagues": "Ligues Générales",
     "privateLeagues": "Ligues Privées",
     "countryLeague": "Ligue du Pays",
-    "noPrivateLeagues": "Aucune ligue privée pour le moment"
+    "noPrivateLeagues": "Aucune ligue privée pour le moment",
+    "yourLeagues": "Vos Ligues",
+    "view": "Voir",
+    "membersLabel": "membres",
+    "errorLoading": "Échec du chargement des ligues",
+    "createALeague": "Créer une Ligue",
+    "leagueDetails": "Détails de la Ligue",
+    "leagueType": "Type de Ligue",
+    "classicLeague": "Ligue Classique",
+    "classicLeagueDesc": "Les équipes sont classées selon le total de points accumulés au cours de la saison.",
+    "headToHead": "Face à Face",
+    "headToHeadDesc": "Les équipes s'affrontent chaque journée dans un tournoi de type élimination directe.",
+    "scoringStarts": "Début du Scoring",
+    "startGameweek": "Journée de Début",
+    "nextStep": "Étape Suivante"
   },
   "players": {
     "title": "Joueurs",

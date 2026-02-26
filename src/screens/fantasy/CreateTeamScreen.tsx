@@ -9,11 +9,10 @@ import {
   Modal,
   TextInput,
   Alert,
-  Platform,
-  Dimensions,
+  RefreshControl,
+  ActivityIndicator,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { LinearGradient } from 'expo-linear-gradient';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -22,6 +21,8 @@ import { SkeletonLoader } from '../../components/common/SkeletonLoader';
 import { PitchView } from '../../components/fantasy/PitchView';
 import { RatingBadge } from '../../components/common/RatingBadge';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
+import { JerseyImage } from '../../components/JerseyImage';
+import { TEAM_JERSEYS } from '../../data/teamJerseys';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import { useFantasyPlayers } from '../../hooks/useFantasyPlayers';
 import { useAuth } from '../../context/AuthContext';
@@ -34,30 +35,41 @@ import type { FantasyStackParamList } from '../../core/FantasyStack';
 type Props = NativeStackScreenProps<FantasyStackParamList, 'CreateTeam'>;
 
 const POSITION_LIMITS: Record<FantasyPosition, number> = { GKP: 2, DEF: 5, MID: 5, FWD: 3 };
+const STARTING_XI: Record<FantasyPosition, number> = { GKP: 1, DEF: 4, MID: 4, FWD: 2 };
 const POSITION_TABS: (FantasyPosition | 'ALL')[] = ['ALL', 'GKP', 'DEF', 'MID', 'FWD'];
 const MAX_BUDGET = 100;
 const MAX_PER_TEAM = 3;
-const PRIMARY = '#0055FF';
 
 type SortOption = 'price_desc' | 'price_asc' | 'rating' | 'points';
+
+/** Position badge colors — data-driven identity colors */
+function posColor(pos: string): string {
+  switch (pos) {
+    case 'GKP': return '#F59E0B';
+    case 'DEF': return '#10B981';
+    case 'MID': return '#3B82F6';
+    case 'FWD': return '#EF4444';
+    default: return '#9CA3AF';
+  }
+}
 
 export function CreateTeamScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
   const userRef = useRef(user);
   userRef.current = user;
-  const { players: allFantasyPlayers, loading, error } = useFantasyPlayers();
+  const { players: allFantasyPlayers, loading, error, refresh } = useFantasyPlayers();
   const [saving, setSaving] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
   const [squadIds, setSquadIds] = useState<string[]>([]);
   const [undoStack, setUndoStack] = useState<string[][]>([]);
 
-  // Captain state
   const [captainId, setCaptainId] = useState<string | null>(null);
   const [viceCaptainId, setViceCaptainId] = useState<string | null>(null);
 
-  // Deadline
   const [gameweek, setGameweek] = useState(1);
   const [deadlineText, setDeadlineText] = useState('');
   const [teamName, setTeamName] = useState('');
@@ -98,14 +110,12 @@ export function CreateTeamScreen({ navigation }: Props) {
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pickerPosition, setPickerPosition] = useState<FantasyPosition | null>(null);
 
-  // Filter/sort state for modal
   const [filterTab, setFilterTab] = useState<FantasyPosition | 'ALL'>('ALL');
   const [filterTeamId, setFilterTeamId] = useState<string | null>(null);
   const [sortOption, setSortOption] = useState<SortOption>('price_desc');
   const [searchQuery, setSearchQuery] = useState('');
   const [showTeamFilter, setShowTeamFilter] = useState(false);
 
-  // Player action modal state
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
 
   const squad = useMemo(
@@ -127,28 +137,32 @@ export function CreateTeamScreen({ navigation }: Props) {
     return counts;
   }, [squad]);
 
-  const gk = useMemo(() => {
-    const filled = squad.filter((p) => p.position === 'GKP');
-    const empty = Array(POSITION_LIMITS.GKP - filled.length).fill(undefined);
-    return [...filled, ...empty];
-  }, [squad]);
+  // ── Split into starting XI (11) + bench (4) ────────────────────────────
+  const { startGk, startDef, startMid, startFwd, benchSlots } = useMemo(() => {
+    const byPos = (pos: FantasyPosition) => squad.filter((p) => p.position === pos);
+    const pad = (arr: FantasyPlayer[], limit: number): (FantasyPlayer | undefined)[] => {
+      const out: (FantasyPlayer | undefined)[] = [...arr];
+      while (out.length < limit) out.push(undefined);
+      return out;
+    };
 
-  const def = useMemo(() => {
-    const filled = squad.filter((p) => p.position === 'DEF');
-    const empty = Array(POSITION_LIMITS.DEF - filled.length).fill(undefined);
-    return [...filled, ...empty];
-  }, [squad]);
+    const gkAll = byPos('GKP');
+    const defAll = byPos('DEF');
+    const midAll = byPos('MID');
+    const fwdAll = byPos('FWD');
 
-  const mid = useMemo(() => {
-    const filled = squad.filter((p) => p.position === 'MID');
-    const empty = Array(POSITION_LIMITS.MID - filled.length).fill(undefined);
-    return [...filled, ...empty];
-  }, [squad]);
-
-  const fwd = useMemo(() => {
-    const filled = squad.filter((p) => p.position === 'FWD');
-    const empty = Array(POSITION_LIMITS.FWD - filled.length).fill(undefined);
-    return [...filled, ...empty];
+    return {
+      startGk: pad(gkAll.slice(0, STARTING_XI.GKP), STARTING_XI.GKP),
+      startDef: pad(defAll.slice(0, STARTING_XI.DEF), STARTING_XI.DEF),
+      startMid: pad(midAll.slice(0, STARTING_XI.MID), STARTING_XI.MID),
+      startFwd: pad(fwdAll.slice(0, STARTING_XI.FWD), STARTING_XI.FWD),
+      benchSlots: [
+        { player: gkAll[STARTING_XI.GKP] as FantasyPlayer | undefined, position: 'GKP' as FantasyPosition },
+        { player: defAll[STARTING_XI.DEF] as FantasyPlayer | undefined, position: 'DEF' as FantasyPosition },
+        { player: midAll[STARTING_XI.MID] as FantasyPlayer | undefined, position: 'MID' as FantasyPosition },
+        { player: fwdAll[STARTING_XI.FWD] as FantasyPlayer | undefined, position: 'FWD' as FantasyPosition },
+      ],
+    };
   }, [squad]);
 
   const totalCost = squad.reduce((sum, p) => sum + p.price, 0);
@@ -156,6 +170,7 @@ export function CreateTeamScreen({ navigation }: Props) {
   const isComplete = squadIds.length === 15;
   const playersNeeded = 15 - squadIds.length;
 
+  // ── Handlers ────────────────────────────────────────────────────────────
   const handleRemovePlayer = useCallback((player: FantasyPlayer) => {
     setUndoStack((prev) => [...prev, squadIds]);
     setSquadIds((prev) => prev.filter((id) => id !== player.id));
@@ -198,17 +213,19 @@ export function CreateTeamScreen({ navigation }: Props) {
     setFilterTeamId(null);
   }, []);
 
+  const handleRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  }, [refresh]);
+
   const availablePlayers = useMemo(() => {
     let players = allFantasyPlayers.filter((p) => !squadIds.includes(p.id));
 
     const activeFilter = pickerPosition || (filterTab !== 'ALL' ? filterTab : null);
-    if (activeFilter) {
-      players = players.filter((p) => p.position === activeFilter);
-    }
+    if (activeFilter) players = players.filter((p) => p.position === activeFilter);
 
-    if (filterTeamId) {
-      players = players.filter((p) => p.team.id === filterTeamId);
-    }
+    if (filterTeamId) players = players.filter((p) => p.team.id === filterTeamId);
 
     if (searchQuery.trim()) {
       const q = searchQuery.toLowerCase().trim();
@@ -221,18 +238,10 @@ export function CreateTeamScreen({ navigation }: Props) {
     }
 
     switch (sortOption) {
-      case 'price_desc':
-        players.sort((a, b) => b.price - a.price);
-        break;
-      case 'price_asc':
-        players.sort((a, b) => a.price - b.price);
-        break;
-      case 'rating':
-        players.sort((a, b) => b.rating - a.rating);
-        break;
-      case 'points':
-        players.sort((a, b) => b.totalPoints - a.totalPoints);
-        break;
+      case 'price_desc': players.sort((a, b) => b.price - a.price); break;
+      case 'price_asc': players.sort((a, b) => a.price - b.price); break;
+      case 'rating': players.sort((a, b) => b.rating - a.rating); break;
+      case 'points': players.sort((a, b) => b.totalPoints - a.totalPoints); break;
     }
 
     return players;
@@ -253,14 +262,16 @@ export function CreateTeamScreen({ navigation }: Props) {
     if (!isComplete) return;
     const currentUser = userRef.current;
     if (!currentUser) {
-      Alert.alert(t('auth.loginRequired', { defaultValue: 'Login Required' }), t('auth.loginToSave', { defaultValue: 'Please log in to save your squad.' }));
+      Alert.alert(
+        t('auth.loginRequired', { defaultValue: 'Login Required' }),
+        t('auth.loginToSave', { defaultValue: 'Please log in to save your squad.' }),
+      );
       return;
     }
 
     setSaving(true);
     try {
       const playerIdsInt = squadIds.map((id) => Number(id));
-
       const { error: upsertError } = await supabase.from('fantasy_teams').upsert(
         {
           user_id: currentUser.id,
@@ -285,38 +296,66 @@ export function CreateTeamScreen({ navigation }: Props) {
     }
   }, [squadIds, isComplete, bank, captainId, viceCaptainId, navigation, t]);
 
+  // ── Loading skeleton ──────────────────────────────────────────────────
   if (loading) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        {/* Sticky Header */}
-        <View style={[styles.stickyHeader, { borderBottomColor: colors.borderLight }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <View style={[styles.header, { borderBottomColor: colors.borderLight }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backBtn}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={[styles.stickyHeaderTitle, { color: colors.text }]}>{t('fantasy.createTeamTitle')}</Text>
-          <View style={{ width: 44 }} />
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            {t('fantasy.createTeamTitle')}
+          </Text>
+          <View style={styles.headerSpacer} />
         </View>
-        <View style={styles.loadingContainer}>
-          <SkeletonLoader width="100%" height={40} />
-          <SkeletonLoader width="100%" height={300} style={{ marginTop: spacing.md }} />
+        <View style={styles.skeletonWrap}>
+          <SkeletonLoader width="60%" height={14} style={{ alignSelf: 'center', marginTop: spacing.sm }} />
+          <SkeletonLoader width="40%" height={28} style={{ alignSelf: 'center', marginTop: spacing.sm, borderRadius: borderRadius.full }} />
+          <SkeletonLoader width="100%" height={48} style={{ marginTop: spacing.md, borderRadius: borderRadius.sm }} />
+          <SkeletonLoader width="100%" height={320} style={{ marginTop: spacing.md, borderRadius: borderRadius.sm }} />
+          <SkeletonLoader width="100%" height={80} style={{ marginTop: spacing.md, borderRadius: borderRadius.sm }} />
         </View>
       </SafeAreaView>
     );
   }
 
+  // ── Error state ───────────────────────────────────────────────────────
   if (error) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <View style={[styles.stickyHeader, { borderBottomColor: colors.borderLight }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <View style={[styles.header, { borderBottomColor: colors.borderLight }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backBtn}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={[styles.stickyHeaderTitle, { color: colors.text }]}>{t('fantasy.createTeamTitle')}</Text>
-          <View style={{ width: 44 }} />
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            {t('fantasy.createTeamTitle')}
+          </Text>
+          <View style={styles.headerSpacer} />
         </View>
-        <View style={styles.loadingContainer}>
+        <View style={styles.errorWrap}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
           <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
+          <TouchableOpacity
+            style={[styles.retryBtn, { backgroundColor: colors.primary }]}
+            onPress={refresh}
+            accessibilityLabel={t('common.retry')}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.retryBtnText, { color: colors.textWhite }]}>
+              {t('common.retry')}
+            </Text>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -328,27 +367,43 @@ export function CreateTeamScreen({ navigation }: Props) {
     : sortOption === 'rating' ? t('fantasy.byRating')
     : t('fantasy.byPoints');
 
+  // ── Main render ───────────────────────────────────────────────────────
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* 1. Sticky Header */}
-      <View style={[styles.stickyHeader, { borderBottomColor: colors.borderLight }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+      {/* 1. Header */}
+      <View style={[styles.header, { borderBottomColor: colors.borderLight }]}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backBtn}
+          accessibilityLabel={t('common.back')}
+          accessibilityRole="button"
+        >
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.stickyHeaderTitle, { color: colors.text }]}>{t('fantasy.createTeamTitle')}</Text>
-        <View style={{ width: 44 }} />
+        <Text style={[styles.headerTitle, { color: colors.text }]}>
+          {t('fantasy.createTeamTitle')}
+        </Text>
+        <View style={styles.headerSpacer} />
       </View>
 
       {/* 2. Deadline */}
-      <Text style={[styles.deadlineCenter, { color: colors.textSecondary }]}>
+      <Text style={[styles.deadlineText, { color: colors.textSecondary }]}>
         {t('fantasy.gameweek')} {gameweek} {deadlineText ? `${t('fantasy.deadline')}: ${deadlineText}` : ''}
       </Text>
 
       {/* 3. Status pill */}
-      <View style={styles.statusPillWrap}>
-        <View style={[styles.statusPill, { backgroundColor: isComplete ? '#16a34a20' : '#f59e0b20' }]}>
-          {isComplete && <Ionicons name="checkmark-circle" size={14} color="#16a34a" />}
-          <Text style={[styles.statusPillText, { color: isComplete ? '#16a34a' : '#f59e0b' }]}>
+      <View style={styles.statusPillRow}>
+        <View
+          style={[
+            styles.statusPill,
+            {
+              backgroundColor: isComplete ? colors.success + '15' : colors.warning + '15',
+              borderColor: isComplete ? colors.success + '30' : colors.warning + '30',
+            },
+          ]}
+        >
+          {isComplete && <Ionicons name="checkmark-circle" size={16} color={colors.success} />}
+          <Text style={[styles.statusPillText, { color: isComplete ? colors.success : colors.warning }]}>
             {isComplete
               ? t('fantasy.squadIsComplete')
               : `${playersNeeded} ${t('fantasy.moreNeeded')}`}
@@ -357,133 +412,280 @@ export function CreateTeamScreen({ navigation }: Props) {
       </View>
 
       {/* 4. Stats bar */}
-      <View style={[styles.statsBar, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
-        <Text style={[styles.statsBarText, { color: colors.text }]} numberOfLines={1}>
-          {teamName || t('fantasy.teamName')}
-        </Text>
-        <View style={[styles.statsBarDivider, { backgroundColor: colors.borderLight }]} />
-        <Text style={[styles.statsBarText, { color: bank < 0 ? colors.error : colors.text }]}>
-          {t('fantasy.bank')}: {bank.toFixed(1)}M
-        </Text>
-        <View style={[styles.statsBarDivider, { backgroundColor: colors.borderLight }]} />
-        <TouchableOpacity
-          onPress={handleUndo}
-          disabled={undoStack.length === 0}
-          style={[styles.undoCircle, undoStack.length === 0 && { opacity: 0.3 }]}
-          accessibilityLabel={t('fantasy.undo')}
-        >
-          <Ionicons name="arrow-undo" size={18} color="#E91E63" />
-        </TouchableOpacity>
+      <View style={[styles.statsBar, { backgroundColor: colors.borderLight }]}>
+        <View style={styles.statsBarCol}>
+          <Text style={[styles.statsBarLabel, { color: colors.textSecondary }]}>
+            {t('fantasy.teamName').toUpperCase()}
+          </Text>
+          <Text style={[styles.statsBarValue, { color: colors.text }]} numberOfLines={1}>
+            {teamName || '—'}
+          </Text>
+        </View>
+        <View style={[styles.statsBarDivider, { backgroundColor: colors.border }]} />
+        <View style={styles.statsBarCol}>
+          <Text style={[styles.statsBarLabel, { color: colors.textSecondary }]}>
+            {t('fantasy.bank').toUpperCase()}
+          </Text>
+          <Text style={[styles.statsBarValue, { color: bank < 0 ? colors.error : colors.text }]}>
+            {bank.toFixed(1)}M
+          </Text>
+        </View>
+        <View style={[styles.statsBarDivider, { backgroundColor: colors.border }]} />
+        <View style={styles.statsBarColSmall}>
+          <TouchableOpacity
+            onPress={handleUndo}
+            disabled={undoStack.length === 0}
+            style={[
+              styles.undoBtn,
+              { backgroundColor: colors.border },
+              undoStack.length === 0 && { opacity: 0.3 },
+            ]}
+            accessibilityLabel={t('fantasy.undo')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="arrow-undo" size={18} color={colors.textSecondary} />
+          </TouchableOpacity>
+        </View>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 90 }}>
-        {/* 5. Pitch */}
+      {/* 5. Scrollable content */}
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{ paddingBottom: 90 + (insets.bottom || spacing.md) }}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
+      >
+        {/* 5a. Pitch (starting XI) */}
         <PitchView
-          goalkeepers={gk}
-          defenders={def}
-          midfielders={mid}
-          forwards={fwd}
+          goalkeepers={startGk}
+          defenders={startDef}
+          midfielders={startMid}
+          forwards={startFwd}
           onPlayerPress={(player: FantasyPlayer) => setSelectedPlayerId(player.id)}
           onEmptySlotPress={openPicker}
         />
 
-        {/* Player Action Buttons */}
+        {/* 5b. Player action buttons */}
         {selectedPlayerId && (
           <View style={[styles.playerActions, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
             <TouchableOpacity
-              style={[styles.playerActionBtn, { backgroundColor: '#FFC107' }]}
+              style={[styles.actionBtn, { backgroundColor: colors.warning }]}
               onPress={() => handleSetCaptain(selectedPlayerId)}
+              accessibilityLabel={t('fantasy.captain')}
+              accessibilityRole="button"
             >
-              <Text style={styles.playerActionText}>{t('fantasy.captain')}</Text>
+              <Text style={[styles.actionBtnText, { color: colors.text }]}>{t('fantasy.captain')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.playerActionBtn, { backgroundColor: '#90CAF9' }]}
+              style={[styles.actionBtn, { backgroundColor: colors.primary + '40' }]}
               onPress={() => handleSetViceCaptain(selectedPlayerId)}
+              accessibilityLabel={t('fantasy.viceCaptain')}
+              accessibilityRole="button"
             >
-              <Text style={styles.playerActionText}>{t('fantasy.viceCaptain')}</Text>
+              <Text style={[styles.actionBtnText, { color: colors.text }]}>{t('fantasy.viceCaptain')}</Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.playerActionBtn, { backgroundColor: '#EF5350' }]}
+              style={[styles.actionBtn, { backgroundColor: colors.error }]}
               onPress={() => {
                 const p = squad.find((pl) => pl.id === selectedPlayerId);
                 if (p) handleRemovePlayer(p);
               }}
+              accessibilityLabel={t('fantasy.remove')}
+              accessibilityRole="button"
             >
-              <Text style={[styles.playerActionText, { color: '#FFFFFF' }]}>{t('fantasy.remove')}</Text>
+              <Text style={[styles.actionBtnText, { color: colors.textWhite }]}>{t('fantasy.remove')}</Text>
             </TouchableOpacity>
           </View>
         )}
+
+        {/* 5c. Bench */}
+        <View style={[styles.benchContainer, { backgroundColor: colors.borderLight }]}>
+          <Text style={[styles.benchLabel, { color: colors.textSecondary }]}>
+            {t('fantasy.bench', { defaultValue: 'BENCH' })}
+          </Text>
+          <View style={styles.benchRow}>
+            {benchSlots.map((slot, idx) => (
+              <TouchableOpacity
+                key={slot.player?.id ?? `bench-${slot.position}-${idx}`}
+                style={styles.benchSlot}
+                onPress={() =>
+                  slot.player
+                    ? setSelectedPlayerId(slot.player.id)
+                    : openPicker(slot.position)
+                }
+                activeOpacity={0.7}
+                accessibilityLabel={
+                  slot.player
+                    ? `${slot.player.lastName}, ${slot.position}`
+                    : `${t('fantasy.add')} ${slot.position}`
+                }
+                accessibilityRole="button"
+              >
+                {slot.player ? (
+                  <>
+                    <View style={styles.benchJerseyWrap}>
+                      <JerseyImage
+                        jerseyUrl={TEAM_JERSEYS[Number(slot.player.team.id)]}
+                        teamName={slot.player.team.shortName || slot.player.team.name}
+                        teamColor={slot.player.team.color}
+                        size={40}
+                      />
+                      {slot.position === 'GKP' && (
+                        <View style={styles.gkBadge}>
+                          <Text style={styles.gkBadgeText}>GK</Text>
+                        </View>
+                      )}
+                    </View>
+                    <View style={[styles.benchNameBadge, { backgroundColor: colors.border }]}>
+                      <Text style={[styles.benchNameText, { color: colors.text }]} numberOfLines={1}>
+                        {slot.player.lastName}
+                      </Text>
+                      <Text style={[styles.benchPriceText, { color: colors.textSecondary }]}>
+                        {slot.player.price.toFixed(1)}M
+                      </Text>
+                    </View>
+                  </>
+                ) : (
+                  <>
+                    <View style={[styles.benchEmptyCircle, { borderColor: colors.primary + '60' }]}>
+                      <Ionicons name="add" size={16} color={colors.primary} />
+                    </View>
+                    <View style={[styles.benchNameBadge, { backgroundColor: colors.border }]}>
+                      <Text style={[styles.benchNameText, { color: colors.textSecondary }]}>
+                        {slot.position}
+                      </Text>
+                    </View>
+                  </>
+                )}
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
       </ScrollView>
 
-      {/* 7. Bottom bar */}
-      <View style={[styles.bottomBar, { backgroundColor: colors.surface, borderTopColor: colors.borderLight }]}>
+      {/* 6. Footer */}
+      <View
+        style={[
+          styles.footer,
+          {
+            backgroundColor: colors.background,
+            borderTopColor: colors.borderLight,
+            paddingBottom: insets.bottom || spacing.md,
+          },
+        ]}
+      >
         <TouchableOpacity
-          style={[styles.addPlayerBtn, { borderColor: PRIMARY }]}
-          onPress={() => { setPickerPosition(null); setFilterTab('ALL'); setPickerVisible(true); setSearchQuery(''); }}
+          style={[styles.addPlayerBtn, { borderColor: colors.border }]}
+          onPress={() => {
+            setPickerPosition(null);
+            setFilterTab('ALL');
+            setPickerVisible(true);
+            setSearchQuery('');
+          }}
           activeOpacity={0.7}
+          accessibilityLabel={t('fantasy.addPlayer', { defaultValue: 'Add Player' })}
+          accessibilityRole="button"
         >
-          <Text style={[styles.addPlayerText, { color: PRIMARY }]}>{t('fantasy.addPlayer')}</Text>
+          <Ionicons name="person-add-outline" size={16} color={colors.text} />
+          <Text style={[styles.addPlayerText, { color: colors.text }]}>
+            {t('fantasy.addPlayer', { defaultValue: 'Add Player' })}
+          </Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[
             styles.confirmBtn,
-            { backgroundColor: isComplete ? PRIMARY : '#9E9E9E' },
+            { backgroundColor: isComplete ? colors.primary : colors.textSecondary },
             !isComplete && { opacity: 0.5 },
           ]}
           onPress={handleSaveSquad}
           disabled={!isComplete || saving}
           activeOpacity={0.8}
+          accessibilityLabel={t('fantasy.confirmTeam', { defaultValue: 'Confirm Team' })}
+          accessibilityRole="button"
         >
-          <Text style={styles.confirmBtnText}>
-            {t('fantasy.confirmTeam')} {'\u2192'}
-          </Text>
+          {saving ? (
+            <ActivityIndicator size="small" color={colors.textWhite} />
+          ) : (
+            <>
+              <Text style={[styles.confirmBtnText, { color: colors.textWhite }]}>
+                {t('fantasy.confirmTeam', { defaultValue: 'Confirm Team' })}
+              </Text>
+              <Ionicons name="arrow-forward" size={16} color={colors.textWhite} />
+            </>
+          )}
         </TouchableOpacity>
       </View>
 
-      {/* Player Picker Modal */}
+      {/* 7. Player Picker Modal */}
       <Modal visible={pickerVisible} animationType="slide" transparent={false}>
         <SafeAreaView style={[styles.modalContainer, { backgroundColor: colors.surface }]} edges={['top']}>
-          {/* Modal Header */}
+          {/* Modal header */}
           <View style={[styles.modalHeader, { borderBottomColor: colors.borderLight }]}>
             <Text style={[styles.modalTitle, { color: colors.text }]}>
               {pickerPosition
                 ? `${t('fantasy.add')} ${pickerPosition}`
                 : t('players.searchPlayers')}
             </Text>
-            <TouchableOpacity onPress={() => setPickerVisible(false)}>
+            <TouchableOpacity
+              onPress={() => setPickerVisible(false)}
+              accessibilityLabel={t('common.close')}
+              accessibilityRole="button"
+            >
               <Ionicons name="close" size={24} color={colors.text} />
             </TouchableOpacity>
           </View>
 
-          {/* Search Bar */}
+          {/* Search */}
           <View style={[styles.searchBar, { backgroundColor: colors.background }]}>
-            <Ionicons name="search" size={18} color={colors.text} style={{ opacity: 0.4 }} />
+            <Ionicons name="search" size={18} color={colors.textSecondary} />
             <TextInput
               style={[styles.searchInput, { color: colors.text }]}
               placeholder={t('players.searchPlayers')}
-              placeholderTextColor={colors.text + '60'}
+              placeholderTextColor={colors.textSecondary}
               value={searchQuery}
               onChangeText={setSearchQuery}
               autoCorrect={false}
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity onPress={() => setSearchQuery('')}>
-                <Ionicons name="close-circle" size={18} color={colors.text} style={{ opacity: 0.4 }} />
+              <TouchableOpacity
+                onPress={() => setSearchQuery('')}
+                accessibilityLabel={t('common.reset')}
+                accessibilityRole="button"
+              >
+                <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
               </TouchableOpacity>
             )}
           </View>
 
-          {/* Filter row */}
+          {/* Position filter tabs */}
           <View style={styles.filterContainer}>
             {!pickerPosition && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow}>
                 {POSITION_TABS.map((tab) => (
                   <TouchableOpacity
                     key={tab}
-                    style={[styles.filterTab, { backgroundColor: colors.background }, filterTab === tab && { backgroundColor: colors.primaryDark }]}
+                    style={[
+                      styles.filterTab,
+                      { backgroundColor: colors.background },
+                      filterTab === tab && { backgroundColor: colors.primaryDark },
+                    ]}
                     onPress={() => setFilterTab(tab)}
+                    accessibilityLabel={tab === 'ALL' ? t('players.all') : tab}
+                    accessibilityRole="button"
                   >
-                    <Text style={[styles.filterTabText, { color: colors.text }, filterTab === tab && { color: '#FFFFFF' }]}>
+                    <Text
+                      style={[
+                        styles.filterTabText,
+                        { color: colors.text },
+                        filterTab === tab && { color: colors.textWhite },
+                      ]}
+                    >
                       {tab === 'ALL' ? t('players.all') : tab}
                     </Text>
                   </TouchableOpacity>
@@ -495,6 +697,8 @@ export function CreateTeamScreen({ navigation }: Props) {
               <TouchableOpacity
                 style={[styles.dropdownBtn, { borderColor: colors.borderLight }]}
                 onPress={() => setShowTeamFilter(!showTeamFilter)}
+                accessibilityLabel={t('fantasy.allTeams')}
+                accessibilityRole="button"
               >
                 <Text style={[styles.dropdownBtnText, { color: colors.primaryAccent }]}>
                   {filterTeamId
@@ -511,6 +715,8 @@ export function CreateTeamScreen({ navigation }: Props) {
                   const idx = opts.indexOf(sortOption);
                   setSortOption(opts[(idx + 1) % opts.length]);
                 }}
+                accessibilityLabel={sortLabel}
+                accessibilityRole="button"
               >
                 <Ionicons name="swap-vertical" size={14} color={colors.primaryAccent} />
                 <Text style={[styles.dropdownBtnText, { color: colors.primaryAccent }]}>{sortLabel}</Text>
@@ -518,22 +724,46 @@ export function CreateTeamScreen({ navigation }: Props) {
             </View>
 
             {showTeamFilter && (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.teamFilterDropdown}>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.teamFilterScroll}>
                 <TouchableOpacity
-                  style={[styles.teamChip, { backgroundColor: colors.background }, !filterTeamId && { backgroundColor: colors.primaryDark }]}
+                  style={[
+                    styles.teamChip,
+                    { backgroundColor: colors.background },
+                    !filterTeamId && { backgroundColor: colors.primaryDark },
+                  ]}
                   onPress={() => { setFilterTeamId(null); setShowTeamFilter(false); }}
+                  accessibilityLabel={t('players.all')}
+                  accessibilityRole="button"
                 >
-                  <Text style={[styles.teamChipText, { color: colors.text }, !filterTeamId && { color: '#FFFFFF' }]}>
+                  <Text
+                    style={[
+                      styles.teamChipText,
+                      { color: colors.text },
+                      !filterTeamId && { color: colors.textWhite },
+                    ]}
+                  >
                     {t('players.all')}
                   </Text>
                 </TouchableOpacity>
                 {BOTOLA_TEAMS.map((tm) => (
                   <TouchableOpacity
                     key={tm.id}
-                    style={[styles.teamChip, { backgroundColor: colors.background }, filterTeamId === tm.id && { backgroundColor: colors.primaryDark }]}
+                    style={[
+                      styles.teamChip,
+                      { backgroundColor: colors.background },
+                      filterTeamId === tm.id && { backgroundColor: colors.primaryDark },
+                    ]}
                     onPress={() => { setFilterTeamId(tm.id); setShowTeamFilter(false); }}
+                    accessibilityLabel={tm.shortName}
+                    accessibilityRole="button"
                   >
-                    <Text style={[styles.teamChipText, { color: colors.text }, filterTeamId === tm.id && { color: '#FFFFFF' }]}>
+                    <Text
+                      style={[
+                        styles.teamChipText,
+                        { color: colors.text },
+                        filterTeamId === tm.id && { color: colors.textWhite },
+                      ]}
+                    >
                       {tm.shortName}
                     </Text>
                   </TouchableOpacity>
@@ -542,7 +772,7 @@ export function CreateTeamScreen({ navigation }: Props) {
             )}
           </View>
 
-          {/* Player List */}
+          {/* Player list */}
           <FlatList
             data={availablePlayers}
             keyExtractor={(item) => item.id}
@@ -550,9 +780,15 @@ export function CreateTeamScreen({ navigation }: Props) {
               const check = canAddPlayer(item);
               return (
                 <TouchableOpacity
-                  style={[styles.pickerRow, { borderBottomColor: colors.borderLight }, !check.ok && styles.pickerRowDisabled]}
+                  style={[
+                    styles.pickerRow,
+                    { borderBottomColor: colors.borderLight },
+                    !check.ok && styles.pickerRowDisabled,
+                  ]}
                   onPress={() => check.ok && handleAddPlayer(item)}
                   activeOpacity={check.ok ? 0.7 : 1}
+                  accessibilityLabel={`${item.firstName} ${item.lastName}, ${item.position}, ${item.price.toFixed(1)}M`}
+                  accessibilityRole="button"
                 >
                   <PlayerPhoto
                     imageUrl={item.imagePath}
@@ -560,30 +796,36 @@ export function CreateTeamScreen({ navigation }: Props) {
                     size={36}
                     teamColor={item.team?.color}
                   />
-                  <View style={styles.pickerPlayerInfo}>
-                    <Text style={[styles.pickerPlayerName, { color: colors.text }, !check.ok && { opacity: 0.4 }]}>
+                  <View style={styles.pickerInfo}>
+                    <Text
+                      style={[styles.pickerName, { color: colors.text }, !check.ok && { opacity: 0.4 }]}
+                    >
                       {item.firstName} {item.lastName}
                     </Text>
-                    <Text style={[styles.pickerPlayerTeam, { color: colors.textSecondary || colors.text }]}>
+                    <Text style={[styles.pickerTeam, { color: colors.textSecondary }]}>
                       {item.team.shortName}
                     </Text>
                   </View>
                   <View style={[styles.posBadge, { backgroundColor: posColor(item.position) }]}>
-                    <Text style={styles.posText}>{item.position}</Text>
+                    <Text style={styles.posBadgeText}>{item.position}</Text>
                   </View>
-                  <Text style={[styles.pickerPrice, { color: colors.text }]}>{item.price.toFixed(1)}M</Text>
+                  <Text style={[styles.pickerPrice, { color: colors.text }]}>
+                    {item.price.toFixed(1)}M
+                  </Text>
                   <View style={styles.ratingCell}>
                     <RatingBadge rating={item.rating} size="sm" />
                   </View>
                   {!check.ok && check.reason && (
-                    <Text style={[styles.maxTeamText, { color: colors.error }]}>{check.reason}</Text>
+                    <Text style={[styles.maxTeamHint, { color: colors.error }]}>{check.reason}</Text>
                   )}
                 </TouchableOpacity>
               );
             }}
             ListEmptyComponent={
-              <View style={styles.emptyPicker}>
-                <Text style={[styles.emptyPickerText, { color: colors.text }]}>{t('players.noPlayersFound')}</Text>
+              <View style={styles.emptyList}>
+                <Text style={[styles.emptyListText, { color: colors.textSecondary }]}>
+                  {t('players.noPlayersFound')}
+                </Text>
               </View>
             }
             initialNumToRender={20}
@@ -596,158 +838,195 @@ export function CreateTeamScreen({ navigation }: Props) {
   );
 }
 
-function posColor(pos: string): string {
-  switch (pos) {
-    case 'GKP': return '#F59E0B';
-    case 'DEF': return '#10B981';
-    case 'MID': return '#0055FF';
-    case 'FWD': return '#EF4444';
-    default: return '#9CA3AF';
-  }
-}
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.lg,
-  },
-  errorText: {
-    ...typography.body,
-    marginTop: spacing.sm,
-    textAlign: 'center',
-  },
 
-  /* 1. Sticky Header */
-  stickyHeader: {
+  /* Header */
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     height: 48,
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
     borderBottomWidth: 1,
   },
   backBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
-  stickyHeaderTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    flex: 1,
+  headerTitle: { ...typography.headlineSmall, flex: 1, textAlign: 'center' },
+  headerSpacer: { width: 44 },
+
+  /* Deadline */
+  deadlineText: {
+    ...typography.labelSmall,
     textAlign: 'center',
+    paddingVertical: spacing.xs,
   },
 
-  /* 2. Deadline */
-  deadlineCenter: {
-    fontSize: 12,
-    textAlign: 'center',
-    paddingVertical: 6,
-  },
-
-  /* 3. Status pill */
-  statusPillWrap: {
-    alignItems: 'center',
-    paddingBottom: 6,
-  },
+  /* Status pill */
+  statusPillRow: { alignItems: 'center', paddingBottom: spacing.xs },
   statusPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 5,
-    borderRadius: 9999,
-    gap: 6,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    gap: spacing.xs,
   },
-  statusPillText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
+  statusPillText: { fontSize: 12, fontWeight: '600' },
 
-  /* 4. Stats bar */
+  /* Stats bar */
   statsBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 12,
-    borderBottomWidth: 1,
-    gap: 8,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.sm,
+    borderRadius: borderRadius.sm,
+    padding: spacing.sm,
+    gap: spacing.sm,
   },
-  statsBarText: {
-    fontSize: 13,
-    fontWeight: '500',
-    flex: 1,
-    textAlign: 'center',
-  },
-  statsBarDivider: {
-    width: 1,
-    height: 20,
-  },
-  undoCircle: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#FFE0E6',
+  statsBarCol: { flex: 1, alignItems: 'center' },
+  statsBarColSmall: { justifyContent: 'center', alignItems: 'center' },
+  statsBarLabel: { fontSize: 10, fontWeight: '500', letterSpacing: 0.5, marginBottom: 2 },
+  statsBarValue: { fontSize: 14, fontWeight: '700' },
+  statsBarDivider: { width: 1, height: 32 },
+  undoBtn: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
-  /* Player Actions */
+  /* Player actions */
   playerActions: {
     flexDirection: 'row',
-    gap: 6,
-    marginHorizontal: 12,
-    marginVertical: 6,
-    padding: 6,
-    borderRadius: 8,
+    gap: spacing.xs,
+    marginHorizontal: spacing.md,
+    marginVertical: spacing.xs,
+    padding: spacing.xs,
+    borderRadius: borderRadius.sm,
     borderWidth: 1,
     justifyContent: 'center',
   },
-  playerActionBtn: {
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 6,
+  actionBtn: {
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
     minHeight: 36,
     justifyContent: 'center',
   },
-  playerActionText: {
+  actionBtnText: { fontSize: 11, fontWeight: '600' },
+
+  /* Bench */
+  benchContainer: {
+    marginHorizontal: spacing.sm,
+    marginTop: spacing.sm,
+    borderRadius: borderRadius.sm,
+    padding: spacing.md,
+  },
+  benchLabel: {
     fontSize: 11,
     fontWeight: '600',
-    color: '#000000',
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.xs,
+  },
+  benchRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    gap: spacing.sm,
+  },
+  benchSlot: {
+    flex: 1,
+    alignItems: 'center',
+    gap: spacing.xs,
+    opacity: 0.7,
+  },
+  benchJerseyWrap: { position: 'relative' },
+  gkBadge: {
+    position: 'absolute',
+    top: -4,
+    right: -4,
+    backgroundColor: '#F59E0B',
+    paddingHorizontal: 3,
+    borderRadius: 2,
+  },
+  gkBadgeText: { fontSize: 7, fontWeight: '700', color: '#78350F' },
+  benchNameBadge: {
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 2,
+    borderRadius: 4,
+    width: '100%',
+    alignItems: 'center',
+  },
+  benchNameText: { fontSize: 8, fontWeight: '700' },
+  benchPriceText: { fontSize: 7 },
+  benchEmptyCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    borderWidth: 2,
+    borderStyle: 'dashed',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
-  /* 7. Bottom Bar */
-  bottomBar: {
+  /* Footer */
+  footer: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    padding: 12,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.md,
   },
   addPlayerBtn: {
+    flex: 1,
     height: 46,
-    borderRadius: 10,
-    borderWidth: 1.5,
+    borderRadius: borderRadius.full,
+    borderWidth: 1,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 16,
+    gap: spacing.sm,
   },
-  addPlayerText: {
-    fontSize: 14,
-    fontWeight: '600',
-  },
+  addPlayerText: { fontSize: 14, fontWeight: '600' },
   confirmBtn: {
     flex: 1,
     height: 46,
-    borderRadius: 10,
+    borderRadius: borderRadius.full,
+    flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
+    gap: spacing.sm,
   },
-  confirmBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#FFFFFF',
+  confirmBtnText: { fontSize: 14, fontWeight: '600' },
+
+  /* Skeleton / Error */
+  skeletonWrap: {
+    flex: 1,
+    padding: spacing.md,
   },
+  errorWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  errorText: {
+    ...typography.body,
+    textAlign: 'center',
+  },
+  retryBtn: {
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.sm,
+  },
+  retryBtnText: { ...typography.label },
 
   /* Modal */
   modalContainer: { flex: 1 },
@@ -762,18 +1041,14 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: 10,
-    marginTop: 6,
-    borderRadius: 12,
-    paddingHorizontal: 12,
+    marginHorizontal: spacing.sm,
+    marginTop: spacing.xs,
+    borderRadius: borderRadius.md,
+    paddingHorizontal: spacing.md,
     height: 48,
-    gap: 8,
+    gap: spacing.sm,
   },
-  searchInput: {
-    flex: 1,
-    ...typography.bodySmall,
-    paddingVertical: 0,
-  },
+  searchInput: { flex: 1, ...typography.bodySmall, paddingVertical: 0 },
   filterContainer: {},
   filterRow: {
     flexGrow: 0,
@@ -802,36 +1077,36 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
     borderWidth: 1,
   },
-  dropdownBtnText: { ...typography.labelSmall, textTransform: 'none', fontSize: 12 },
-  teamFilterDropdown: {
+  dropdownBtnText: { fontSize: 12, fontWeight: '500' },
+  teamFilterScroll: {
     flexGrow: 0,
     paddingHorizontal: spacing.md,
     paddingBottom: spacing.sm,
   },
   teamChip: {
     paddingHorizontal: spacing.sm,
-    paddingVertical: 4,
+    paddingVertical: spacing.xs,
     borderRadius: borderRadius.full,
     marginRight: spacing.xs,
   },
-  teamChipText: { ...typography.labelSmall, textTransform: 'none', fontSize: 11 },
+  teamChipText: { fontSize: 11, fontWeight: '500' },
   pickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     height: 52,
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.sm,
     borderBottomWidth: 1,
-    gap: 6,
+    gap: spacing.xs,
   },
   pickerRowDisabled: { opacity: 0.4 },
-  pickerPlayerInfo: { flex: 1, gap: 1 },
-  pickerPlayerName: { fontSize: 13, fontWeight: '600' },
-  pickerPlayerTeam: { fontSize: 10, opacity: 0.5 },
+  pickerInfo: { flex: 1, gap: 1 },
+  pickerName: { fontSize: 13, fontWeight: '600' },
+  pickerTeam: { fontSize: 10 },
   posBadge: { paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3 },
-  posText: { fontSize: 9, fontWeight: '600', color: '#FFFFFF' },
+  posBadgeText: { fontSize: 9, fontWeight: '600', color: '#FFFFFF' },
   pickerPrice: { fontSize: 12, fontWeight: '600', width: 44, textAlign: 'center' },
   ratingCell: { width: 36, alignItems: 'center' },
-  maxTeamText: { fontSize: 9, position: 'absolute', right: 10, bottom: 2 },
-  emptyPicker: { padding: 32, alignItems: 'center' },
-  emptyPickerText: { fontSize: 14, opacity: 0.5 },
+  maxTeamHint: { fontSize: 9, position: 'absolute', right: spacing.sm, bottom: 2 },
+  emptyList: { padding: spacing.xl, alignItems: 'center' },
+  emptyListText: { fontSize: 14 },
 });

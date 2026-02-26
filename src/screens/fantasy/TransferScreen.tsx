@@ -10,10 +10,8 @@ import {
   Alert,
   RefreshControl,
   TextInput,
-  ImageBackground,
-  Dimensions,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -28,7 +26,6 @@ import { typography, spacing, borderRadius } from '../../core/theme';
 import { useFantasyPlayers } from '../../hooks/useFantasyPlayers';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
-import { isTransferWindowOpen } from '../../services/gameweekManager';
 import { BOTOLA_SEASON_ID } from '../../config/env';
 import type { FantasyPlayer, FantasyPosition } from '../../data/mockFantasyData';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
@@ -36,9 +33,6 @@ import type { FantasyStackParamList } from '../../core/FantasyStack';
 const WATCHLIST_KEY = '@botolago_watchlist';
 
 type Props = NativeStackScreenProps<FantasyStackParamList, 'Transfers'>;
-
-const PRIMARY = '#0055FF';
-const GREEN = '#16a34a';
 
 interface TransferRecord {
   id: string;
@@ -58,17 +52,18 @@ type ScoutTabType = 'all' | 'watchlist' | 'history';
 export function TransferScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const { user } = useAuth();
-  const { players: allFantasyPlayers, loading: playersLoading } = useFantasyPlayers();
+  const { players: allFantasyPlayers, loading: playersLoading, error: playersError, refresh: refreshPlayers } = useFantasyPlayers();
 
   const [currentSquadIds, setCurrentSquadIds] = useState<string[]>([]);
   const [freeTransfers, setFreeTransfers] = useState(1);
   const [currentGameweek, setCurrentGameweek] = useState(1);
   const [bank, setBank] = useState(0);
-  const [wildcardAvailable, setWildcardAvailable] = useState(true);
   const [transferHistory, setTransferHistory] = useState<TransferRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   const originalSquadIdsRef = useRef<string[]>([]);
 
@@ -89,7 +84,7 @@ export function TransferScreen({ navigation }: Props) {
   useEffect(() => {
     AsyncStorage.getItem(WATCHLIST_KEY).then((raw) => {
       if (raw) {
-        try { setWatchlistIds(new Set(JSON.parse(raw))); } catch {}
+        try { setWatchlistIds(new Set(JSON.parse(raw))); } catch { /* noop */ }
       }
     }).catch(() => {});
   }, []);
@@ -112,6 +107,7 @@ export function TransferScreen({ navigation }: Props) {
     }
     try {
       setLoading(true);
+      setError(null);
 
       const { data: teamData } = await supabase
         .from('fantasy_teams')
@@ -132,13 +128,12 @@ export function TransferScreen({ navigation }: Props) {
       }
 
       // Check wildcard usage
-      const { data: chipRecords } = await supabase
+      await supabase
         .from('fantasy_chips')
         .select('chip_type')
         .eq('user_id', user.id)
         .eq('chip_type', 'wildcard')
         .eq('season_id', BOTOLA_SEASON_ID);
-      setWildcardAvailable((chipRecords?.length || 0) < 2);
 
       // Load transfer history
       const { data: historyData } = await supabase
@@ -148,8 +143,8 @@ export function TransferScreen({ navigation }: Props) {
         .order('transferred_at', { ascending: false })
         .limit(50);
       setTransferHistory(historyData || []);
-    } catch {
-      // Silent fail
+    } catch (e: any) {
+      setError(e?.message || 'Failed to load team data');
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -160,10 +155,11 @@ export function TransferScreen({ navigation }: Props) {
     loadTeamData();
   }, [loadTeamData]);
 
-  const onRefresh = useCallback(() => {
+  const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    loadTeamData();
-  }, [loadTeamData]);
+    await Promise.all([loadTeamData(), refreshPlayers()]);
+    setRefreshing(false);
+  }, [loadTeamData, refreshPlayers]);
 
   const currentSquad = useMemo(() => {
     return currentSquadIds
@@ -218,7 +214,7 @@ export function TransferScreen({ navigation }: Props) {
     return players.sort((a, b) => b.rating - a.rating).slice(0, 20);
   }, [allFantasyPlayers, currentSquadIds, scoutSearch, scoutTab, transferHistory, watchlistIds]);
 
-  // Position groupings for pitch view
+  // Position groupings for pitch
   const gk = useMemo(() => currentSquad.filter((p) => p.position === 'GKP'), [currentSquad]);
   const def = useMemo(() => currentSquad.filter((p) => p.position === 'DEF'), [currentSquad]);
   const mid = useMemo(() => currentSquad.filter((p) => p.position === 'MID'), [currentSquad]);
@@ -238,7 +234,7 @@ export function TransferScreen({ navigation }: Props) {
 
       Alert.alert(
         t('transfer.confirmTransfers'),
-        `${t('transfer.playerOut')}: ${selectedOut.firstName} ${selectedOut.lastName}\n${t('transfer.playerIn')}: ${playerIn.firstName} ${playerIn.lastName}\n\n${t('transfer.cost')}: ${isFree ? 'FREE' : `${cost} ${t('common.pts')}`}`,
+        `${t('transfer.playerOut')}: ${selectedOut.firstName} ${selectedOut.lastName}\n${t('transfer.playerIn')}: ${playerIn.firstName} ${playerIn.lastName}\n\n${t('transfer.cost')}: ${isFree ? t('transfer.free') : `${cost} ${t('common.pts')}`}`,
         [
           { text: t('common.cancel'), style: 'cancel' },
           {
@@ -311,33 +307,84 @@ export function TransferScreen({ navigation }: Props) {
     );
   }, [t]);
 
+  // ── Loading skeleton ──────────────────────────────────────────────────
   if (loading || playersLoading) {
     return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <View style={styles.headerOverlay}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBackBtn}>
-            <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.primaryDark }]} edges={['top']}>
+        <View style={[styles.header, { backgroundColor: 'transparent' }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.headerBtn}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="chevron-back" size={24} color={colors.textWhite} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{t('fantasy.transfersHub')}</Text>
-          <View style={{ width: 44 }} />
+          <Text style={[styles.headerTitle, { color: colors.textWhite }]}>
+            {t('fantasy.transfersHub')}
+          </Text>
+          <View style={styles.headerBtnSpacer} />
         </View>
-        <View style={styles.centerContent}>
-          <SkeletonLoader width="90%" height={60} />
-          <SkeletonLoader width="90%" height={200} style={{ marginTop: spacing.md }} />
+        <View style={styles.skeletonWrap}>
+          <SkeletonLoader width="90%" height={60} style={{ alignSelf: 'center', borderRadius: borderRadius.md }} />
+          <SkeletonLoader width="90%" height={200} style={{ alignSelf: 'center', marginTop: spacing.md, borderRadius: borderRadius.md }} />
+          <SkeletonLoader width="90%" height={120} style={{ alignSelf: 'center', marginTop: spacing.md, borderRadius: borderRadius.lg }} />
         </View>
       </SafeAreaView>
     );
   }
 
+  // ── Error state ───────────────────────────────────────────────────────
+  if (error || playersError) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+        <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight, borderBottomWidth: 1 }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.headerBtn}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            {t('fantasy.transfersHub')}
+          </Text>
+          <View style={styles.headerBtnSpacer} />
+        </View>
+        <View style={styles.errorWrap}>
+          <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
+          <Text style={[styles.errorText, { color: colors.error }]}>{error || playersError}</Text>
+          <TouchableOpacity
+            style={[styles.retryBtn, { backgroundColor: colors.primary }]}
+            onPress={onRefresh}
+            accessibilityLabel={t('common.retry')}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.retryBtnText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  // ── No team state ─────────────────────────────────────────────────────
   if (currentSquad.length === 0) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <View style={styles.headerOverlay}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBackBtn}>
+        <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight, borderBottomWidth: 1 }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.headerBtn}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.transfersHub')}</Text>
-          <View style={{ width: 44 }} />
+          <Text style={[styles.headerTitle, { color: colors.text }]}>
+            {t('fantasy.transfersHub')}
+          </Text>
+          <View style={styles.headerBtnSpacer} />
         </View>
         <EmptyState
           icon="swap-horizontal-outline"
@@ -350,56 +397,75 @@ export function TransferScreen({ navigation }: Props) {
     );
   }
 
+  // ── Main render ───────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: '#0f172a' }]} edges={['top']}>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.primaryDark }]} edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={{ paddingBottom: 90 }}
+        contentContainerStyle={{ paddingBottom: 90 + (insets.bottom || spacing.md) }}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor="#FFFFFF" colors={['#FFFFFF']} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.textWhite}
+            colors={[colors.primary]}
+          />
         }
       >
-        {/* 1. Header overlay */}
-        <View style={styles.headerOverlay}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerBackBtn}>
-            <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+        {/* 1. Header */}
+        <View style={styles.header}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={[styles.headerBtn, styles.headerBtnGlass]}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="chevron-back" size={24} color={colors.textWhite} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{t('fantasy.transfersHub')}</Text>
-          <TouchableOpacity style={styles.headerBackBtn}>
-            <Ionicons name="help-circle-outline" size={22} color="#FFFFFF" />
+          <Text style={[styles.headerTitle, { color: colors.textWhite }]}>
+            {t('fantasy.transfersHub')}
+          </Text>
+          <TouchableOpacity
+            style={[styles.headerBtn, styles.headerBtnGlass]}
+            accessibilityLabel={t('fantasy.helpRules')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="help-circle-outline" size={22} color={colors.primary} />
           </TouchableOpacity>
         </View>
 
-        {/* Frosted glass info bar */}
-        <View style={styles.infoGlassBar}>
-          <View style={styles.infoGlassItem}>
-            <Text style={styles.infoGlassValue}>{remainingFreeTransfers}</Text>
-            <Text style={styles.infoGlassLabel}>{t('fantasy.free')}</Text>
+        {/* 2. Frosted glass info bar */}
+        <View style={styles.infoBar}>
+          <View style={styles.infoBarItem}>
+            <Text style={styles.infoBarLabel}>{t('fantasy.free').toUpperCase()}</Text>
+            <Text style={styles.infoBarValue}>{remainingFreeTransfers}</Text>
           </View>
-          <View style={styles.infoGlassSep} />
-          <View style={styles.infoGlassItem}>
-            <Text style={[styles.infoGlassValue, pendingCost > 0 && { color: '#EF4444' }]}>
+          <View style={styles.infoBarSep} />
+          <View style={styles.infoBarItem}>
+            <Text style={styles.infoBarLabel}>{t('transfer.cost').toUpperCase()}</Text>
+            <Text style={[styles.infoBarValue, pendingCost > 0 && { color: '#EF4444' }]}>
               {pendingCost > 0 ? `-${pendingCost}` : '0'}
             </Text>
-            <Text style={styles.infoGlassLabel}>{t('fantasy.cost')}</Text>
           </View>
-          <View style={styles.infoGlassSep} />
-          <View style={styles.infoGlassItem}>
-            <Text style={styles.infoGlassValue}>{bank.toFixed(1)}M</Text>
-            <Text style={styles.infoGlassLabel}>{t('transfer.bank')}</Text>
+          <View style={styles.infoBarSep} />
+          <View style={styles.infoBarItem}>
+            <Text style={styles.infoBarLabel}>{t('transfer.bank').toUpperCase()}</Text>
+            <Text style={[styles.infoBarValue, { color: colors.primary }]}>
+              {bank.toFixed(1)}M
+            </Text>
           </View>
         </View>
 
-        {/* Pending transfer banners */}
+        {/* 3. Pending transfer banners */}
         {pendingTransfers.map((pt, i) => (
-          <View key={i} style={styles.pendingBanner}>
-            <Text style={styles.pendingText}>
+          <View key={i} style={[styles.pendingBanner, { backgroundColor: colors.primary + '20' }]}>
+            <Text style={[styles.pendingText, { color: colors.primary }]}>
               {t('transfer.out')}: {pt.out} {'\u2192'} {t('transfer.playerIn')}: {pt.in}
             </Text>
           </View>
         ))}
 
-        {/* 2. Squad view with pitch */}
+        {/* 4. Squad pitch view */}
         <PitchView
           goalkeepers={[...gk, ...Array(2 - gk.length).fill(undefined)]}
           defenders={[...def, ...Array(5 - def.length).fill(undefined)]}
@@ -409,17 +475,27 @@ export function TransferScreen({ navigation }: Props) {
           onEmptySlotPress={() => {}}
         />
 
-        {/* 3. Scout panel */}
+        {/* 5. Scout panel — slides over pitch */}
         <View style={[styles.scoutPanel, { backgroundColor: colors.background }]}>
+          {/* Scout header */}
           <View style={styles.scoutHeader}>
-            <Text style={[styles.scoutTitle, { color: colors.text }]}>{t('fantasy.scout')}</Text>
-            <TouchableOpacity>
-              <Ionicons name="filter" size={20} color={colors.textSecondary} />
+            <View style={styles.scoutTitleRow}>
+              <Ionicons name="compass-outline" size={28} color={colors.primary} />
+              <Text style={[styles.scoutTitle, { color: colors.text }]}>
+                {t('fantasy.scout')}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={[styles.filterBtn, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
+              accessibilityLabel={t('common.search')}
+              accessibilityRole="button"
+            >
+              <Ionicons name="options-outline" size={20} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
 
           {/* Scout search */}
-          <View style={[styles.scoutSearch, { backgroundColor: colors.surface }]}>
+          <View style={[styles.scoutSearch, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
             <Ionicons name="search" size={18} color={colors.textSecondary} />
             <TextInput
               style={[styles.scoutSearchInput, { color: colors.text }]}
@@ -429,33 +505,51 @@ export function TransferScreen({ navigation }: Props) {
               onChangeText={setScoutSearch}
               autoCorrect={false}
             />
+            {scoutSearch.length > 0 && (
+              <TouchableOpacity
+                onPress={() => setScoutSearch('')}
+                accessibilityLabel={t('common.reset')}
+                accessibilityRole="button"
+              >
+                <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
+              </TouchableOpacity>
+            )}
           </View>
 
           {/* Scout tabs */}
-          <View style={styles.scoutTabs}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scoutTabsScroll}>
             {(['all', 'watchlist', 'history'] as ScoutTabType[]).map((tab) => (
               <TouchableOpacity
                 key={tab}
                 style={[
                   styles.scoutTabBtn,
-                  scoutTab === tab && { backgroundColor: PRIMARY },
+                  { backgroundColor: colors.surface, borderColor: colors.borderLight },
+                  scoutTab === tab && { backgroundColor: colors.primary, borderColor: colors.primary },
                 ]}
                 onPress={() => setScoutTab(tab)}
+                accessibilityLabel={
+                  tab === 'all' ? t('fantasy.allPlayers')
+                    : tab === 'watchlist' ? t('fantasy.watchlist')
+                    : t('fantasy.history')
+                }
+                accessibilityRole="button"
               >
-                <Text style={[
-                  styles.scoutTabText,
-                  { color: colors.textSecondary },
-                  scoutTab === tab && { color: '#FFFFFF' },
-                ]}>
+                <Text
+                  style={[
+                    styles.scoutTabText,
+                    { color: colors.textSecondary },
+                    scoutTab === tab && { color: colors.textWhite },
+                  ]}
+                >
                   {tab === 'all' ? t('fantasy.allPlayers')
                     : tab === 'watchlist' ? t('fantasy.watchlist')
                     : t('fantasy.history')}
                 </Text>
               </TouchableOpacity>
             ))}
-          </View>
+          </ScrollView>
 
-          {/* Scout player grid - 2 columns */}
+          {/* Scout 2-column grid */}
           <View style={styles.scoutGrid}>
             {scoutPlayers.map((player) => {
               const isWatched = watchlistIds.has(player.id);
@@ -470,38 +564,62 @@ export function TransferScreen({ navigation }: Props) {
                     }
                   }}
                   activeOpacity={0.7}
+                  accessibilityLabel={`${player.lastName}, ${player.position}, ${player.price.toFixed(1)}M`}
+                  accessibilityRole="button"
                 >
+                  {/* Watchlist star */}
                   <TouchableOpacity
                     style={styles.watchlistBtn}
                     onPress={() => toggleWatchlist(player.id)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                    accessibilityLabel={isWatched ? t('fantasy.watchlist') : t('fantasy.add')}
+                    accessibilityRole="button"
                   >
                     <Ionicons
                       name={isWatched ? 'star' : 'star-outline'}
                       size={16}
-                      color={isWatched ? '#f59e0b' : colors.textSecondary}
+                      color={isWatched ? '#F59E0B' : colors.textSecondary}
                     />
                   </TouchableOpacity>
+
+                  {/* Player photo */}
                   <PlayerPhoto
                     imageUrl={player.imagePath}
                     playerName={`${player.firstName} ${player.lastName}`}
-                    size={64}
+                    size={80}
                     teamColor={player.team?.color}
                   />
+
+                  {/* Team badge */}
+                  <View style={[styles.teamBadge, { backgroundColor: player.team?.color || colors.primary }]}>
+                    <Text style={styles.teamBadgeText}>{player.team.shortName}</Text>
+                  </View>
+
+                  {/* Name + position */}
                   <Text style={[styles.scoutCardName, { color: colors.text }]} numberOfLines={1}>
                     {player.lastName}
                   </Text>
                   <Text style={[styles.scoutCardPos, { color: colors.textSecondary }]}>
                     {player.position} {'\u2022'} {player.team.shortName}
                   </Text>
-                  <View style={styles.scoutCardStats}>
+
+                  {/* Stats row */}
+                  <View style={[styles.scoutCardStats, { borderTopColor: colors.borderLight }]}>
                     <View style={styles.scoutStat}>
-                      <Text style={[styles.scoutStatLabel, { color: colors.textSecondary }]}>Form</Text>
-                      <Text style={[styles.scoutStatValue, { color: colors.text }]}>{player.rating}</Text>
+                      <Text style={[styles.scoutStatLabel, { color: colors.textSecondary }]}>
+                        Form
+                      </Text>
+                      <Text style={[styles.scoutStatValue, { color: colors.primary }]}>
+                        {player.rating > 0 ? (player.rating / 10).toFixed(1) : '0.0'}
+                      </Text>
                     </View>
                     <View style={styles.scoutStat}>
-                      <Text style={[styles.scoutStatLabel, { color: colors.textSecondary }]}>{t('fantasy.price')}</Text>
-                      <Text style={[styles.scoutStatValue, { color: colors.text }]}>{player.price.toFixed(1)}M</Text>
+                      <Text style={[styles.scoutStatLabel, { color: colors.textSecondary }]}>
+                        {t('fantasy.price')}
+                      </Text>
+                      <Text style={[styles.scoutStatValue, { color: colors.text }]}>
+                        {player.price.toFixed(1)}M
+                      </Text>
                     </View>
                   </View>
                 </TouchableOpacity>
@@ -514,8 +632,12 @@ export function TransferScreen({ navigation }: Props) {
             style={[styles.historyHeader, { borderColor: colors.borderLight }]}
             onPress={() => setShowHistory(!showHistory)}
             activeOpacity={0.7}
+            accessibilityLabel={t('transfer.transferHistory')}
+            accessibilityRole="button"
           >
-            <Text style={[styles.historyHeaderText, { color: colors.text }]}>{t('transfer.transferHistory')}</Text>
+            <Text style={[styles.historyHeaderText, { color: colors.text }]}>
+              {t('transfer.transferHistory')}
+            </Text>
             <Ionicons
               name={showHistory ? 'chevron-up' : 'chevron-down'}
               size={20}
@@ -525,7 +647,9 @@ export function TransferScreen({ navigation }: Props) {
           {showHistory && (
             <View style={[styles.historyList, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
               {transferHistory.length === 0 ? (
-                <Text style={[styles.noHistoryText, { color: colors.text }]}>{t('transfer.noTransfers')}</Text>
+                <Text style={[styles.noHistoryText, { color: colors.textSecondary }]}>
+                  {t('transfer.noTransfers')}
+                </Text>
               ) : (
                 transferHistory.map((record) => (
                   <View key={record.id} style={[styles.historyRow, { borderBottomColor: colors.borderLight }]}>
@@ -535,8 +659,8 @@ export function TransferScreen({ navigation }: Props) {
                     <Text style={[styles.historyTransfer, { color: colors.text }]}>
                       {t('transfer.out')}: {record.player_out_name} {'\u2192'} {t('transfer.playerIn')}: {record.player_in_name}
                     </Text>
-                    <Text style={[styles.historyCost, { color: record.cost < 0 ? colors.error : '#4CAF50' }]}>
-                      {record.cost === 0 ? 'FREE' : `${record.cost}${t('common.pts')}`}
+                    <Text style={[styles.historyCost, { color: record.cost < 0 ? colors.error : colors.success }]}>
+                      {record.cost === 0 ? t('transfer.free') : `${record.cost}${t('common.pts')}`}
                     </Text>
                   </View>
                 ))
@@ -546,19 +670,30 @@ export function TransferScreen({ navigation }: Props) {
         </View>
       </ScrollView>
 
-      {/* 4. Bottom bar */}
-      <View style={[styles.bottomBar, { backgroundColor: colors.surface, borderTopColor: colors.borderLight }]}>
+      {/* 6. Bottom bar */}
+      <View
+        style={[
+          styles.bottomBar,
+          {
+            backgroundColor: colors.surface,
+            borderTopColor: colors.borderLight,
+            paddingBottom: insets.bottom || spacing.md,
+          },
+        ]}
+      >
         <TouchableOpacity
-          style={styles.resetBtn}
+          style={[styles.resetBtn, { backgroundColor: colors.background, borderColor: colors.borderLight }]}
           onPress={handleReset}
           activeOpacity={0.7}
+          accessibilityLabel={t('transfer.resetTransfers')}
+          accessibilityRole="button"
         >
-          <Ionicons name="refresh" size={20} color={colors.text} />
+          <Ionicons name="refresh" size={22} color={colors.text} />
         </TouchableOpacity>
         <TouchableOpacity
           style={[
             styles.confirmBtn,
-            { backgroundColor: pendingTransfers.length > 0 ? GREEN : '#9E9E9E' },
+            { backgroundColor: pendingTransfers.length > 0 ? colors.primary : colors.textSecondary },
             pendingTransfers.length === 0 && { opacity: 0.5 },
           ]}
           disabled={pendingTransfers.length === 0}
@@ -567,21 +702,27 @@ export function TransferScreen({ navigation }: Props) {
               t('transfer.confirmTransfers'),
               pendingCost > 0
                 ? `${t('common.confirm')} (-${pendingCost} ${t('common.pts')})`
-                : `${t('common.confirm')} (${t('transfer.free', { defaultValue: 'Free' })})`,
+                : `${t('common.confirm')} (${t('transfer.free')})`,
             );
           }}
           activeOpacity={0.8}
+          accessibilityLabel={t('fantasy.confirmTeam')}
+          accessibilityRole="button"
         >
-          <Text style={styles.confirmBtnText}>{t('fantasy.confirmTeam')}</Text>
+          <Text style={[styles.confirmBtnText, { color: colors.textWhite }]}>
+            {t('fantasy.confirmTeam').toUpperCase()}
+          </Text>
           {pendingCost > 0 && (
             <View style={styles.ptsBadge}>
-              <Text style={styles.ptsBadgeText}>-{pendingCost} {t('common.pts')}</Text>
+              <Text style={[styles.ptsBadgeText, { color: colors.textWhite }]}>
+                -{pendingCost} {t('common.pts')}
+              </Text>
             </View>
           )}
         </TouchableOpacity>
       </View>
 
-      {/* Replacement Player Modal */}
+      {/* 7. Replacement Player Modal */}
       <Modal visible={showReplacementModal} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalContent, { backgroundColor: colors.surface }]}>
@@ -594,7 +735,11 @@ export function TransferScreen({ navigation }: Props) {
                   {selectedOut?.position} - {selectedOut?.team.shortName} - {selectedOut?.price.toFixed(1)}M
                 </Text>
               </View>
-              <TouchableOpacity onPress={() => { setShowReplacementModal(false); setSelectedOut(null); }}>
+              <TouchableOpacity
+                onPress={() => { setShowReplacementModal(false); setSelectedOut(null); }}
+                accessibilityLabel={t('common.close')}
+                accessibilityRole="button"
+              >
                 <Ionicons name="close" size={24} color={colors.text} />
               </TouchableOpacity>
             </View>
@@ -607,6 +752,8 @@ export function TransferScreen({ navigation }: Props) {
                   style={[styles.pickerRow, { borderBottomColor: colors.borderLight }]}
                   onPress={() => handleConfirmTransfer(item)}
                   activeOpacity={0.7}
+                  accessibilityLabel={`${item.firstName} ${item.lastName}, ${item.price.toFixed(1)}M`}
+                  accessibilityRole="button"
                 >
                   <PlayerPhoto
                     imageUrl={item.imagePath}
@@ -623,15 +770,19 @@ export function TransferScreen({ navigation }: Props) {
                     </Text>
                   </View>
                   <RatingBadge rating={item.rating} size="sm" />
-                  <Text style={[styles.pickerPrice, { color: colors.text }]}>{item.price.toFixed(1)}M</Text>
-                  <View style={styles.addCircle}>
-                    <Ionicons name="add" size={18} color="#FFFFFF" />
+                  <Text style={[styles.pickerPrice, { color: colors.text }]}>
+                    {item.price.toFixed(1)}M
+                  </Text>
+                  <View style={[styles.addCircle, { backgroundColor: colors.primary }]}>
+                    <Ionicons name="add" size={18} color={colors.textWhite} />
                   </View>
                 </TouchableOpacity>
               )}
               ListEmptyComponent={
                 <View style={styles.emptyPicker}>
-                  <Text style={[styles.emptyPickerText, { color: colors.text }]}>{t('players.noPlayersFound')}</Text>
+                  <Text style={[styles.emptyPickerText, { color: colors.textSecondary }]}>
+                    {t('players.noPlayersFound')}
+                  </Text>
                 </View>
               }
               initialNumToRender={20}
@@ -646,230 +797,233 @@ export function TransferScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  centerContent: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: spacing.lg,
-  },
 
-  /* 1. Header overlay */
-  headerOverlay: {
+  /* Header */
+  header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.sm,
   },
-  headerBackBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
+  headerBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
+  headerBtnGlass: {
+    borderRadius: borderRadius.full,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  },
+  headerBtnSpacer: { width: 44 },
   headerTitle: {
-    color: '#FFFFFF',
     fontSize: 16,
-    fontWeight: '700',
+    fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 1,
   },
 
   /* Frosted glass info bar */
-  infoGlassBar: {
+  infoBar: {
     flexDirection: 'row',
-    marginHorizontal: 16,
-    marginBottom: 8,
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.sm,
     backgroundColor: 'rgba(255,255,255,0.1)',
-    borderRadius: 12,
-    paddingVertical: 12,
-    paddingHorizontal: 4,
+    borderRadius: borderRadius.lg,
+    paddingVertical: spacing.md,
+    paddingHorizontal: spacing.xs,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
   },
-  infoGlassItem: {
-    flex: 1,
-    alignItems: 'center',
-  },
-  infoGlassValue: {
-    color: '#FFFFFF',
-    fontSize: 18,
-    fontWeight: '700',
-  },
-  infoGlassLabel: {
+  infoBarItem: { flex: 1, alignItems: 'center' },
+  infoBarValue: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
+  infoBarLabel: {
     color: 'rgba(255,255,255,0.5)',
     fontSize: 10,
-    fontWeight: '600',
+    fontWeight: '700',
     textTransform: 'uppercase',
+    letterSpacing: 1,
     marginTop: 2,
   },
-  infoGlassSep: {
-    width: 1,
-    backgroundColor: 'rgba(255,255,255,0.15)',
-  },
+  infoBarSep: { width: 1, backgroundColor: 'rgba(255,255,255,0.15)' },
 
   /* Pending Banner */
   pendingBanner: {
-    marginHorizontal: 16,
-    marginBottom: 6,
-    padding: 8,
-    borderRadius: 8,
-    backgroundColor: 'rgba(0,85,255,0.15)',
+    marginHorizontal: spacing.md,
+    marginBottom: spacing.xs,
+    padding: spacing.sm,
+    borderRadius: borderRadius.sm,
   },
-  pendingText: {
-    color: '#93c5fd',
-    fontSize: 12,
-  },
+  pendingText: { fontSize: 12 },
 
-  /* 3. Scout Panel */
+  /* Scout Panel */
   scoutPanel: {
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     marginTop: -12,
-    paddingTop: 20,
-    paddingHorizontal: 16,
-    paddingBottom: 16,
+    paddingTop: spacing.lg,
+    paddingHorizontal: spacing.md,
+    paddingBottom: spacing.md,
   },
   scoutHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 12,
+    marginBottom: spacing.md,
   },
-  scoutTitle: {
-    fontSize: 24,
-    fontWeight: '700',
+  scoutTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  scoutTitle: { fontSize: 24, fontWeight: '800' },
+  filterBtn: {
+    padding: spacing.sm,
+    borderRadius: borderRadius.md,
+    borderWidth: 1,
   },
   scoutSearch: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: 16,
-    paddingHorizontal: 14,
-    height: 48,
-    gap: 8,
-    marginBottom: 12,
+    borderRadius: borderRadius.lg,
+    paddingHorizontal: spacing.md,
+    height: 52,
+    gap: spacing.sm,
+    marginBottom: spacing.lg,
+    borderWidth: 1,
   },
-  scoutSearchInput: {
-    flex: 1,
-    fontSize: 14,
-    paddingVertical: 0,
-  },
-  scoutTabs: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 16,
+  scoutSearchInput: { flex: 1, fontSize: 14, paddingVertical: 0 },
+  scoutTabsScroll: {
+    flexGrow: 0,
+    marginBottom: spacing.md,
   },
   scoutTabBtn: {
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-    borderRadius: 9999,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.full,
+    marginRight: spacing.sm,
+    borderWidth: 1,
   },
-  scoutTabText: {
-    fontSize: 13,
-    fontWeight: '600',
-  },
+  scoutTabText: { fontSize: 13, fontWeight: '700' },
   scoutGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
+    gap: spacing.sm,
   },
   scoutCard: {
     width: '48%',
-    borderRadius: 16,
+    borderRadius: 24,
     borderWidth: 1,
-    padding: 12,
+    padding: spacing.md,
     alignItems: 'center',
     position: 'relative',
+    overflow: 'hidden',
   },
   watchlistBtn: {
     position: 'absolute',
-    top: 8,
-    right: 8,
+    top: spacing.sm,
+    right: spacing.sm,
     zIndex: 1,
   },
-  scoutCardName: {
-    fontSize: 14,
-    fontWeight: '700',
-    marginTop: 8,
+  teamBadge: {
+    position: 'absolute',
+    top: 76,
+    left: spacing.sm,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: 2,
+    borderRadius: borderRadius.sm,
   },
-  scoutCardPos: {
-    fontSize: 11,
-    marginTop: 2,
-  },
+  teamBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800' },
+  scoutCardName: { fontSize: 15, fontWeight: '800', marginTop: spacing.sm },
+  scoutCardPos: { fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 2 },
   scoutCardStats: {
     flexDirection: 'row',
-    gap: 16,
-    marginTop: 10,
+    gap: spacing.md,
+    marginTop: spacing.sm,
+    paddingTop: spacing.sm,
+    borderTopWidth: 1,
+    width: '100%',
   },
-  scoutStat: {
-    alignItems: 'center',
-  },
-  scoutStatLabel: {
-    fontSize: 10,
-    textTransform: 'uppercase',
-  },
-  scoutStatValue: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
+  scoutStat: { flex: 1, alignItems: 'center' },
+  scoutStatLabel: { fontSize: 9, textTransform: 'uppercase', fontWeight: '700' },
+  scoutStatValue: { fontSize: 18, fontWeight: '800', marginTop: 2 },
 
   /* History */
   historyHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginTop: 16,
-    padding: 12,
+    marginTop: spacing.md,
+    padding: spacing.md,
     borderWidth: 1,
-    borderRadius: 8,
+    borderRadius: borderRadius.sm,
   },
   historyHeaderText: { fontSize: 14, fontWeight: '600' },
   historyList: {
     borderWidth: 1,
     borderTopWidth: 0,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
+    borderBottomLeftRadius: borderRadius.sm,
+    borderBottomRightRadius: borderRadius.sm,
     overflow: 'hidden',
   },
-  noHistoryText: { fontSize: 13, opacity: 0.5, padding: 16, textAlign: 'center' },
-  historyRow: {
-    padding: 10,
-    borderBottomWidth: 1,
-  },
-  historyDate: { fontSize: 10, opacity: 0.5 },
+  noHistoryText: { fontSize: 13, padding: spacing.md, textAlign: 'center' },
+  historyRow: { padding: spacing.sm, borderBottomWidth: 1 },
+  historyDate: { fontSize: 10 },
   historyTransfer: { fontSize: 12, marginTop: 2 },
   historyCost: { fontSize: 11, fontWeight: '600', marginTop: 2 },
 
-  /* 4. Bottom Bar */
+  /* Bottom Bar */
   bottomBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    padding: 12,
+    paddingHorizontal: spacing.md,
+    paddingTop: spacing.md,
     borderTopWidth: 1,
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.md,
     alignItems: 'center',
   },
   resetBtn: {
-    width: 46,
-    height: 46,
-    borderRadius: 10,
-    backgroundColor: '#f1f5f9',
+    width: 52,
+    height: 52,
+    borderRadius: borderRadius.lg,
+    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   confirmBtn: {
     flex: 1,
-    height: 46,
-    borderRadius: 10,
+    height: 52,
+    borderRadius: borderRadius.lg,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.lg,
   },
-  confirmBtnText: { fontSize: 15, fontWeight: '600', color: '#FFFFFF' },
+  confirmBtnText: { fontSize: 12, fontWeight: '800', letterSpacing: 1 },
   ptsBadge: {
     backgroundColor: 'rgba(0,0,0,0.2)',
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 6,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
   },
-  ptsBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '600' },
+  ptsBadgeText: { fontSize: 11, fontWeight: '600' },
+
+  /* Skeleton / Error */
+  skeletonWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+  },
+  errorWrap: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: spacing.lg,
+    gap: spacing.md,
+  },
+  errorText: { ...typography.body, textAlign: 'center' },
+  retryBtn: {
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.sm,
+  },
+  retryBtnText: { ...typography.label },
 
   /* Modal */
   modalOverlay: {
@@ -891,29 +1045,28 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   modalTitle: { ...typography.headlineSmall },
-  modalSubtitle: { ...typography.bodySmall, opacity: 0.5, marginTop: 2 },
+  modalSubtitle: { ...typography.bodySmall, marginTop: 2 },
 
   /* Picker */
   pickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
     height: 52,
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
-    gap: 8,
+    gap: spacing.sm,
   },
   pickerPlayerInfo: { flex: 1, gap: 1 },
   pickerPlayerName: { fontSize: 13, fontWeight: '600' },
-  pickerPlayerTeam: { fontSize: 10, opacity: 0.5 },
+  pickerPlayerTeam: { fontSize: 10 },
   pickerPrice: { fontSize: 12, fontWeight: '600', width: 44, textAlign: 'center' },
   addCircle: {
     width: 28,
     height: 28,
     borderRadius: 14,
-    backgroundColor: '#16a34a',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  emptyPicker: { padding: 32, alignItems: 'center' },
-  emptyPickerText: { fontSize: 13, opacity: 0.5 },
+  emptyPicker: { padding: spacing.xl, alignItems: 'center' },
+  emptyPickerText: { fontSize: 13 },
 });

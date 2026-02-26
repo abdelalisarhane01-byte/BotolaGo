@@ -175,6 +175,9 @@
     "byPoints": "Points",
     "maxPerTeam": "Max 3 per team",
     "undo": "Undo",
+    "addPlayer": "Add Player",
+    "confirmTeam": "Confirm Team",
+    "bench": "BENCH",
     "notifications": "Notifications",
     "leaguesCups": "Leagues & Cups",
     "cups": "Cups",
@@ -213,7 +216,9 @@
     "cost": "Cost",
     "bench": "Bench",
     "addPlayer": "Add Player",
-    "confirmTeam": "Confirm Team"
+    "confirmTeam": "Confirm Team",
+    "bonusPointsTitle": "Bonus Points System",
+    "breakdown": "Breakdown"
   },
   "chips": {
     "wildcard": "Wildcard",
@@ -272,7 +277,8 @@
   },
   "leaderboard": {
     "overall": "Overall",
-    "gameweek": "Gameweek"
+    "gameweek": "Gameweek",
+    "globalLeague": "Botola Go Global League"
   },
   "leagues": {
     "title": "Leagues",
@@ -324,7 +330,21 @@
     "generalLeagues": "General Leagues",
     "privateLeagues": "Private Leagues",
     "countryLeague": "Country League",
-    "noPrivateLeagues": "No private leagues yet"
+    "noPrivateLeagues": "No private leagues yet",
+    "yourLeagues": "Your Leagues",
+    "view": "View",
+    "membersLabel": "members",
+    "errorLoading": "Failed to load leagues",
+    "createALeague": "Create a League",
+    "leagueDetails": "League Details",
+    "leagueType": "League Type",
+    "classicLeague": "Classic League",
+    "classicLeagueDesc": "Teams are ranked based on total points accumulated throughout the season.",
+    "headToHead": "Head-to-Head",
+    "headToHeadDesc": "Teams play against each other every Gameweek in a knockout style tournament.",
+    "scoringStarts": "Scoring Starts",
+    "startGameweek": "Start Gameweek",
+    "nextStep": "Next Step"
   },
   "players": {
     "title": "Players",

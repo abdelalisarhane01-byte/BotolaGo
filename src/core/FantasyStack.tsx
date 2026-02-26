@@ -6,7 +6,10 @@ import { FixtureDifficultyScreen } from '../screens/fantasy/FixtureDifficultyScr
 import { TransferScreen } from '../screens/fantasy/TransferScreen';
 import { ChipsScreen } from '../screens/fantasy/ChipsScreen';
 import { LeaderboardScreen } from '../screens/fantasy/LeaderboardScreen';
+import { PointsScreen } from '../screens/fantasy/PointsScreen';
+import { PlayerPickerScreen } from '../screens/fantasy/PlayerPickerScreen';
 import { LeaguesScreen } from '../screens/fantasy/LeaguesScreen';
+import { CreateLeagueScreen } from '../screens/fantasy/CreateLeagueScreen';
 import { TeamNameScreen } from '../screens/fantasy/TeamNameScreen';
 import { HelpRulesScreen } from '../screens/shared/HelpRulesScreen';
 
@@ -16,8 +19,11 @@ export type FantasyStackParamList = {
   FixtureDifficulty: undefined;
   Transfers: undefined;
   Chips: undefined;
+  Points: undefined;
   Leaderboard: undefined;
+  PlayerPicker: { position?: string; selectedIds?: string[] } | undefined;
   Leagues: undefined;
+  CreateLeague: undefined;
   TeamName: undefined;
   HelpRules: undefined;
 };
@@ -37,8 +43,11 @@ export function FantasyStack() {
       <Stack.Screen name="FixtureDifficulty" component={FixtureDifficultyScreen} />
       <Stack.Screen name="Transfers" component={TransferScreen} />
       <Stack.Screen name="Chips" component={ChipsScreen} />
+      <Stack.Screen name="Points" component={PointsScreen} />
       <Stack.Screen name="Leaderboard" component={LeaderboardScreen} />
+      <Stack.Screen name="PlayerPicker" component={PlayerPickerScreen} />
       <Stack.Screen name="Leagues" component={LeaguesScreen} />
+      <Stack.Screen name="CreateLeague" component={CreateLeagueScreen} />
       <Stack.Screen name="TeamName" component={TeamNameScreen} />
       <Stack.Screen name="HelpRules" component={HelpRulesScreen} />
     </Stack.Navigator>

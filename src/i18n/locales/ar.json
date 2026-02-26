@@ -175,6 +175,9 @@
     "byPoints": "النقاط",
     "maxPerTeam": "الحد الأقصى 3 لكل فريق",
     "undo": "تراجع",
+    "addPlayer": "إضافة لاعب",
+    "confirmTeam": "تأكيد الفريق",
+    "bench": "الاحتياط",
     "notifications": "الإشعارات",
     "leaguesCups": "الدوريات والكؤوس",
     "cups": "الكؤوس",
@@ -213,7 +216,9 @@
     "cost": "التكلفة",
     "bench": "الاحتياط",
     "addPlayer": "إضافة لاعب",
-    "confirmTeam": "تأكيد الفريق"
+    "confirmTeam": "تأكيد الفريق",
+    "bonusPointsTitle": "نظام نقاط المكافأة",
+    "breakdown": "التفاصيل"
   },
   "chips": {
     "wildcard": "البطاقة الذهبية",
@@ -272,7 +277,8 @@
   },
   "leaderboard": {
     "overall": "العام",
-    "gameweek": "الجولة"
+    "gameweek": "الجولة",
+    "globalLeague": "الدوري العالمي بطولة Go"
   },
   "leagues": {
     "title": "الدوريات",
@@ -317,7 +323,21 @@
     "generalLeagues": "الدوريات العامة",
     "privateLeagues": "الدوريات الخاصة",
     "countryLeague": "دوري البلد",
-    "noPrivateLeagues": "لا توجد دوريات خاصة بعد"
+    "noPrivateLeagues": "لا توجد دوريات خاصة بعد",
+    "yourLeagues": "دورياتك",
+    "view": "عرض",
+    "membersLabel": "أعضاء",
+    "errorLoading": "فشل في تحميل الدوريات",
+    "createALeague": "إنشاء دوري",
+    "leagueDetails": "تفاصيل الدوري",
+    "leagueType": "نوع الدوري",
+    "classicLeague": "الدوري الكلاسيكي",
+    "classicLeagueDesc": "يتم تصنيف الفرق بناءً على إجمالي النقاط المتراكمة طوال الموسم.",
+    "headToHead": "وجهاً لوجه",
+    "headToHeadDesc": "تتنافس الفرق ضد بعضها كل أسبوع في بطولة بنظام خروج المغلوب.",
+    "scoringStarts": "بداية التسجيل",
+    "startGameweek": "جولة البداية",
+    "nextStep": "الخطوة التالية"
   },
   "players": {
     "title": "اللاعبون",

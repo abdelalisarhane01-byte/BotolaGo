@@ -8,7 +8,6 @@ import {
   RefreshControl,
   Animated,
   Image,
-  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -23,18 +22,14 @@ import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { getCurrentGameweek, getTransferDeadline } from '../../services/gameweekManager';
 import { BOTOLA_SEASON_ID } from '../../config/env';
+import { spacing, borderRadius } from '../../core/theme';
 import type { Article } from '../../data/mockData';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
 
 type Props = NativeStackScreenProps<FantasyStackParamList, 'FantasyHub'>;
 
-/* ─── Brand constants ─── */
-const PRIMARY = '#0055FF';
-const SECONDARY_DARK = '#001133';
-const GREEN = '#16a34a';
-const PURPLE = '#7c3aed';
-
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+/* ─── Accent color for "purple" action items (identity color, allowed hardcoded) ─── */
+const BOTOLA_PURPLE = '#7c3aed';
 
 /* ─── Interfaces ─── */
 interface FantasyTeamData {
@@ -61,25 +56,6 @@ interface LeagueRow {
   movementDelta?: number;
 }
 
-/* ─── Action Grid definitions ─── */
-interface ActionGridItem {
-  labelKey: string;
-  icon: keyof typeof Ionicons.glyphMap;
-  bg: string;
-  textColor: string;
-  onPress: (nav: any) => void;
-  row: 1 | 2;
-}
-
-const ACTION_GRID: ActionGridItem[] = [
-  { labelKey: 'fantasy.myTeam', icon: 'people', bg: PRIMARY, textColor: '#FFFFFF', onPress: (nav) => nav.navigate('CreateTeam'), row: 1 },
-  { labelKey: 'fantasy.transfers', icon: 'swap-horizontal', bg: GREEN, textColor: '#FFFFFF', onPress: (nav) => nav.navigate('Transfers'), row: 1 },
-  { labelKey: 'fantasy.points', icon: 'star', bg: PURPLE, textColor: '#FFFFFF', onPress: (nav) => nav.navigate('Leaderboard'), row: 1 },
-  { labelKey: 'fantasy.leaguesAndCups', icon: 'trophy', bg: '#FFFFFF', textColor: '#1e293b', onPress: (nav) => nav.navigate('Leagues'), row: 2 },
-  { labelKey: 'fantasy.ranks', icon: 'podium', bg: '#FFFFFF', textColor: '#1e293b', onPress: (nav) => nav.navigate('Leaderboard'), row: 2 },
-  { labelKey: 'fantasy.chips', icon: 'flash', bg: '#FFFFFF', textColor: '#1e293b', onPress: (nav) => nav.navigate('Chips'), row: 2 },
-];
-
 /* ─── Pulsing LIVE dot component ─── */
 function LiveDot() {
   const opacity = useRef(new Animated.Value(1)).current;
@@ -103,7 +79,7 @@ type LeagueTabType = 'leagues' | 'cups';
 
 export function FantasyScreen({ navigation }: Props) {
   const { t } = useTranslation();
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
   const { user } = useAuth();
   const { players: allFantasyPlayers } = useFantasyPlayers();
   const { fixtures } = useFixtures();
@@ -111,6 +87,7 @@ export function FantasyScreen({ navigation }: Props) {
   const [teamData, setTeamData] = useState<FantasyTeamData | null>(null);
   const [loadingTeam, setLoadingTeam] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(false);
 
   // Leagues
   const [userLeagues, setUserLeagues] = useState<LeagueRow[]>([]);
@@ -139,6 +116,8 @@ export function FantasyScreen({ navigation }: Props) {
     }
 
     try {
+      setError(false);
+
       // 1. Load fantasy team
       const { data: team } = await supabase
         .from('fantasy_teams')
@@ -190,7 +169,7 @@ export function FantasyScreen({ navigation }: Props) {
         setLivePts(team?.gw_points || team?.gameweek_points || 0);
       }
 
-      // 4. Load user's leagues
+      // 5. Load user's leagues
       const { data: memberships } = await supabase
         .from('fantasy_league_members')
         .select('league_id')
@@ -208,7 +187,7 @@ export function FantasyScreen({ navigation }: Props) {
         setUserLeagues([]);
       }
 
-      // 5. Load news articles
+      // 6. Load news articles
       const { data: articleData } = await supabase
         .from('articles')
         .select('*')
@@ -222,7 +201,7 @@ export function FantasyScreen({ navigation }: Props) {
             title: a.title,
             subtitle: a.subtitle || '',
             category: a.category,
-            imageColor: '#0055FF',
+            imageColor: colors.primary,
             imageUrl: a.image_url || a.imageUrl || undefined,
             publishedAt: a.published_at
               ? new Date(a.published_at).toLocaleDateString('en-US', {
@@ -238,11 +217,11 @@ export function FantasyScreen({ navigation }: Props) {
         setArticles([]);
       }
     } catch {
-      // Silently handle errors
+      setError(true);
     } finally {
       setLoadingTeam(false);
     }
-  }, [user, fixtures, t]);
+  }, [user, fixtures, t, colors.primary]);
 
   useEffect(() => {
     loadAllData();
@@ -264,17 +243,76 @@ export function FantasyScreen({ navigation }: Props) {
     [userLeagues],
   );
 
+  /* ─── Action Grid (theme-aware) ─── */
+  const actionGridRow1 = useMemo(() => [
+    { labelKey: 'fantasy.myTeam', icon: 'people' as const, bg: colors.primary, textColor: colors.textWhite, onPress: () => navigation.navigate('CreateTeam') },
+    { labelKey: 'fantasy.transfers', icon: 'swap-horizontal' as const, bg: colors.success, textColor: colors.textWhite, onPress: () => navigation.navigate('Transfers') },
+    { labelKey: 'fantasy.points', icon: 'star' as const, bg: BOTOLA_PURPLE, textColor: colors.textWhite, onPress: () => navigation.navigate('Points') },
+  ], [colors, navigation]);
+
+  const actionGridRow2 = useMemo(() => [
+    { labelKey: 'fantasy.leaguesAndCups', icon: 'trophy' as const, bg: colors.surface, textColor: colors.text, onPress: () => navigation.navigate('Leagues') },
+    { labelKey: 'fantasy.ranks', icon: 'podium' as const, bg: colors.surface, textColor: colors.text, onPress: () => navigation.navigate('Leaderboard') },
+    { labelKey: 'fantasy.chips', icon: 'flash' as const, bg: colors.surface, textColor: colors.text, onPress: () => navigation.navigate('Chips') },
+  ], [colors, navigation]);
+
+  /* ─── Movement icon helper ─── */
+  const getMovementIcon = (movement?: 'up' | 'down' | 'same') => {
+    if (movement === 'up') return { name: 'arrow-up' as const, color: colors.success };
+    if (movement === 'down') return { name: 'arrow-down' as const, color: colors.error };
+    return { name: 'remove' as const, color: colors.textSecondary };
+  };
+
+  /* ─── Category badge color helper ─── */
+  const getCategoryColor = (category: string) => {
+    switch (category) {
+      case 'fantasy': return colors.primary;
+      case 'transfer': return colors.error;
+      case 'analysis': return BOTOLA_PURPLE;
+      default: return colors.primary;
+    }
+  };
+
   /* ─── Loading State ─── */
   if (loadingTeam) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <View style={styles.headerBar}>
-          <Text style={styles.headerTitle}>{t('fantasy.title')}</Text>
+        <View style={[styles.headerBar, { backgroundColor: colors.primary }]}>
+          <View style={styles.headerSide} />
+          <Text style={[styles.headerTitle, { color: colors.textWhite }]}>{t('fantasy.title')}</Text>
+          <View style={styles.headerSide} />
         </View>
         <View style={styles.loadingContainer}>
-          <SkeletonLoader width="100%" height={80} radius={12} />
-          <SkeletonLoader width="100%" height={120} radius={12} style={{ marginTop: 12 }} />
-          <SkeletonLoader width="100%" height={100} radius={12} style={{ marginTop: 12 }} />
+          <SkeletonLoader width="100%" height={80} radius={borderRadius.md} />
+          <SkeletonLoader width="100%" height={120} radius={borderRadius.md} style={{ marginTop: spacing.sm }} />
+          <SkeletonLoader width="100%" height={100} radius={borderRadius.md} style={{ marginTop: spacing.sm }} />
+          <SkeletonLoader width="100%" height={80} radius={borderRadius.md} style={{ marginTop: spacing.sm }} />
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  /* ─── Error State ─── */
+  if (error && !hasTeam) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+        <View style={[styles.headerBar, { backgroundColor: colors.primary }]}>
+          <View style={styles.headerSide} />
+          <Text style={[styles.headerTitle, { color: colors.textWhite }]}>{t('fantasy.title')}</Text>
+          <View style={styles.headerSide} />
+        </View>
+        <View style={styles.errorContainer}>
+          <Ionicons name="cloud-offline-outline" size={48} color={colors.textSecondary} />
+          <Text style={[styles.errorText, { color: colors.textSecondary }]}>{t('common.error')}</Text>
+          <TouchableOpacity
+            style={[styles.retryButton, { backgroundColor: colors.primary }]}
+            onPress={onRefresh}
+            activeOpacity={0.8}
+            accessibilityLabel={t('common.retry')}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.retryButtonText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
+          </TouchableOpacity>
         </View>
       </SafeAreaView>
     );
@@ -285,11 +323,15 @@ export function FantasyScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         {/* Header */}
-        <View style={styles.headerBar}>
+        <View style={[styles.headerBar, { backgroundColor: colors.primary }]}>
           <View style={styles.headerSide} />
-          <Text style={styles.headerTitle}>{t('fantasy.title')}</Text>
-          <TouchableOpacity style={styles.headerIconBtn}>
-            <Ionicons name="chatbubble-ellipses-outline" size={20} color="#FFFFFF" />
+          <Text style={[styles.headerTitle, { color: colors.textWhite }]}>{t('fantasy.title')}</Text>
+          <TouchableOpacity
+            style={styles.headerIconBtn}
+            accessibilityLabel={t('fantasy.notifications')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.textWhite} />
           </TouchableOpacity>
         </View>
 
@@ -297,23 +339,30 @@ export function FantasyScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{ paddingBottom: 40 }}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={PRIMARY} colors={[PRIMARY]} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primary}
+              colors={[colors.primary]}
+            />
           }
         >
           {/* CTA Card */}
           <View style={[styles.ctaCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-            <View style={styles.ctaIconWrap}>
-              <Ionicons name="football-outline" size={48} color={PRIMARY} />
+            <View style={[styles.ctaIconWrap, { backgroundColor: colors.primary + '10' }]}>
+              <Ionicons name="football-outline" size={48} color={colors.primary} />
             </View>
             <Text style={[styles.ctaTitle, { color: colors.text }]}>{t('fantasy.createTeam')}</Text>
             <Text style={[styles.ctaDesc, { color: colors.textSecondary }]}>{t('fantasy.createTeamDesc')}</Text>
             <TouchableOpacity
-              style={styles.ctaButton}
+              style={[styles.ctaButton, { backgroundColor: colors.primary }]}
               onPress={() => navigation.navigate('TeamName')}
               activeOpacity={0.8}
+              accessibilityLabel={t('fantasy.getStarted')}
+              accessibilityRole="button"
             >
-              <Text style={styles.ctaButtonText}>{t('fantasy.getStarted')}</Text>
-              <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
+              <Text style={[styles.ctaButtonText, { color: colors.textWhite }]}>{t('fantasy.getStarted')}</Text>
+              <Ionicons name="arrow-forward" size={18} color={colors.textWhite} />
             </TouchableOpacity>
           </View>
 
@@ -321,35 +370,53 @@ export function FantasyScreen({ navigation }: Props) {
             style={styles.helpRow}
             onPress={() => navigation.navigate('HelpRules' as any)}
             activeOpacity={0.7}
+            accessibilityLabel={t('fantasy.helpRules')}
+            accessibilityRole="button"
           >
-            <Text style={[styles.helpText, { color: PRIMARY }]}>{t('fantasy.helpRules')}</Text>
-            <Ionicons name="chevron-forward" size={16} color={PRIMARY} />
+            <Text style={[styles.helpText, { color: colors.primary }]}>{t('fantasy.helpRules')}</Text>
+            <Ionicons name="chevron-forward" size={16} color={colors.primary} />
           </TouchableOpacity>
         </ScrollView>
       </SafeAreaView>
     );
   }
 
-  /* ─── HAS TEAM STATE ─── */
-  const row1 = ACTION_GRID.filter((a) => a.row === 1);
-  const row2 = ACTION_GRID.filter((a) => a.row === 2);
+  /* ─── GW card gradient colors (dark theme-appropriate) ─── */
+  const gwGradientColors: [string, string] = isDark
+    ? ['#0f172a', '#1e293b']
+    : ['#0f172a', '#1e293b'];
 
+  /* ─── HAS TEAM STATE ─── */
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       <ScrollView
         showsVerticalScrollIndicator={false}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={PRIMARY} colors={[PRIMARY]} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         }
       >
         {/* 1. Header */}
-        <View style={styles.headerBar}>
-          <TouchableOpacity style={styles.headerIconBtn} onPress={() => navigation.goBack()}>
-            <Ionicons name="arrow-back" size={20} color="#FFFFFF" />
+        <View style={[styles.headerBar, { backgroundColor: colors.primary }]}>
+          <TouchableOpacity
+            style={styles.headerIconBtn}
+            onPress={() => navigation.goBack()}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="arrow-back" size={20} color={colors.textWhite} />
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>{t('fantasy.title')}</Text>
-          <TouchableOpacity style={styles.headerIconBtn}>
-            <Ionicons name="chatbubble-ellipses-outline" size={20} color="#FFFFFF" />
+          <Text style={[styles.headerTitle, { color: colors.textWhite }]}>{t('fantasy.title')}</Text>
+          <TouchableOpacity
+            style={styles.headerIconBtn}
+            accessibilityLabel={t('fantasy.notifications')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.textWhite} />
           </TouchableOpacity>
         </View>
 
@@ -358,10 +425,12 @@ export function FantasyScreen({ navigation }: Props) {
           style={[styles.teamBanner, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
           onPress={() => navigation.navigate('CreateTeam')}
           activeOpacity={0.7}
+          accessibilityLabel={`${teamData?.team_name || t('fantasy.teamName')} - ${t('fantasy.editTeam')}`}
+          accessibilityRole="button"
         >
           <View style={styles.teamBannerLeft}>
-            <View style={styles.teamAvatar}>
-              <Text style={styles.teamAvatarText}>
+            <View style={[styles.teamAvatar, { backgroundColor: colors.borderLight, borderColor: colors.primary + '33' }]}>
+              <Text style={[styles.teamAvatarText, { color: colors.primary }]}>
                 {(teamData?.team_name || 'T').charAt(0).toUpperCase()}
               </Text>
             </View>
@@ -373,34 +442,36 @@ export function FantasyScreen({ navigation }: Props) {
                 <Ionicons name="pencil" size={14} color={colors.textSecondary} style={{ marginLeft: 6 }} />
               </View>
               <Text style={[styles.teamBannerMeta, { color: colors.textSecondary }]}>
-                {t('fantasy.rank')}: #{teamData?.overall_rank || '-'} {'\u2022'} {teamData?.total_points || 0} {t('common.pts')}
+                {t('fantasy.rank')}: <Text style={{ color: colors.primary, fontWeight: '700' }}>#{teamData?.overall_rank || '-'}</Text> {'\u2022'} {teamData?.total_points || 0} {t('common.pts')}
               </Text>
             </View>
           </View>
-          <View style={styles.botolaProBadge}>
-            <Text style={styles.botolaProText}>BOTOLA PRO</Text>
+          <View style={[styles.botolaProBadge, { backgroundColor: colors.primary + '15' }]}>
+            <Text style={[styles.botolaProText, { color: colors.primary }]}>BOTOLA PRO</Text>
           </View>
         </TouchableOpacity>
 
         {/* 3. Gameweek Card */}
         <LinearGradient
-          colors={['#0f172a', '#1e293b']}
+          colors={gwGradientColors}
           style={styles.gwCard}
         >
           <View style={styles.gwHeaderRow}>
-            <Text style={styles.gwTitle}>{t('fantasy.gameweek')} {currentGameweek}</Text>
-            {isLive ? (
-              <View style={styles.livePill}>
-                <LiveDot />
-                <Text style={styles.livePillText}>{t('fantasy.live')}</Text>
-              </View>
-            ) : null}
+            <View>
+              <Text style={styles.gwTitle}>{t('fantasy.gameweek')} {currentGameweek}</Text>
+              {isLive ? (
+                <View style={styles.gwSubRow}>
+                  <View style={styles.livePill}>
+                    <LiveDot />
+                    <Text style={styles.livePillText}>{t('fantasy.live')}</Text>
+                  </View>
+                  <Text style={styles.gwSubtext}>{t('fantasy.inProgress')}</Text>
+                </View>
+              ) : deadlineText ? (
+                <Text style={styles.gwSubtext}>{deadlineText}</Text>
+              ) : null}
+            </View>
           </View>
-          {isLive ? (
-            <Text style={styles.gwSubtext}>{t('fantasy.inProgress')}</Text>
-          ) : deadlineText ? (
-            <Text style={styles.gwSubtext}>{deadlineText}</Text>
-          ) : null}
 
           {/* 3-col stats grid */}
           <View style={styles.gwStatsRow}>
@@ -408,27 +479,29 @@ export function FantasyScreen({ navigation }: Props) {
               <Text style={styles.gwStatLabel}>{t('fantasy.average')}</Text>
               <Text style={styles.gwStatValue}>{gwAverage}</Text>
             </View>
-            <View style={[styles.gwStatBox, styles.gwStatBoxHighlight]}>
+            <View style={styles.gwStatBox}>
               <Text style={styles.gwStatLabel}>{t('fantasy.highest')}</Text>
-              <Text style={[styles.gwStatValue, { color: PRIMARY }]}>{gwHighest}</Text>
+              <Text style={[styles.gwStatValue, { color: colors.primary }]}>{gwHighest}</Text>
             </View>
-            <View style={[styles.gwStatBox, styles.gwStatBoxPrimary]}>
-              <Text style={[styles.gwStatLabel, { color: 'rgba(255,255,255,0.7)' }]}>{t('fantasy.myPts')}</Text>
-              <Text style={[styles.gwStatValue, { color: '#FFFFFF' }]}>{livePts || teamData?.gw_points || 0}</Text>
+            <View style={[styles.gwStatBox, { backgroundColor: colors.primary, shadowColor: colors.primary }]}>
+              <Text style={[styles.gwStatLabel, { color: 'rgba(255,255,255,0.8)' }]}>{t('fantasy.myPts')}</Text>
+              <Text style={styles.gwStatValue}>{livePts || teamData?.gw_points || 0}</Text>
             </View>
           </View>
         </LinearGradient>
 
         {/* 4. Action Grid 3×2 */}
         <View style={styles.actionGrid}>
-          {/* Row 1: Primary colored */}
+          {/* Row 1: Colored */}
           <View style={styles.actionRow}>
-            {row1.map((item) => (
+            {actionGridRow1.map((item) => (
               <TouchableOpacity
                 key={item.labelKey}
                 style={[styles.actionCard, { backgroundColor: item.bg }]}
-                onPress={() => item.onPress(navigation)}
+                onPress={item.onPress}
                 activeOpacity={0.8}
+                accessibilityLabel={t(item.labelKey)}
+                accessibilityRole="button"
               >
                 <View style={styles.actionIconCircle}>
                   <Ionicons name={item.icon} size={18} color={item.textColor} />
@@ -437,16 +510,18 @@ export function FantasyScreen({ navigation }: Props) {
               </TouchableOpacity>
             ))}
           </View>
-          {/* Row 2: White with border */}
+          {/* Row 2: Surface with border */}
           <View style={styles.actionRow}>
-            {row2.map((item) => (
+            {actionGridRow2.map((item) => (
               <TouchableOpacity
                 key={item.labelKey}
-                style={[styles.actionCard, { backgroundColor: item.bg, borderWidth: 1, borderColor: colors.borderLight }]}
-                onPress={() => item.onPress(navigation)}
+                style={[styles.actionCard, { backgroundColor: item.bg, borderWidth: 1, borderColor: colors.border }]}
+                onPress={item.onPress}
                 activeOpacity={0.8}
+                accessibilityLabel={t(item.labelKey)}
+                accessibilityRole="button"
               >
-                <View style={[styles.actionIconCircle, { backgroundColor: colors.background }]}>
+                <View style={[styles.actionIconCircleAlt]}>
                   <Ionicons name={item.icon} size={18} color={item.textColor} />
                 </View>
                 <Text style={[styles.actionLabel, { color: item.textColor }]}>{t(item.labelKey)}</Text>
@@ -456,31 +531,41 @@ export function FantasyScreen({ navigation }: Props) {
         </View>
 
         {/* 5. Leagues & Cups Card */}
-        <View style={[styles.leaguesCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
+        <View style={[styles.leaguesCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {/* Tabs */}
-          <View style={[styles.leagueTabBar, { borderBottomColor: colors.borderLight }]}>
+          <View style={[styles.leagueTabBar, { borderBottomColor: colors.border }]}>
             <TouchableOpacity
-              style={[styles.leagueTab, leagueTab === 'leagues' && styles.leagueTabActive]}
+              style={[
+                styles.leagueTab,
+                leagueTab === 'leagues' && { borderBottomColor: colors.primary, backgroundColor: colors.primary + '08' },
+              ]}
               onPress={() => setLeagueTab('leagues')}
+              accessibilityLabel={t('leagues.title')}
+              accessibilityRole="tab"
             >
               <Text style={[
                 styles.leagueTabText,
                 { color: colors.textSecondary },
-                leagueTab === 'leagues' && { color: PRIMARY },
+                leagueTab === 'leagues' && { color: colors.primary, fontWeight: '700' },
               ]}>
                 {t('leagues.title')}
               </Text>
             </TouchableOpacity>
             <TouchableOpacity
-              style={[styles.leagueTab, leagueTab === 'cups' && styles.leagueTabActive]}
+              style={[
+                styles.leagueTab,
+                leagueTab === 'cups' && { borderBottomColor: colors.primary, backgroundColor: colors.primary + '08' },
+              ]}
               onPress={() => setLeagueTab('cups')}
+              accessibilityLabel={t('fantasy.cups')}
+              accessibilityRole="tab"
             >
               <Text style={[
                 styles.leagueTabText,
                 { color: colors.textSecondary },
-                leagueTab === 'cups' && { color: PRIMARY },
+                leagueTab === 'cups' && { color: colors.primary, fontWeight: '700' },
               ]}>
-                {t('leagues.cups')}
+                {t('fantasy.cups')}
               </Text>
             </TouchableOpacity>
           </View>
@@ -492,75 +577,109 @@ export function FantasyScreen({ navigation }: Props) {
                 style={[styles.leagueRow, { borderBottomColor: colors.borderLight }]}
                 onPress={() => navigation.navigate('Leaderboard')}
                 activeOpacity={0.7}
+                accessibilityLabel={`${t('leagues.overallLeague')} - ${t('fantasy.rank')} ${teamData?.overall_rank || '-'}`}
+                accessibilityRole="button"
               >
                 <View style={styles.leagueRowLeft}>
-                  <Ionicons name="remove" size={14} color="#9CA3AF" style={{ width: 20 }} />
-                  <Text style={[styles.leagueRowName, { color: colors.text }]} numberOfLines={1}>
-                    {t('leagues.overallLeague')}
-                  </Text>
-                  <View style={[styles.leagueTypeBadge, { backgroundColor: GREEN + '20' }]}>
-                    <Text style={[styles.leagueTypeText, { color: GREEN }]}>{t('fantasy.general')}</Text>
+                  <View style={styles.movementIconWrap}>
+                    <Ionicons name="remove" size={16} color={colors.textSecondary} />
+                  </View>
+                  <View style={styles.leagueRowInfo}>
+                    <Text style={[styles.leagueRowName, { color: colors.text }]} numberOfLines={1}>
+                      {t('leagues.overallLeague')}
+                    </Text>
+                    <Text style={[styles.leagueTypeLabel, { color: colors.textSecondary }]}>{t('fantasy.general')}</Text>
                   </View>
                 </View>
                 <View style={styles.leagueRowRight}>
                   <Text style={[styles.leagueRank, { color: colors.text }]}>
-                    #{teamData?.overall_rank || '-'}
+                    {teamData?.overall_rank ? teamData.overall_rank.toLocaleString() : '-'}
                   </Text>
                 </View>
               </TouchableOpacity>
 
-              {generalLeagues.map((league) => (
-                <TouchableOpacity
-                  key={league.id}
-                  style={[styles.leagueRow, { borderBottomColor: colors.borderLight }]}
-                  onPress={() => navigation.navigate('Leaderboard')}
-                  activeOpacity={0.7}
-                >
-                  <View style={styles.leagueRowLeft}>
-                    <Ionicons name="remove" size={14} color="#9CA3AF" style={{ width: 20 }} />
-                    <Text style={[styles.leagueRowName, { color: colors.text }]} numberOfLines={1}>
-                      {league.name}
-                    </Text>
-                    <View style={[styles.leagueTypeBadge, { backgroundColor: GREEN + '20' }]}>
-                      <Text style={[styles.leagueTypeText, { color: GREEN }]}>{t('fantasy.general')}</Text>
+              {generalLeagues.map((league) => {
+                const mv = getMovementIcon(league.movement);
+                return (
+                  <TouchableOpacity
+                    key={league.id}
+                    style={[styles.leagueRow, { borderBottomColor: colors.borderLight }]}
+                    onPress={() => navigation.navigate('Leaderboard')}
+                    activeOpacity={0.7}
+                    accessibilityLabel={`${league.name} - ${t('fantasy.rank')} ${league.rank || '-'}`}
+                    accessibilityRole="button"
+                  >
+                    <View style={styles.leagueRowLeft}>
+                      <View style={styles.movementIconWrap}>
+                        <Ionicons name={mv.name} size={16} color={mv.color} />
+                      </View>
+                      <View style={styles.leagueRowInfo}>
+                        <Text style={[styles.leagueRowName, { color: colors.text }]} numberOfLines={1}>
+                          {league.name}
+                        </Text>
+                        <Text style={[styles.leagueTypeLabel, { color: colors.textSecondary }]}>{t('fantasy.general')}</Text>
+                      </View>
                     </View>
-                  </View>
-                  <View style={styles.leagueRowRight}>
-                    <Text style={[styles.leagueRank, { color: colors.text }]}>{league.rank || '-'}</Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
+                    <View style={styles.leagueRowRight}>
+                      <Text style={[styles.leagueRank, { color: colors.text }]}>{league.rank || '-'}</Text>
+                      {league.movement === 'up' && league.movementDelta ? (
+                        <Text style={[styles.movementDelta, { color: colors.success }]}>{'\u25B2'} {league.movementDelta.toLocaleString()}</Text>
+                      ) : league.movement === 'down' && league.movementDelta ? (
+                        <Text style={[styles.movementDelta, { color: colors.error }]}>{'\u25BC'} {league.movementDelta}</Text>
+                      ) : (
+                        <Text style={[styles.movementDelta, { color: colors.textSecondary }]}>-</Text>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
 
-              {privateLeagues.map((league) => (
-                <TouchableOpacity
-                  key={league.id}
-                  style={[styles.leagueRow, { borderBottomColor: colors.borderLight }]}
-                  onPress={() => navigation.navigate('Leaderboard')}
-                  activeOpacity={0.7}
-                >
-                  <View style={styles.leagueRowLeft}>
-                    <Ionicons name="remove" size={14} color="#9CA3AF" style={{ width: 20 }} />
-                    <Text style={[styles.leagueRowName, { color: colors.text }]} numberOfLines={1}>
-                      {league.name}
-                    </Text>
-                    <View style={[styles.leagueTypeBadge, { backgroundColor: PRIMARY + '20' }]}>
-                      <Text style={[styles.leagueTypeText, { color: PRIMARY }]}>{t('fantasy.private')}</Text>
+              {privateLeagues.map((league) => {
+                const mv = getMovementIcon(league.movement);
+                return (
+                  <TouchableOpacity
+                    key={league.id}
+                    style={[styles.leagueRow, { borderBottomColor: colors.borderLight }]}
+                    onPress={() => navigation.navigate('Leaderboard')}
+                    activeOpacity={0.7}
+                    accessibilityLabel={`${league.name} - ${t('fantasy.rank')} ${league.rank || '-'}`}
+                    accessibilityRole="button"
+                  >
+                    <View style={styles.leagueRowLeft}>
+                      <View style={styles.movementIconWrap}>
+                        <Ionicons name={mv.name} size={16} color={mv.color} />
+                      </View>
+                      <View style={styles.leagueRowInfo}>
+                        <Text style={[styles.leagueRowName, { color: colors.text }]} numberOfLines={1}>
+                          {league.name}
+                        </Text>
+                        <Text style={[styles.leagueTypeLabel, { color: colors.textSecondary }]}>{t('fantasy.private')}</Text>
+                      </View>
                     </View>
-                  </View>
-                  <View style={styles.leagueRowRight}>
-                    <Text style={[styles.leagueRank, { color: colors.text }]}>{league.rank || '-'}</Text>
-                  </View>
-                </TouchableOpacity>
-              ))}
+                    <View style={styles.leagueRowRight}>
+                      <Text style={[styles.leagueRank, { color: colors.text }]}>{league.rank || '-'}</Text>
+                      {league.movement === 'up' && league.movementDelta ? (
+                        <Text style={[styles.movementDelta, { color: colors.success }]}>{'\u25B2'} {league.movementDelta}</Text>
+                      ) : league.movement === 'down' && league.movementDelta ? (
+                        <Text style={[styles.movementDelta, { color: colors.error }]}>{'\u25BC'} {league.movementDelta}</Text>
+                      ) : (
+                        <Text style={[styles.movementDelta, { color: colors.textSecondary }]}>-</Text>
+                      )}
+                    </View>
+                  </TouchableOpacity>
+                );
+              })}
 
               {/* View all leagues link */}
               <TouchableOpacity
-                style={styles.viewAllLeaguesRow}
+                style={[styles.viewAllLeaguesRow, { borderTopColor: colors.border, backgroundColor: colors.borderLight }]}
                 onPress={() => navigation.navigate('Leagues')}
                 activeOpacity={0.7}
+                accessibilityLabel={t('fantasy.viewAllLeagues')}
+                accessibilityRole="button"
               >
-                <Text style={[styles.viewAllLeaguesText, { color: PRIMARY }]}>
-                  {t('fantasy.viewAllLeagues')} {'\u2192'}
+                <Text style={[styles.viewAllLeaguesText, { color: colors.primary }]}>
+                  {t('fantasy.viewAllLeagues')}
                 </Text>
               </TouchableOpacity>
             </>
@@ -578,9 +697,13 @@ export function FantasyScreen({ navigation }: Props) {
           <View style={styles.newsSection}>
             <View style={styles.newsHeader}>
               <Text style={[styles.newsHeaderTitle, { color: colors.text }]}>{t('fantasy.newsAndTips')}</Text>
-              <TouchableOpacity onPress={() => (navigation as any).getParent()?.navigate('Latest')}>
-                <Text style={[styles.newsHeaderLink, { color: PRIMARY }]}>
-                  {t('fantasy.seeAll')} {'\u2192'}
+              <TouchableOpacity
+                onPress={() => (navigation as any).getParent()?.navigate('Latest')}
+                accessibilityLabel={t('fantasy.seeAll')}
+                accessibilityRole="button"
+              >
+                <Text style={[styles.newsHeaderLink, { color: colors.primary }]}>
+                  {t('fantasy.seeAll')}
                 </Text>
               </TouchableOpacity>
             </View>
@@ -592,25 +715,30 @@ export function FantasyScreen({ navigation }: Props) {
               {articles.map((article) => (
                 <TouchableOpacity
                   key={article.id}
-                  style={styles.newsCard}
+                  style={[styles.newsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
                   activeOpacity={0.85}
                   onPress={() => (navigation as any).getParent()?.navigate('Latest', { screen: 'ArticleDetail', params: { articleId: article.id } })}
+                  accessibilityLabel={article.title}
+                  accessibilityRole="button"
                 >
-                  {article.imageUrl ? (
-                    <Image source={{ uri: article.imageUrl }} style={styles.newsCardImage} resizeMode="cover" />
-                  ) : (
-                    <View style={[styles.newsCardImage, { backgroundColor: colors.borderLight }]} />
-                  )}
-                  <LinearGradient
-                    colors={['transparent', 'rgba(0,0,0,0.8)']}
-                    style={styles.newsCardGradient}
-                  >
-                    <View style={[styles.newsCategoryPill, { backgroundColor: PRIMARY }]}>
+                  <View style={styles.newsCardImageWrap}>
+                    {article.imageUrl ? (
+                      <Image source={{ uri: article.imageUrl }} style={styles.newsCardImage} resizeMode="cover" />
+                    ) : (
+                      <View style={[styles.newsCardImage, { backgroundColor: colors.borderLight }]} />
+                    )}
+                    <LinearGradient
+                      colors={['transparent', 'rgba(0,0,0,0.6)']}
+                      style={styles.newsCardImageGradient}
+                    />
+                    <View style={[styles.newsCategoryPill, { backgroundColor: getCategoryColor(article.category) }]}>
                       <Text style={styles.newsCategoryText}>{article.category}</Text>
                     </View>
-                    <Text style={styles.newsCardTitle} numberOfLines={2}>{article.title}</Text>
-                    <Text style={styles.newsCardTime}>{article.publishedAt}</Text>
-                  </LinearGradient>
+                  </View>
+                  <View style={styles.newsCardBody}>
+                    <Text style={[styles.newsCardTitle, { color: colors.text }]} numberOfLines={2}>{article.title}</Text>
+                    <Text style={[styles.newsCardTime, { color: colors.textSecondary }]}>{article.publishedAt}</Text>
+                  </View>
                 </TouchableOpacity>
               ))}
             </ScrollView>
@@ -622,9 +750,11 @@ export function FantasyScreen({ navigation }: Props) {
           style={styles.helpRow}
           onPress={() => navigation.navigate('HelpRules' as any)}
           activeOpacity={0.7}
+          accessibilityLabel={t('fantasy.helpRules')}
+          accessibilityRole="button"
         >
-          <Text style={[styles.helpText, { color: PRIMARY }]}>{t('fantasy.helpRules')}</Text>
-          <Ionicons name="chevron-forward" size={16} color={PRIMARY} />
+          <Text style={[styles.helpText, { color: colors.primary }]}>{t('fantasy.helpRules')}</Text>
+          <Ionicons name="chevron-forward" size={16} color={colors.primary} />
         </TouchableOpacity>
 
         <View style={styles.bottomSpacer} />
@@ -638,10 +768,9 @@ const styles = StyleSheet.create({
 
   /* 1. Header */
   headerBar: {
-    backgroundColor: PRIMARY,
-    paddingTop: 12,
-    paddingBottom: 16,
-    paddingHorizontal: 16,
+    paddingTop: spacing.sm,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
@@ -650,7 +779,6 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#FFFFFF',
     textAlign: 'center',
     flex: 1,
   },
@@ -664,14 +792,36 @@ const styles = StyleSheet.create({
 
   /* Loading */
   loadingContainer: {
-    padding: 16,
+    padding: spacing.md,
+  },
+
+  /* Error */
+  errorContainer: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xl,
+    gap: spacing.md,
+  },
+  errorText: {
+    fontSize: 16,
+    fontWeight: '600',
+  },
+  retryButton: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.sm,
+  },
+  retryButtonText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
 
   /* No Team CTA */
   ctaCard: {
-    margin: 16,
-    borderRadius: 16,
-    padding: 24,
+    margin: spacing.md,
+    borderRadius: borderRadius.lg,
+    padding: spacing.lg,
     borderWidth: 1,
     alignItems: 'center',
   },
@@ -679,15 +829,14 @@ const styles = StyleSheet.create({
     width: 80,
     height: 80,
     borderRadius: 40,
-    backgroundColor: PRIMARY + '10',
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 16,
+    marginBottom: spacing.md,
   },
   ctaTitle: {
     fontSize: 18,
     fontWeight: '700',
-    marginBottom: 8,
+    marginBottom: spacing.sm,
     textAlign: 'center',
   },
   ctaDesc: {
@@ -697,28 +846,26 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   ctaButton: {
-    backgroundColor: PRIMARY,
     height: 48,
-    borderRadius: 12,
+    borderRadius: borderRadius.md,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 24,
-    gap: 8,
+    paddingHorizontal: spacing.lg,
+    gap: spacing.sm,
     alignSelf: 'stretch',
   },
   ctaButtonText: {
-    color: '#FFFFFF',
     fontSize: 16,
     fontWeight: '600',
   },
 
   /* 2. Team Banner */
   teamBanner: {
-    marginHorizontal: 16,
-    marginTop: 12,
-    borderRadius: 12,
-    padding: 16,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
     borderWidth: 1,
     flexDirection: 'row',
     alignItems: 'center',
@@ -733,13 +880,12 @@ const styles = StyleSheet.create({
     width: 48,
     height: 48,
     borderRadius: 24,
-    backgroundColor: PRIMARY,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 12,
+    marginRight: spacing.sm,
+    borderWidth: 2,
   },
   teamAvatarText: {
-    color: '#FFFFFF',
     fontSize: 20,
     fontWeight: '700',
   },
@@ -759,13 +905,11 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   botolaProBadge: {
-    backgroundColor: SECONDARY_DARK,
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 6,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
   },
   botolaProText: {
-    color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '700',
     letterSpacing: 0.5,
@@ -773,28 +917,36 @@ const styles = StyleSheet.create({
 
   /* 3. Gameweek Card */
   gwCard: {
-    marginHorizontal: 16,
-    marginTop: 12,
-    borderRadius: 12,
-    padding: 16,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.sm,
+    borderRadius: borderRadius.md,
+    padding: spacing.md,
+    overflow: 'hidden',
   },
   gwHeaderRow: {
     flexDirection: 'row',
-    alignItems: 'center',
+    alignItems: 'flex-start',
     justifyContent: 'space-between',
+    marginBottom: spacing.md,
   },
   gwTitle: {
     color: '#FFFFFF',
     fontSize: 18,
     fontWeight: '700',
   },
+  gwSubRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
   livePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: PURPLE,
+    backgroundColor: BOTOLA_PURPLE,
     paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 9999,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.full,
     gap: 6,
   },
   liveDot: {
@@ -811,37 +963,26 @@ const styles = StyleSheet.create({
   gwSubtext: {
     color: 'rgba(255,255,255,0.6)',
     fontSize: 12,
-    marginTop: 4,
+    marginTop: spacing.xs,
   },
   gwStatsRow: {
     flexDirection: 'row',
-    marginTop: 16,
-    gap: 8,
+    gap: spacing.sm,
   },
   gwStatBox: {
     flex: 1,
     backgroundColor: 'rgba(51,65,85,0.5)',
-    borderRadius: 8,
+    borderRadius: borderRadius.sm,
     paddingVertical: 10,
     alignItems: 'center',
-  },
-  gwStatBoxHighlight: {
-    backgroundColor: 'rgba(51,65,85,0.5)',
-  },
-  gwStatBoxPrimary: {
-    backgroundColor: PRIMARY,
-    shadowColor: PRIMARY,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 4,
   },
   gwStatLabel: {
     color: 'rgba(255,255,255,0.5)',
     fontSize: 10,
     fontWeight: '600',
     textTransform: 'uppercase',
-    marginBottom: 4,
+    letterSpacing: 0.5,
+    marginBottom: spacing.xs,
   },
   gwStatValue: {
     color: '#FFFFFF',
@@ -851,8 +992,8 @@ const styles = StyleSheet.create({
 
   /* 4. Action Grid */
   actionGrid: {
-    paddingHorizontal: 16,
-    marginTop: 12,
+    paddingHorizontal: spacing.md,
+    marginTop: spacing.sm,
     gap: 10,
   },
   actionRow: {
@@ -861,11 +1002,11 @@ const styles = StyleSheet.create({
   },
   actionCard: {
     flex: 1,
-    borderRadius: 12,
+    borderRadius: borderRadius.md,
     paddingVertical: 14,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: spacing.sm,
   },
   actionIconCircle: {
     width: 32,
@@ -875,18 +1016,25 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  actionIconCircleAlt: {
+    width: 32,
+    height: 32,
+    borderRadius: 16,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   actionLabel: {
     fontSize: 11,
-    fontWeight: '600',
+    fontWeight: '700',
     textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
 
   /* 5. Leagues & Cups */
   leaguesCard: {
-    marginHorizontal: 16,
-    marginTop: 16,
-    borderRadius: 12,
+    marginHorizontal: spacing.md,
+    marginTop: spacing.md,
+    borderRadius: borderRadius.md,
     borderWidth: 1,
     overflow: 'hidden',
   },
@@ -896,13 +1044,10 @@ const styles = StyleSheet.create({
   },
   leagueTab: {
     flex: 1,
-    paddingVertical: 12,
+    paddingVertical: spacing.sm + 4,
     alignItems: 'center',
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
-  },
-  leagueTabActive: {
-    borderBottomColor: PRIMARY,
   },
   leagueTabText: {
     fontSize: 14,
@@ -912,50 +1057,56 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 12,
-    paddingVertical: 12,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.sm + 4,
     borderBottomWidth: 1,
   },
   leagueRowLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    gap: 8,
+    gap: spacing.sm + 4,
+  },
+  movementIconWrap: {
+    width: 24,
+    alignItems: 'center',
+  },
+  leagueRowInfo: {
+    flex: 1,
   },
   leagueRowName: {
     fontSize: 14,
-    fontWeight: '500',
-    flex: 1,
-  },
-  leagueTypeBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-    borderRadius: 4,
-  },
-  leagueTypeText: {
-    fontSize: 9,
     fontWeight: '700',
+  },
+  leagueTypeLabel: {
+    fontSize: 10,
+    fontWeight: '600',
     textTransform: 'uppercase',
+    letterSpacing: 0.5,
+    marginTop: 2,
   },
   leagueRowRight: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
+    alignItems: 'flex-end',
   },
   leagueRank: {
     fontSize: 14,
     fontWeight: '700',
   },
+  movementDelta: {
+    fontSize: 10,
+    marginTop: 2,
+  },
   viewAllLeaguesRow: {
-    paddingVertical: 12,
+    paddingVertical: spacing.sm + 4,
     alignItems: 'center',
+    borderTopWidth: 1,
   },
   viewAllLeaguesText: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
   },
   cupsEmpty: {
-    padding: 24,
+    padding: spacing.lg,
     alignItems: 'center',
   },
   cupsEmptyText: {
@@ -964,72 +1115,77 @@ const styles = StyleSheet.create({
 
   /* 6. News & Tips */
   newsSection: {
-    marginTop: 20,
-    paddingTop: 4,
+    marginTop: spacing.md + 4,
+    paddingTop: spacing.xs,
   },
   newsHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
-    marginBottom: 12,
+    paddingHorizontal: spacing.md,
+    marginBottom: spacing.sm + 4,
   },
   newsHeaderTitle: {
-    fontSize: 18,
+    fontSize: 14,
     fontWeight: '700',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
   },
   newsHeaderLink: {
-    fontSize: 13,
+    fontSize: 12,
     fontWeight: '600',
   },
   newsScroll: {
-    paddingHorizontal: 16,
-    gap: 12,
+    paddingHorizontal: spacing.md,
+    gap: spacing.sm + 4,
   },
   newsCard: {
     width: 200,
-    height: 160,
-    borderRadius: 12,
+    borderRadius: borderRadius.md,
     overflow: 'hidden',
+    borderWidth: 1,
+  },
+  newsCardImageWrap: {
+    height: 100,
+    width: '100%',
     position: 'relative',
   },
   newsCardImage: {
     width: '100%',
     height: '100%',
-    position: 'absolute',
   },
-  newsCardGradient: {
+  newsCardImageGradient: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    paddingHorizontal: 12,
-    paddingBottom: 10,
-    paddingTop: 40,
+    height: 60,
   },
   newsCategoryPill: {
-    alignSelf: 'flex-start',
+    position: 'absolute',
+    bottom: spacing.sm,
+    left: spacing.sm,
     paddingHorizontal: 6,
     paddingVertical: 2,
     borderRadius: 4,
-    marginBottom: 4,
   },
   newsCategoryText: {
     color: '#FFFFFF',
-    fontSize: 9,
+    fontSize: 10,
     fontWeight: '700',
     textTransform: 'uppercase',
   },
+  newsCardBody: {
+    padding: spacing.sm + 4,
+  },
   newsCardTitle: {
-    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',
     lineHeight: 18,
   },
   newsCardTime: {
-    color: 'rgba(255,255,255,0.5)',
     fontSize: 10,
-    marginTop: 2,
+    marginTop: spacing.sm,
   },
 
   /* 7. Help */
@@ -1037,9 +1193,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
+    paddingHorizontal: spacing.md,
     paddingVertical: 14,
-    marginTop: 8,
+    marginTop: spacing.sm,
   },
   helpText: {
     fontSize: 14,

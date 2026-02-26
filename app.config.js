@@ -7,7 +7,6 @@ export default {
       'expo-localization',
       'expo-web-browser',
       'expo-apple-authentication',
-      'expo-crypto',
       'expo-notifications',
     ],
     slug: 'botola-go',

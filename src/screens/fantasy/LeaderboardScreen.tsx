@@ -17,12 +17,11 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_SEASON_ID } from '../../config/env';
+import { spacing, borderRadius } from '../../core/theme';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
 
 type Props = NativeStackScreenProps<FantasyStackParamList, 'Leaderboard'>;
 type TabType = 'overall' | 'gameweek';
-
-const PRIMARY = '#0055FF';
 
 interface LeaderboardEntry {
   id: string;
@@ -36,6 +35,11 @@ interface LeaderboardEntry {
   previous_rank: number | null;
 }
 
+/* ─── Trophy icon colors for top 3 (identity/data-driven, allowed hardcoded) ─── */
+const TROPHY_GOLD = '#EAB308';
+const TROPHY_SILVER = '#9CA3AF';
+const TROPHY_BRONZE = '#B45309';
+
 export function LeaderboardScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
@@ -43,21 +47,23 @@ export function LeaderboardScreen({ navigation }: Props) {
   const [activeTab, setActiveTab] = useState<TabType>('overall');
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(false);
   const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
   const [userEntry, setUserEntry] = useState<LeaderboardEntry | null>(null);
 
   const loadLeaderboard = useCallback(async () => {
     try {
+      setError(false);
       const orderCol = activeTab === 'overall' ? 'total_points' : 'gw_points';
 
-      const { data, error } = await supabase
+      const { data, error: queryErr } = await supabase
         .from('fantasy_teams')
         .select('id, user_id, team_name, manager_name, total_points, gw_points, overall_rank, previous_rank')
         .eq('season_id', BOTOLA_SEASON_ID)
         .order(orderCol, { ascending: false })
         .limit(50);
 
-      if (error) throw error;
+      if (queryErr) throw queryErr;
 
       const ranked: LeaderboardEntry[] = (data || []).map((entry, i) => ({
         id: entry.id,
@@ -100,7 +106,7 @@ export function LeaderboardScreen({ navigation }: Props) {
         }
       }
     } catch {
-      // Silent fail
+      setError(true);
     } finally {
       setLoading(false);
       setRefreshing(false);
@@ -119,42 +125,74 @@ export function LeaderboardScreen({ navigation }: Props) {
 
   const userInList = entries.some((e) => e.user_id === user?.id);
 
-  function getMovement(entry: LeaderboardEntry): { symbol: string; color: string } {
+  function getMovement(entry: LeaderboardEntry): { icon: 'arrow-up' | 'arrow-down' | 'remove'; color: string; delta: number } {
     const prev = entry.previous_rank ?? entry.overall_rank;
-    if (!prev) return { symbol: '\u2014', color: '#9E9E9E' };
+    if (!prev) return { icon: 'remove', color: colors.textSecondary, delta: 0 };
     const current = entry.rank;
-    if (current < prev) return { symbol: '\u25B2', color: '#10B981' };
-    if (current > prev) return { symbol: '\u25BC', color: '#EF4444' };
-    return { symbol: '\u2014', color: '#9E9E9E' };
+    if (current < prev) return { icon: 'arrow-up', color: colors.success, delta: prev - current };
+    if (current > prev) return { icon: 'arrow-down', color: colors.error, delta: current - prev };
+    return { icon: 'remove', color: colors.textSecondary, delta: 0 };
   }
 
-  const ROW_HEIGHT = 44;
+  function getRankDisplay(rank: number) {
+    if (rank === 1) return { isTrophy: true, color: TROPHY_GOLD };
+    if (rank === 2) return { isTrophy: true, color: TROPHY_SILVER };
+    if (rank === 3) return { isTrophy: true, color: TROPHY_BRONZE };
+    return { isTrophy: false, color: colors.textSecondary };
+  }
+
+  const ROW_HEIGHT = 52;
 
   const renderRow = useCallback(
     ({ item }: { item: LeaderboardEntry }) => {
       const isUser = item.user_id === user?.id;
       const movement = getMovement(item);
+      const rankInfo = getRankDisplay(item.rank);
 
       return (
         <View
           style={[
             styles.row,
-            { borderBottomColor: colors.borderLight },
-            isUser && { backgroundColor: PRIMARY + '0D' },
+            { borderBottomColor: colors.borderLight, backgroundColor: colors.surface },
+            isUser && { backgroundColor: colors.primary + '12', borderColor: colors.primary + '30' },
           ]}
         >
-          <Text style={[styles.rankNum, { color: colors.text }]}>{item.rank}</Text>
-          <Text style={[styles.movementText, { color: movement.color }]}>{movement.symbol}</Text>
+          {/* Left primary bar for current user */}
+          {isUser && <View style={[styles.userBar, { backgroundColor: colors.primary }]} />}
+
+          {/* Rank */}
+          <View style={styles.rankCol}>
+            {rankInfo.isTrophy ? (
+              <Ionicons name="trophy" size={18} color={rankInfo.color} />
+            ) : (
+              <Text style={[styles.rankNum, { color: isUser ? colors.primary : colors.textSecondary }]}>
+                {item.rank.toLocaleString()}
+              </Text>
+            )}
+          </View>
+
+          {/* Team & Manager */}
           <View style={styles.rowInfo}>
-            <Text style={[styles.rowTeam, { color: colors.text }]} numberOfLines={1}>
+            <Text
+              style={[styles.rowTeam, { color: colors.text }, isUser && { fontWeight: '700' }]}
+              numberOfLines={1}
+            >
               {item.team_name}
             </Text>
             <Text style={[styles.rowManager, { color: colors.textSecondary }]} numberOfLines={1}>
-              {item.manager_name}
+              {isUser ? 'You' : item.manager_name}
             </Text>
           </View>
-          <Text style={[styles.rowGwPts, { color: colors.text }]}>{item.gw_points}</Text>
-          <Text style={[styles.rowTotalPts, { color: colors.text }]}>{item.total_points}</Text>
+
+          {/* GW */}
+          <Text style={[styles.rowGwPts, { color: isUser ? colors.text : colors.text }, isUser && { fontWeight: '700' }]}>
+            {item.gw_points}
+          </Text>
+
+          {/* Total */}
+          <Text style={[styles.rowTotalPts, { color: isUser ? colors.primary : colors.text }]}>
+            {item.total_points.toLocaleString()}
+          </Text>
         </View>
       );
     },
@@ -170,81 +208,171 @@ export function LeaderboardScreen({ navigation }: Props) {
     [],
   );
 
+  /* ─── Loading ─── */
   if (loading) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backBtn}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.standings')}</Text>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>{t('leaderboard.globalLeague')}</Text>
           <View style={styles.backBtn} />
         </View>
         <View style={styles.loadingContainer}>
-          <SkeletonLoader width="100%" height={32} radius={4} />
+          <SkeletonLoader width="100%" height={120} radius={borderRadius.md} />
+          <SkeletonLoader width="100%" height={32} radius={4} style={{ marginTop: spacing.md }} />
           {[1, 2, 3, 4, 5].map((i) => (
-            <SkeletonLoader key={i} width="100%" height={44} radius={4} style={{ marginTop: 4 }} />
+            <SkeletonLoader key={i} width="100%" height={ROW_HEIGHT} radius={4} style={{ marginTop: spacing.xs }} />
           ))}
         </View>
       </SafeAreaView>
     );
   }
 
+  /* ─── Error ─── */
+  if (error) {
+    return (
+      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+        <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+          <TouchableOpacity
+            onPress={() => navigation.goBack()}
+            style={styles.backBtn}
+            accessibilityLabel={t('common.back')}
+            accessibilityRole="button"
+          >
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>{t('leaderboard.globalLeague')}</Text>
+          <View style={styles.backBtn} />
+        </View>
+        <View style={styles.errorContainer}>
+          <Ionicons name="cloud-offline-outline" size={48} color={colors.textSecondary} />
+          <Text style={[styles.errorText, { color: colors.textSecondary }]}>{t('common.error')}</Text>
+          <TouchableOpacity
+            style={[styles.retryButton, { backgroundColor: colors.primary }]}
+            onPress={onRefresh}
+            activeOpacity={0.8}
+            accessibilityLabel={t('common.retry')}
+            accessibilityRole="button"
+          >
+            <Text style={[styles.retryButtonText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
+          </TouchableOpacity>
+        </View>
+      </SafeAreaView>
+    );
+  }
+
+  const userMovement = userEntry ? getMovement(userEntry) : null;
+
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
-      <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+      <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
+        <TouchableOpacity
+          onPress={() => navigation.goBack()}
+          style={styles.backBtn}
+          accessibilityLabel={t('common.back')}
+          accessibilityRole="button"
+        >
           <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.standings')}</Text>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>{t('leaderboard.globalLeague')}</Text>
         <View style={styles.backBtn} />
       </View>
 
-      {/* Tabs: Overall | Gameweek — 32px */}
-      <View style={[styles.tabBar, { borderBottomColor: colors.borderLight }]}>
+      {/* User Status Card */}
+      {userEntry && (
+        <View style={styles.statusCardWrap}>
+          <View style={[styles.statusCard, { backgroundColor: colors.primary + '08', borderColor: colors.primary + '30' }]}>
+            <View style={styles.statusTop}>
+              <View>
+                <Text style={[styles.statusLabel, { color: colors.textSecondary }]}>{t('leagues.yourRank')}</Text>
+                <View style={styles.statusRankRow}>
+                  <Text style={[styles.statusRankValue, { color: colors.primary }]}>
+                    {(userEntry.overall_rank || userEntry.rank).toLocaleString()}
+                  </Text>
+                  {userMovement && userMovement.delta > 0 && (
+                    <View style={[
+                      styles.movementPill,
+                      { backgroundColor: userMovement.icon === 'arrow-up' ? colors.success + '20' : colors.error + '20' },
+                    ]}>
+                      <Ionicons name={userMovement.icon} size={12} color={userMovement.color} />
+                      <Text style={[styles.movementPillText, { color: userMovement.color }]}>{userMovement.delta}</Text>
+                    </View>
+                  )}
+                </View>
+              </View>
+              <View style={[styles.statusAvatar, { backgroundColor: colors.primary }]}>
+                <Text style={styles.statusAvatarText}>
+                  {(userEntry.team_name || 'T').substring(0, 2).toUpperCase()}
+                </Text>
+              </View>
+            </View>
+            <View style={[styles.statusDivider, { borderTopColor: colors.primary + '15' }]} />
+            <View style={styles.statusBottom}>
+              <View>
+                <Text style={[styles.statusMetaLabel, { color: colors.textSecondary }]}>{t('fantasy.totalPts')}</Text>
+                <Text style={[styles.statusMetaValue, { color: colors.text }]}>
+                  {userEntry.total_points.toLocaleString()}
+                </Text>
+              </View>
+              <View style={styles.statusMetaRight}>
+                <Text style={[styles.statusMetaLabel, { color: colors.textSecondary }]}>{t('fantasy.gwPts')}</Text>
+                <Text style={[styles.statusMetaValue, { color: colors.text }]}>{userEntry.gw_points}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+      )}
+
+      {/* Leaderboard section header */}
+      <View style={styles.sectionHeader}>
+        <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('fantasy.standings')}</Text>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'overall' && styles.tabActive]}
-          onPress={() => setActiveTab('overall')}
+          style={styles.searchBtn}
+          accessibilityLabel={t('common.search')}
+          accessibilityRole="button"
         >
-          <Text style={[styles.tabText, { color: colors.textSecondary }, activeTab === 'overall' && { color: PRIMARY }]}>
-            {t('leaderboard.overall')}
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          style={[styles.tab, activeTab === 'gameweek' && styles.tabActive]}
-          onPress={() => setActiveTab('gameweek')}
-        >
-          <Text style={[styles.tabText, { color: colors.textSecondary }, activeTab === 'gameweek' && { color: PRIMARY }]}>
-            {t('leaderboard.gameweek')}
-          </Text>
+          <Ionicons name="search" size={20} color={colors.primary} />
         </TouchableOpacity>
       </View>
 
-      {/* Table header — sticky */}
-      <View style={[styles.tableHeader, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
-        <Text style={[styles.thText, styles.thRank]}>#</Text>
-        <Text style={[styles.thText, styles.thMovement]}></Text>
-        <Text style={[styles.thText, styles.thTeam]}>{t('standings.team')}</Text>
-        <Text style={[styles.thText, styles.thGW]}>GW</Text>
-        <Text style={[styles.thText, styles.thTot]}>{t('standings.points')}</Text>
+      {/* Table Header */}
+      <View style={[styles.tableHeader, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
+        <Text style={[styles.thText, styles.thRank, { color: colors.textSecondary }]}>Pos</Text>
+        <Text style={[styles.thText, styles.thTeam, { color: colors.textSecondary }]}>{t('standings.team')} & Manager</Text>
+        <Text style={[styles.thText, styles.thGW, { color: colors.textSecondary }]}>GW</Text>
+        <Text style={[styles.thText, styles.thTot, { color: colors.textSecondary }]}>TOT</Text>
       </View>
 
-      {/* Dense table */}
+      {/* Table */}
       <FlatList
         data={entries}
         keyExtractor={(item) => item.id}
         renderItem={renderRow}
         getItemLayout={getItemLayout}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={PRIMARY} colors={[PRIMARY]} />
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
         }
         ListFooterComponent={
           <>
             {!userInList && userEntry && (
               <>
                 <View style={styles.separator}>
-                  <Text style={[styles.separatorText, { color: colors.textSecondary }]}>...</Text>
+                  <View style={[styles.dot, { backgroundColor: colors.textSecondary }]} />
+                  <View style={[styles.dot, { backgroundColor: colors.textSecondary }]} />
+                  <View style={[styles.dot, { backgroundColor: colors.textSecondary }]} />
                 </View>
                 {renderRow({ item: userEntry } as any)}
               </>
@@ -268,10 +396,10 @@ const styles = StyleSheet.create({
 
   /* Header */
   headerBar: {
-    height: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.sm + 4,
     borderBottomWidth: 1,
   },
   backBtn: {
@@ -287,99 +415,197 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  loadingContainer: {
-    padding: 12,
-  },
+  /* Loading */
+  loadingContainer: { padding: spacing.md },
 
-  /* Tabs — 32px */
-  tabBar: {
-    flexDirection: 'row',
-    borderBottomWidth: 1,
-  },
-  tab: {
+  /* Error */
+  errorContainer: {
     flex: 1,
-    height: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    borderBottomWidth: 2,
-    borderBottomColor: 'transparent',
+    padding: spacing.xl,
+    gap: spacing.md,
   },
-  tabActive: {
-    borderBottomColor: PRIMARY,
+  errorText: { fontSize: 16, fontWeight: '600' },
+  retryButton: {
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
+    borderRadius: borderRadius.sm,
   },
-  tabText: {
-    fontSize: 13,
+  retryButtonText: { fontSize: 14, fontWeight: '600' },
+
+  /* User Status Card */
+  statusCardWrap: { padding: spacing.md },
+  statusCard: {
+    borderRadius: borderRadius.md,
+    padding: spacing.md + 4,
+    borderWidth: 1,
+    overflow: 'hidden',
+  },
+  statusTop: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  statusLabel: {
+    fontSize: 12,
+    fontWeight: '500',
+    textTransform: 'uppercase',
+    letterSpacing: 0.5,
+  },
+  statusRankRow: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: spacing.sm,
+    marginTop: spacing.xs,
+  },
+  statusRankValue: {
+    fontSize: 28,
+    fontWeight: '700',
+  },
+  movementPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    borderRadius: 4,
+    gap: 2,
+  },
+  movementPillText: {
+    fontSize: 12,
     fontWeight: '600',
+  },
+  statusAvatar: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  statusAvatarText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  statusDivider: {
+    borderTopWidth: 1,
+    marginVertical: spacing.md,
+  },
+  statusBottom: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  statusMetaRight: {
+    alignItems: 'flex-end',
+  },
+  statusMetaLabel: {
+    fontSize: 12,
+    marginBottom: 2,
+  },
+  statusMetaValue: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+
+  /* Section Header */
+  sectionHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.md + 4,
+    paddingBottom: spacing.sm + 4,
+  },
+  sectionTitle: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  searchBtn: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   /* Table header */
   tableHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 4,
-    paddingHorizontal: 12,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md + 4,
     borderBottomWidth: 1,
   },
   thText: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     textTransform: 'uppercase',
-    color: '#9E9E9E',
   },
-  thRank: { width: 28, textAlign: 'center' },
-  thMovement: { width: 18 },
+  thRank: { width: 40, textAlign: 'center' },
   thTeam: { flex: 1, textAlign: 'left' },
   thGW: { width: 40, textAlign: 'center' },
-  thTot: { width: 44, textAlign: 'center' },
+  thTot: { width: 52, textAlign: 'right' },
 
-  /* Rows — 44px */
+  /* Rows — 52px */
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 44,
-    paddingHorizontal: 12,
+    height: 52,
+    paddingHorizontal: spacing.md + 4,
     borderBottomWidth: 1,
+    position: 'relative',
+  },
+  userBar: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: 3,
+  },
+  rankCol: {
+    width: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   rankNum: {
-    width: 28,
-    textAlign: 'center',
-    fontSize: 13,
+    fontSize: 14,
     fontWeight: '700',
-  },
-  movementText: {
-    width: 18,
-    textAlign: 'center',
-    fontSize: 8,
   },
   rowInfo: {
     flex: 1,
+    justifyContent: 'center',
     gap: 1,
   },
   rowTeam: {
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '600',
   },
   rowManager: {
-    fontSize: 10,
+    fontSize: 11,
   },
   rowGwPts: {
     width: 40,
     textAlign: 'center',
-    fontSize: 12,
+    fontSize: 14,
+    fontWeight: '500',
   },
   rowTotalPts: {
-    width: 44,
-    textAlign: 'center',
-    fontSize: 13,
+    width: 52,
+    textAlign: 'right',
+    fontSize: 14,
     fontWeight: '700',
   },
 
   /* Separator */
   separator: {
-    paddingVertical: 4,
+    flexDirection: 'row',
+    justifyContent: 'center',
     alignItems: 'center',
+    paddingVertical: spacing.sm,
+    gap: 4,
   },
-  separatorText: {
-    fontSize: 14,
+  dot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
   },
 });
