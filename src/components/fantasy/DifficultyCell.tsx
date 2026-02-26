@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { typography } from '../../core/theme';
 import type { FDREntry } from '../../data/mockFantasyData';
 
 interface Props {
@@ -8,15 +7,15 @@ interface Props {
 }
 
 const DIFF_COLORS: Record<number, string> = {
-  1: '#00C853',   // very easy — green
-  2: '#66BB6A',   // easy — light green
-  3: '#9E9E9E',   // medium — gray
-  4: '#EF5350',   // hard — red
-  5: '#B71C1C',   // very hard — dark red
+  1: '#10B981',   // very easy — green
+  2: '#34D399',   // easy — light green
+  3: '#9CA3AF',   // medium — gray
+  4: '#EF4444',   // hard — red
+  5: '#B91C1C',   // very hard — dark red
 };
 
 export function DifficultyCell({ entry }: Props) {
-  const bg = DIFF_COLORS[entry.difficulty] || '#9E9E9E';
+  const bg = DIFF_COLORS[entry.difficulty] || '#9CA3AF';
   return (
     <View style={[styles.cell, { backgroundColor: bg }]}>
       <Text style={styles.opponent}>{entry.opponent}</Text>
@@ -35,15 +34,13 @@ const styles = StyleSheet.create({
     borderRightColor: 'rgba(255,255,255,0.3)',
   },
   opponent: {
-    ...typography.labelSmall,
-    color: '#FFFFFF',
     fontSize: 10,
-    textTransform: 'none',
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
   venue: {
-    ...typography.labelSmall,
-    color: 'rgba(255,255,255,0.7)',
     fontSize: 8,
-    textTransform: 'none',
+    fontWeight: '600',
+    color: 'rgba(255,255,255,0.7)',
   },
 });

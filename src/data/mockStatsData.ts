@@ -7,6 +7,7 @@ export interface StatLeader {
   playerName: string;
   team: Team;
   value: number;
+  imagePath?: string;
 }
 
 /* ─── Man of the Match ─── */

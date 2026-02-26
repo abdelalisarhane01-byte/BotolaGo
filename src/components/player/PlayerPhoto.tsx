@@ -1,6 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
-import { colors, typography } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
 
 interface Props {
   imageUrl?: string;
@@ -18,22 +18,39 @@ function getInitials(name: string): string {
 }
 
 export function PlayerPhoto({ imageUrl, playerName, size = 48, teamColor }: Props) {
+  const { colors } = useAppTheme();
   const radius = size / 2;
   const fontSize = size * 0.36;
+  const [failed, setFailed] = useState(false);
+  const [loading, setLoading] = useState(!!imageUrl);
 
-  if (imageUrl) {
+  const showImage = imageUrl && !failed;
+
+  if (showImage) {
     return (
-      <Image
-        source={{ uri: imageUrl }}
-        style={[
-          styles.image,
-          {
-            width: size,
-            height: size,
-            borderRadius: radius,
-          },
-        ]}
-      />
+      <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden' }}>
+        {loading && (
+          <View
+            style={[
+              styles.loadingCircle,
+              { width: size, height: size, borderRadius: radius, backgroundColor: colors.border },
+            ]}
+          />
+        )}
+        <Image
+          source={{ uri: imageUrl, cache: 'force-cache' }}
+          style={[
+            styles.image,
+            { width: size, height: size, borderRadius: radius, backgroundColor: colors.background },
+          ]}
+          onLoad={() => setLoading(false)}
+          onError={() => {
+            setFailed(true);
+            setLoading(false);
+          }}
+          accessibilityLabel={`Photo of ${playerName}`}
+        />
+      </View>
     );
   }
 
@@ -45,7 +62,7 @@ export function PlayerPhoto({ imageUrl, playerName, size = 48, teamColor }: Prop
           width: size,
           height: size,
           borderRadius: radius,
-          backgroundColor: teamColor || colors.border,
+          backgroundColor: teamColor || colors.primaryAccent,
         },
       ]}
     >
@@ -57,15 +74,18 @@ export function PlayerPhoto({ imageUrl, playerName, size = 48, teamColor }: Prop
 }
 
 const styles = StyleSheet.create({
-  image: {
-    backgroundColor: colors.surfaceLight,
+  image: {},
+  loadingCircle: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
   },
   placeholder: {
     alignItems: 'center',
     justifyContent: 'center',
   },
   initials: {
-    ...typography.label,
-    color: colors.textWhite,
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
 });

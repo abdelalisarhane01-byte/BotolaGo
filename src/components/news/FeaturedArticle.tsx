@@ -1,29 +1,34 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, typography, spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius } from '../../core/theme';
 import type { Article } from '../../data/mockData';
 
-/** Category-specific gradient colors for featured article backgrounds */
-function getCategoryGradient(category: string): [string, string] {
-  const lower = category.toLowerCase();
-  if (lower.includes('match report')) return ['#1a1a2e', '#003366'];
-  if (lower.includes('fantasy')) return ['#2d1b69', '#6a3093'];
-  if (lower.includes('transfer')) return ['#c0392b', '#e67e22'];
-  if (lower.includes('preview')) return ['#1b5e20', '#43a047'];
-  if (lower.includes('interview')) return ['#004d40', '#009688'];
-  return ['#003399', '#0066FF'];
-}
+/** Category badge colors — spec: blue=match report, orange=transfer, green=preview, purple=fantasy */
+const CATEGORY_BADGE_COLORS: Record<string, string> = {
+  'match report': '#0055FF',
+  'fantasy': '#7C3AED',
+  'transfer': '#F59E0B',
+  'preview': '#10B981',
+  'interview': '#0D9488',
+};
 
-/** Category-specific badge background color */
 function getCategoryBadgeColor(category: string): string {
   const lower = category.toLowerCase();
-  if (lower.includes('match report')) return '#1a1a2e';
-  if (lower.includes('fantasy')) return '#6a3093';
-  if (lower.includes('transfer')) return '#e67e22';
-  if (lower.includes('preview')) return '#1b5e20';
-  if (lower.includes('interview')) return '#004d40';
-  return colors.primaryAccent;
+  for (const [key, color] of Object.entries(CATEGORY_BADGE_COLORS)) {
+    if (lower.includes(key)) return color;
+  }
+  return '#0055FF';
+}
+
+function getCategoryGradient(category: string): [string, string] {
+  const lower = category.toLowerCase();
+  if (lower.includes('match report')) return ['#1A1A2E', '#0044CC'];
+  if (lower.includes('fantasy')) return ['#2D1B69', '#7C3AED'];
+  if (lower.includes('transfer')) return ['#92400E', '#F59E0B'];
+  if (lower.includes('preview')) return ['#064E3B', '#10B981'];
+  if (lower.includes('interview')) return ['#134E4A', '#0D9488'];
+  return ['#0044CC', '#0055FF'];
 }
 
 interface Props {
@@ -37,10 +42,16 @@ export function FeaturedArticle({ article, onPress }: Props) {
   const hasImage = !!article.imageUrl;
 
   return (
-    <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={styles.container}>
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={onPress}
+      style={styles.container}
+      accessibilityRole="button"
+      accessibilityLabel={`Featured: ${article.category}, ${article.title}`}
+    >
       <View style={styles.imageWrap}>
         {hasImage ? (
-          <Image source={{ uri: article.imageUrl }} style={styles.image} resizeMode="cover" />
+          <Image source={{ uri: article.imageUrl, cache: 'force-cache' }} style={styles.image} resizeMode="cover" />
         ) : (
           <LinearGradient
             colors={gradientColors}
@@ -49,7 +60,11 @@ export function FeaturedArticle({ article, onPress }: Props) {
             style={styles.image}
           />
         )}
-        <View style={styles.overlay} />
+        {/* Gradient overlay on image for readability */}
+        <LinearGradient
+          colors={['transparent', 'rgba(0,0,0,0.7)']}
+          style={styles.overlay}
+        />
         <View style={styles.content}>
           <View style={[styles.badge, { backgroundColor: badgeColor }]}>
             <Text style={styles.badgeText}>{article.category}</Text>
@@ -85,7 +100,6 @@ const styles = StyleSheet.create({
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'rgba(0,0,0,0.35)',
   },
   content: {
     padding: spacing.md,
@@ -98,17 +112,21 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   badgeText: {
-    ...typography.labelSmall,
-    color: colors.textWhite,
+    fontSize: 12,
+    fontWeight: '600',
+    color: '#FFFFFF',
     textTransform: 'uppercase',
   },
   title: {
-    ...typography.headline,
-    color: colors.textWhite,
+    fontSize: 24,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    lineHeight: 30,
   },
   subtitle: {
-    ...typography.bodySmall,
-    color: colors.textWhite,
+    fontSize: 14,
+    fontWeight: '400',
+    color: '#FFFFFF',
     opacity: 0.9,
     marginTop: spacing.xs,
   },

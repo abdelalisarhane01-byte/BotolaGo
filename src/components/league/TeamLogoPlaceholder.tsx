@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, typography } from '../../core/theme';
 import type { Team } from '../../data/teams';
 
 export interface TeamLogoPlaceholderProps {
@@ -24,7 +23,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
-    color: colors.textWhite,
+    color: '#FFFFFF',
     fontWeight: '700',
   },
 });

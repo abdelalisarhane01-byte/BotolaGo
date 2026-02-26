@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { View, ActivityIndicator, StyleSheet } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { NavigationContainer } from '@react-navigation/native';
@@ -8,15 +8,16 @@ import { ThemeProvider, useAppTheme } from '../context/ThemeContext';
 import { OfflineProvider } from '../context/OfflineContext';
 import { OnboardingStack } from './OnboardingStack';
 import { MainTabNavigator } from './MainTabNavigator';
-import { colors } from './theme';
+import { AnimatedSplashScreen } from '../screens/AnimatedSplashScreen';
 import '../i18n'; // initialize i18n
 
 function RootNavigator() {
   const { user, loading, profile } = useAuth();
+  const { colors } = useAppTheme();
 
   if (loading) {
     return (
-      <View style={styles.splash}>
+      <View style={[styles.splash, { backgroundColor: colors.background }]}>
         <ActivityIndicator size="large" color={colors.primaryAccent} />
       </View>
     );
@@ -42,6 +43,12 @@ function ThemedStatusBar() {
 }
 
 export function App() {
+  const [splashDone, setSplashDone] = useState(false);
+
+  if (!splashDone) {
+    return <AnimatedSplashScreen onAnimationComplete={() => setSplashDone(true)} />;
+  }
+
   return (
     <SafeAreaProvider>
       <ThemeProvider>
@@ -63,6 +70,5 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: colors.surfaceWhite,
   },
 });

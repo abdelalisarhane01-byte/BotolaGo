@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
+import { useAuth } from '../../context/AuthContext';
+import { supabase } from '../../services/supabase';
 import { Header, Button } from '../../components/common';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import type { MoreStackParamList } from '../../core/MoreStack';
@@ -14,7 +16,25 @@ type Props = NativeStackScreenProps<MoreStackParamList, 'AccountDeletion'>;
 export function AccountDeletionScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const { user, signOut } = useAuth();
   const [confirmed, setConfirmed] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  async function handleDeleteAccount() {
+    if (!user) return;
+    setDeleting(true);
+    try {
+      const { error } = await supabase.rpc('delete_user');
+      if (error) throw error;
+      await signOut();
+      setConfirmed(true);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to delete account';
+      Alert.alert(t('common.error') || 'Error', msg);
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   if (confirmed) {
     return (
@@ -84,8 +104,9 @@ export function AccountDeletionScreen({ navigation }: Props) {
             title={t('account.deleteMyAccount')}
             variant="primary"
             fullWidth
-            onPress={() => setConfirmed(true)}
-            style={{ backgroundColor: colors.error }}
+            onPress={handleDeleteAccount}
+            disabled={deleting}
+            style={{ backgroundColor: colors.error, opacity: deleting ? 0.6 : 1 }}
           />
           <Button
             title={t('common.cancel')}

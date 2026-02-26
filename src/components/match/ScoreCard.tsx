@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, typography, spacing, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing, borderRadius } from '../../core/theme';
 import { TeamLogo } from '../league/TeamLogo';
 import type { MatchDetail } from '../../data/mockMatchData';
 
@@ -9,12 +10,13 @@ interface Props {
 }
 
 export function ScoreCard({ match }: Props) {
+  const { colors } = useAppTheme();
   const statusLabel = match.status === 'finished' ? 'FT' : match.status === 'live' ? 'LIVE' : match.kickoffTime;
 
   return (
-    <View style={styles.container}>
+    <View style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
       <View style={styles.status}>
-        <Text style={[styles.statusText, match.status === 'live' && styles.statusLive]}>
+        <Text style={[styles.statusText, { color: colors.textSecondary }, match.status === 'live' && { color: colors.error, opacity: 1, fontWeight: '700' }]}>
           {statusLabel}
         </Text>
       </View>
@@ -22,21 +24,21 @@ export function ScoreCard({ match }: Props) {
       <View style={styles.matchRow}>
         <View style={styles.teamCol}>
           <TeamLogo team={match.homeTeam} size={48} />
-          <Text style={styles.teamAbbr}>{match.homeTeam.shortName}</Text>
+          <Text style={[styles.teamAbbr, { color: colors.text }]}>{match.homeTeam.shortName}</Text>
         </View>
 
         <View style={styles.scoreCol}>
-          <View style={styles.scoreBadge}>
+          <View style={[styles.scoreBadge, { backgroundColor: colors.scoreBadge }]}>
             <Text style={styles.scoreText}>
               {match.homeScore} - {match.awayScore}
             </Text>
           </View>
-          <Text style={styles.halfTime}>Half-time: {match.halfTimeScore}</Text>
+          <Text style={[styles.halfTime, { color: colors.textSecondary }]}>Half-time: {match.halfTimeScore}</Text>
         </View>
 
         <View style={styles.teamCol}>
           <TeamLogo team={match.awayTeam} size={48} />
-          <Text style={styles.teamAbbr}>{match.awayTeam.shortName}</Text>
+          <Text style={[styles.teamAbbr, { color: colors.text }]}>{match.awayTeam.shortName}</Text>
         </View>
       </View>
     </View>
@@ -45,25 +47,19 @@ export function ScoreCard({ match }: Props) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.surfaceWhite,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.lg,
     alignItems: 'center',
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
   },
   status: {
     marginBottom: spacing.sm,
   },
   statusText: {
-    ...typography.labelSmall,
-    color: colors.textPrimary,
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
     opacity: 0.6,
-  },
-  statusLive: {
-    color: colors.error,
-    opacity: 1,
-    fontWeight: '700',
   },
   matchRow: {
     flexDirection: 'row',
@@ -76,8 +72,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   teamAbbr: {
-    ...typography.label,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
     marginTop: spacing.xs,
   },
   scoreCol: {
@@ -85,22 +81,18 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
   },
   scoreBadge: {
-    backgroundColor: colors.scoreBadge,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.md,
   },
   scoreText: {
-    ...typography.score,
-    color: colors.textWhite,
-    fontSize: 22,
+    fontSize: 20,
+    fontWeight: '700',
+    color: '#FFFFFF',
   },
   halfTime: {
-    ...typography.labelSmall,
-    color: colors.textPrimary,
-    opacity: 0.5,
-    marginTop: spacing.xs,
     fontSize: 11,
-    textTransform: 'none',
+    fontWeight: '400',
+    marginTop: spacing.xs,
   },
 });

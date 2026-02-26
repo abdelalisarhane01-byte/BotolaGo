@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
-import { colors } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
 import type { Team } from '../../data/teams';
 
 export interface TeamLogoProps {
@@ -9,19 +9,20 @@ export interface TeamLogoProps {
 }
 
 export function TeamLogo({ team, size = 48 }: TeamLogoProps) {
+  const { colors } = useAppTheme();
+
   if (team.logoUrl) {
     return (
       <Image
-        source={{ uri: team.logoUrl }}
+        source={{ uri: team.logoUrl, cache: 'force-cache' }}
         style={{ width: size, height: size, borderRadius: size / 2 }}
         resizeMode="contain"
-        defaultSource={undefined}
+        accessibilityLabel={`${team.shortName || team.name} team logo`}
       />
     );
   }
 
-  // Styled text fallback with team colors — never a grey shield
-  const bgColor = team.color || '#003399';
+  const bgColor = team.color || colors.primaryAccent;
   return (
     <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: bgColor }]}>
       <Text style={[styles.initials, { fontSize: size * 0.32 }]} numberOfLines={1}>
@@ -37,7 +38,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
-    color: colors.textWhite,
+    color: '#FFFFFF',
     fontWeight: '700',
     letterSpacing: 0.5,
   },

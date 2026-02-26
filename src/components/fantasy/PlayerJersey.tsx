@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, typography } from '../../core/theme';
+import { typography } from '../../core/theme';
 
 interface Props {
   teamColor: string;
@@ -144,7 +144,7 @@ const styles = StyleSheet.create({
   },
   number: {
     ...typography.label,
-    color: colors.textWhite,
+    color: '#FFFFFF',
     textAlign: 'center',
   },
 });

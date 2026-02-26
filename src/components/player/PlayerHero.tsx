@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, typography, spacing } from '../../core/theme';
+import { spacing } from '../../core/theme';
 import { RatingBadge } from '../common/RatingBadge';
+import { PlayerPhoto } from './PlayerPhoto';
 import type { Player } from '../../data/mockPlayerData';
 
 interface Props {
@@ -12,7 +13,7 @@ interface Props {
 export function PlayerHero({ player }: Props) {
   return (
     <LinearGradient
-      colors={[player.team.color, colors.primaryDark]}
+      colors={[player.team.color || '#0044CC', '#0055FF']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.container}
@@ -28,7 +29,13 @@ export function PlayerHero({ player }: Props) {
         </View>
       </View>
 
-      <View style={styles.numberWrap}>
+      <View style={styles.photoWrap}>
+        <PlayerPhoto
+          imageUrl={player.imagePath}
+          playerName={`${player.firstName} ${player.lastName}`}
+          size={80}
+          teamColor={player.team.color}
+        />
         <Text style={styles.number}>{player.jerseyNumber}</Text>
       </View>
     </LinearGradient>
@@ -47,32 +54,37 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    ...typography.headlineLarge,
-    color: colors.textWhite,
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    lineHeight: 34,
   },
   position: {
-    ...typography.label,
-    color: colors.textWhite,
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#FFFFFF',
     opacity: 0.8,
     marginTop: spacing.xs,
   },
   team: {
-    ...typography.bodySmall,
-    color: colors.textWhite,
+    fontSize: 14,
+    fontWeight: '400',
+    color: '#FFFFFF',
     opacity: 0.7,
     marginTop: spacing.xs,
   },
   ratingWrap: {
     marginTop: spacing.sm,
   },
-  numberWrap: {
+  photoWrap: {
+    alignItems: 'center',
     marginLeft: spacing.md,
   },
   number: {
-    fontSize: 72,
-    fontWeight: '800',
-    color: colors.textWhite,
-    opacity: 0.25,
-    lineHeight: 80,
+    fontSize: 16,
+    fontWeight: '700',
+    color: '#FFFFFF',
+    opacity: 0.6,
+    marginTop: 4,
   },
 });

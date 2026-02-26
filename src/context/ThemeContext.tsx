@@ -5,10 +5,13 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 // ─── Color tokens for light and dark ─────────────────────────────────────────
 
 export interface ThemeColors {
-  // Brand (same in both modes)
+  // Brand
+  primary: string;
   primaryDark: string;
+  primaryLight: string;
   primaryAccent: string;
   primaryGradient: readonly [string, string];
+  accent: string;
   accentPink: string;
 
   // Surfaces
@@ -43,65 +46,71 @@ export interface ThemeColors {
 }
 
 export const lightColors: ThemeColors = {
-  primaryDark: '#003399',
-  primaryAccent: '#0066FF',
-  primaryGradient: ['#003399', '#0066FF'] as const,
+  primary: '#0055FF',
+  primaryDark: '#0044CC',
+  primaryLight: '#3B82F6',
+  primaryAccent: '#0055FF',
+  primaryGradient: ['#0044CC', '#0055FF'] as const,
+  accent: '#FFD700',
   accentPink: '#FF2882',
 
-  background: '#F5F5F5',
+  background: '#F8FAFC',
   surface: '#FFFFFF',
   card: '#FFFFFF',
 
-  text: '#003399',
-  textSecondary: '#666666',
+  text: '#1A1A2E',
+  textSecondary: '#6B7280',
   textWhite: '#FFFFFF',
 
-  border: '#E0E0E0',
-  borderLight: '#EEEEEE',
-  scoreBadge: '#003399',
+  border: '#E5E7EB',
+  borderLight: '#F1F5F9',
+  scoreBadge: '#0055FF',
 
-  success: '#00C853',
-  error: '#D32F2F',
-  warning: '#FF9800',
+  success: '#10B981',
+  error: '#EF4444',
+  warning: '#F59E0B',
 
-  ratingLow: '#D32F2F',
-  ratingMedium: '#FF9800',
-  ratingGood: '#43A047',
-  ratingExcellent: '#1565C0',
+  ratingLow: '#EF4444',
+  ratingMedium: '#F59E0B',
+  ratingGood: '#10B981',
+  ratingExcellent: '#0055FF',
 
   tabBar: '#FFFFFF',
-  tabInactive: '#999999',
+  tabInactive: '#9CA3AF',
 };
 
 export const darkColors: ThemeColors = {
-  primaryDark: '#4D8FFF',
-  primaryAccent: '#4D8FFF',
-  primaryGradient: ['#1A3A6B', '#2D5FAA'] as const,
+  primary: '#3B82F6',
+  primaryDark: '#2563EB',
+  primaryLight: '#60A5FA',
+  primaryAccent: '#3B82F6',
+  primaryGradient: ['#1E3A5F', '#2563EB'] as const,
+  accent: '#FFD700',
   accentPink: '#FF4D94',
 
-  background: '#0D1117',
-  surface: '#161B22',
-  card: '#21262D',
+  background: '#111827',
+  surface: '#1F2937',
+  card: '#374151',
 
   text: '#F0F6FC',
-  textSecondary: '#8B949E',
+  textSecondary: '#9CA3AF',
   textWhite: '#FFFFFF',
 
-  border: '#30363D',
-  borderLight: '#21262D',
-  scoreBadge: '#4D8FFF',
+  border: '#1F2937',
+  borderLight: '#374151',
+  scoreBadge: '#3B82F6',
 
-  success: '#3FB950',
-  error: '#F85149',
-  warning: '#D29922',
+  success: '#10B981',
+  error: '#EF4444',
+  warning: '#F59E0B',
 
-  ratingLow: '#F85149',
-  ratingMedium: '#D29922',
-  ratingGood: '#3FB950',
-  ratingExcellent: '#58A6FF',
+  ratingLow: '#EF4444',
+  ratingMedium: '#F59E0B',
+  ratingGood: '#10B981',
+  ratingExcellent: '#3B82F6',
 
-  tabBar: '#161B22',
-  tabInactive: '#8B949E',
+  tabBar: '#1F2937',
+  tabInactive: '#9CA3AF',
 };
 
 // ─── Context ─────────────────────────────────────────────────────────────────

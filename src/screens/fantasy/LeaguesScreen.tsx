@@ -62,7 +62,7 @@ export function LeaguesScreen({ navigation }: Props) {
 
   // General leagues data
   const [overallRank, setOverallRank] = useState<RankEntry | null>(null);
-  const [clubRank, setClubRank] = useState<string | null>(null);
+  const [clubRank, setClubRank] = useState<number | null>(null);
 
   // Private leagues
   const [privateLeagues, setPrivateLeagues] = useState<LeagueEntry[]>([]);
@@ -100,6 +100,29 @@ export function LeaguesScreen({ navigation }: Props) {
             total_points: my.total_points || 0,
             user_id: my.user_id,
           });
+        }
+
+        // Club league rank — rank among users who share the same favourite_team_id
+        const { data: myProfile } = await supabase
+          .from('profiles')
+          .select('favourite_team_id')
+          .eq('id', user.id)
+          .single();
+
+        if (myProfile?.favourite_team_id) {
+          const { data: clubProfiles } = await supabase
+            .from('profiles')
+            .select('id')
+            .eq('favourite_team_id', myProfile.favourite_team_id);
+
+          if (clubProfiles && clubProfiles.length > 0) {
+            const clubUserIds = new Set(clubProfiles.map((p: any) => p.id));
+            const clubTeams = allTeams.filter((t) => clubUserIds.has(t.user_id));
+            const myClubIndex = clubTeams.findIndex((t) => t.user_id === user.id);
+            if (myClubIndex >= 0) {
+              setClubRank(myClubIndex + 1);
+            }
+          }
         }
       }
 
@@ -355,10 +378,14 @@ export function LeaguesScreen({ navigation }: Props) {
           {/* Club League */}
           <View style={[styles.leagueRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
             <View style={styles.leagueRankWrap}>
-              <Text style={[styles.leagueRankNum, { color: colors.text }]}>-</Text>
+              <Text style={[styles.leagueRankNum, { color: clubRank ? colors.primaryAccent : colors.text }]}>
+                {clubRank ?? '-'}
+              </Text>
             </View>
             <Text style={[styles.leagueRowName, { color: colors.text }]}>{t('leagues.clubLeague')}</Text>
-            <Text style={[styles.comingSoonBadge, { color: colors.primaryAccent }]}>{t('common.comingSoon')}</Text>
+            {!clubRank && (
+              <Text style={[styles.comingSoonBadge, { color: colors.primaryAccent }]}>{t('common.comingSoon')}</Text>
+            )}
           </View>
 
           {/* Country League */}
@@ -511,141 +538,140 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
 
-  /* Tabs */
+  /* Tabs — 32px height */
   tabBar: { flexDirection: 'row', borderBottomWidth: 1 },
   tab: {
     flex: 1,
-    paddingVertical: spacing.md,
+    height: 32,
     alignItems: 'center',
+    justifyContent: 'center',
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
-  tabText: { ...typography.label, fontSize: 14, opacity: 0.5 },
+  tabText: { fontSize: 13, fontWeight: '600', opacity: 0.5 },
 
-  /* Action Buttons */
+  /* Action Buttons — 36px side by side */
   actionRow: {
     flexDirection: 'row',
-    gap: spacing.sm,
-    padding: spacing.md,
+    gap: 6,
+    padding: 10,
   },
   actionBtn: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.md,
-    minHeight: 44,
+    gap: 4,
+    height: 36,
+    borderRadius: 6,
   },
-  actionBtnText: { ...typography.label, fontSize: 13, color: '#FFFFFF' },
+  actionBtnText: { fontSize: 12, fontWeight: '600', color: '#FFFFFF' },
 
-  /* Section Badge */
+  /* Section Badge — green/blue pill */
   sectionBadge: {
     alignSelf: 'flex-start',
-    marginHorizontal: spacing.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 4,
-    borderRadius: borderRadius.full,
-    marginBottom: spacing.sm,
+    marginHorizontal: 12,
+    paddingHorizontal: 10,
+    paddingVertical: 2,
+    borderRadius: 9999,
+    marginBottom: 4,
   },
-  sectionBadgeText: { ...typography.label, fontSize: 12, color: '#FFFFFF' },
+  sectionBadgeText: { fontSize: 11, fontWeight: '600', color: '#FFFFFF' },
 
   /* Section Title */
   sectionTitle: {
-    ...typography.headlineSmall,
-    fontSize: 16,
-    paddingHorizontal: spacing.md,
-    marginTop: spacing.lg,
-    marginBottom: spacing.sm,
+    fontSize: 14,
+    fontWeight: '700',
+    paddingHorizontal: 12,
+    marginTop: 12,
+    marginBottom: 4,
   },
 
-  /* League Rows */
+  /* League Rows — 40px height, tight table */
   leagueRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: spacing.md,
-    marginBottom: spacing.xs,
-    padding: spacing.md,
-    borderRadius: borderRadius.md,
+    marginHorizontal: 12,
+    marginBottom: 2,
+    height: 40,
+    paddingHorizontal: 10,
+    borderRadius: 6,
     borderWidth: 1,
-    gap: spacing.sm,
+    gap: 6,
   },
   leagueRankWrap: {
-    width: 30,
+    width: 28,
     alignItems: 'center',
   },
-  leagueRankNum: { ...typography.label, fontSize: 14 },
-  leagueRowName: { ...typography.body, flex: 1 },
-  comingSoonBadge: { ...typography.bodySmall, fontSize: 10, opacity: 0.6 },
+  leagueRankNum: { fontSize: 13, fontWeight: '600' },
+  leagueRowName: { fontSize: 13, fontWeight: '500', flex: 1 },
+  comingSoonBadge: { fontSize: 9, opacity: 0.6 },
   codeBadge: {
-    ...typography.label,
-    fontSize: 11,
-    paddingHorizontal: spacing.sm,
-    paddingVertical: 2,
-    borderRadius: borderRadius.sm,
+    fontSize: 10,
+    fontWeight: '600',
+    paddingHorizontal: 6,
+    paddingVertical: 1,
+    borderRadius: 4,
     overflow: 'hidden',
   },
 
   /* Empty */
   emptyPrivate: {
-    marginHorizontal: spacing.md,
-    padding: spacing.lg,
-    borderRadius: borderRadius.md,
+    marginHorizontal: 12,
+    padding: 16,
+    borderRadius: 6,
     alignItems: 'center',
   },
-  emptyPrivateText: { ...typography.body, opacity: 0.5, textAlign: 'center' },
+  emptyPrivateText: { fontSize: 13, opacity: 0.5, textAlign: 'center' },
 
   /* Modal */
   modalOverlay: {
     flex: 1,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
-    padding: spacing.lg,
+    padding: 20,
   },
   modalContent: {
-    borderRadius: borderRadius.lg,
+    borderRadius: 10,
     overflow: 'hidden',
   },
   modalHeader: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    padding: spacing.md,
+    padding: 12,
     borderBottomWidth: 1,
   },
-  modalTitle: { ...typography.headlineSmall },
+  modalTitle: { fontSize: 16, fontWeight: '700' },
   modalBody: {
-    padding: spacing.lg,
+    padding: 16,
     alignItems: 'center',
-    gap: spacing.md,
+    gap: 12,
   },
   input: {
-    ...typography.body,
     width: '100%',
-    borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    borderRadius: 6,
+    paddingHorizontal: 12,
+    paddingVertical: 8,
     borderWidth: 1,
-    fontSize: 15,
+    fontSize: 14,
   },
   createBtn: {
     width: '100%',
-    paddingVertical: spacing.md,
-    borderRadius: borderRadius.md,
+    height: 44,
+    borderRadius: 6,
     alignItems: 'center',
-    minHeight: 44,
     justifyContent: 'center',
   },
-  createBtnText: { ...typography.label, fontSize: 16, color: '#FFFFFF' },
+  createBtnText: { fontSize: 14, fontWeight: '600', color: '#FFFFFF' },
 
   /* Success state */
-  successTitle: { ...typography.headlineSmall, marginTop: spacing.sm },
-  codeDisplay: { ...typography.headlineLarge, fontSize: 32, letterSpacing: 4 },
-  shareHint: { ...typography.bodySmall, textAlign: 'center', opacity: 0.6 },
+  successTitle: { fontSize: 16, fontWeight: '700', marginTop: 6 },
+  codeDisplay: { fontSize: 28, fontWeight: '700', letterSpacing: 4 },
+  shareHint: { fontSize: 12, textAlign: 'center', opacity: 0.6 },
   codeActions: {
     flexDirection: 'row',
-    gap: spacing.sm,
+    gap: 8,
     width: '100%',
   },
   codeActionBtn: {
@@ -653,12 +679,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: spacing.xs,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.md,
-    minHeight: 44,
+    gap: 4,
+    height: 40,
+    borderRadius: 6,
   },
-  codeActionText: { ...typography.label, fontSize: 14, color: '#FFFFFF' },
+  codeActionText: { fontSize: 13, fontWeight: '600', color: '#FFFFFF' },
 
-  bottomSpacer: { height: spacing.xxl },
+  bottomSpacer: { height: 32 },
 });

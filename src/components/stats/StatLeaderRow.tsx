@@ -1,8 +1,9 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { TeamLogo } from '../league/TeamLogo';
-import { colors, typography, spacing, borderRadius } from '../../core/theme';
+import { PlayerPhoto } from '../player/PlayerPhoto';
+import { useAppTheme } from '../../context/ThemeContext';
+import { typography, spacing, borderRadius } from '../../core/theme';
 import type { StatLeader } from '../../data/mockStatsData';
 
 interface Props {
@@ -13,23 +14,30 @@ interface Props {
 }
 
 export function StatLeaderRow({ rank, leader, label, onPress }: Props) {
+  const { colors } = useAppTheme();
+
   return (
     <TouchableOpacity
-      style={styles.row}
+      style={[styles.row, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}
       onPress={onPress}
       activeOpacity={onPress ? 0.7 : 1}
       disabled={!onPress}
     >
-      <Text style={styles.rank}>{rank}</Text>
-      <TeamLogo team={leader.team} size={28} />
+      <Text style={[styles.rank, { color: colors.text }]}>{rank}</Text>
+      <PlayerPhoto
+        imageUrl={leader.imagePath}
+        playerName={leader.playerName}
+        size={36}
+        teamColor={leader.team.color}
+      />
       <View style={styles.info}>
-        <Text style={styles.name} numberOfLines={1}>{leader.playerName}</Text>
-        <Text style={styles.team} numberOfLines={1}>{leader.team.shortName}</Text>
+        <Text style={[styles.name, { color: colors.text }]} numberOfLines={1}>{leader.playerName}</Text>
+        <Text style={[styles.team, { color: colors.textSecondary }]} numberOfLines={1}>{leader.team.shortName}</Text>
       </View>
-      <View style={styles.valueBadge}>
+      <View style={[styles.valueBadge, { backgroundColor: colors.scoreBadge }]}>
         <Text style={styles.valueText}>{leader.value}</Text>
       </View>
-      {label && <Text style={styles.label}>{label}</Text>}
+      {label && <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>}
       <Ionicons name="chevron-forward" size={16} color={colors.border} />
     </TouchableOpacity>
   );
@@ -41,14 +49,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.md,
-    backgroundColor: colors.surfaceWhite,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
     gap: spacing.sm,
   },
   rank: {
     ...typography.label,
-    color: colors.textPrimary,
     width: 22,
     textAlign: 'center',
   },
@@ -57,17 +62,13 @@ const styles = StyleSheet.create({
   },
   name: {
     ...typography.label,
-    color: colors.textPrimary,
     fontSize: 14,
   },
   team: {
     ...typography.bodySmall,
-    color: colors.textPrimary,
-    opacity: 0.5,
     fontSize: 12,
   },
   valueBadge: {
-    backgroundColor: colors.scoreBadge,
     paddingHorizontal: spacing.sm + 2,
     paddingVertical: 3,
     borderRadius: borderRadius.sm,
@@ -76,13 +77,11 @@ const styles = StyleSheet.create({
   },
   valueText: {
     ...typography.score,
-    color: colors.textWhite,
+    color: '#FFFFFF',
     fontSize: 14,
   },
   label: {
     ...typography.bodySmall,
-    color: colors.textPrimary,
-    opacity: 0.5,
     fontSize: 11,
   },
 });

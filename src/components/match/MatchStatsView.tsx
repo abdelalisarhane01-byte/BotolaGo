@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, typography, spacing } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing } from '../../core/theme';
 import type { MatchStat } from '../../data/mockMatchData';
 
 interface Props {
@@ -8,23 +9,24 @@ interface Props {
 }
 
 function StatBar({ stat }: { stat: MatchStat }) {
+  const { colors } = useAppTheme();
   const total = stat.home + stat.away || 1;
   const homePct = (stat.home / total) * 100;
   const awayPct = (stat.away / total) * 100;
 
   return (
     <View style={styles.statRow}>
-      <Text style={styles.value}>{stat.home}</Text>
+      <Text style={[styles.value, { color: colors.text }]}>{stat.home}</Text>
       <View style={styles.barContainer}>
-        <View style={styles.barBg}>
-          <View style={[styles.barHome, { width: `${homePct}%` }]} />
+        <View style={[styles.barBg, { backgroundColor: colors.borderLight }]}>
+          <View style={[styles.barHome, { width: `${homePct}%`, backgroundColor: colors.primaryAccent }]} />
         </View>
-        <Text style={styles.label}>{stat.label}</Text>
-        <View style={styles.barBg}>
-          <View style={[styles.barAway, { width: `${awayPct}%` }]} />
+        <Text style={[styles.label, { color: colors.text }]}>{stat.label}</Text>
+        <View style={[styles.barBg, { backgroundColor: colors.borderLight }]}>
+          <View style={[styles.barAway, { width: `${awayPct}%`, backgroundColor: colors.primaryDark }]} />
         </View>
       </View>
-      <Text style={styles.value}>{stat.away}</Text>
+      <Text style={[styles.value, { color: colors.text }]}>{stat.away}</Text>
     </View>
   );
 }
@@ -49,8 +51,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   value: {
-    ...typography.label,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
     width: 36,
     textAlign: 'center',
   },
@@ -60,27 +62,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   label: {
-    ...typography.bodySmall,
-    color: colors.textPrimary,
-    marginVertical: spacing.xs,
     fontSize: 12,
+    fontWeight: '400',
+    marginVertical: spacing.xs,
   },
   barBg: {
     width: '100%',
     height: 6,
-    backgroundColor: colors.borderLight,
     borderRadius: 3,
     overflow: 'hidden',
   },
   barHome: {
     height: '100%',
-    backgroundColor: colors.primaryAccent,
     borderRadius: 3,
     alignSelf: 'flex-end',
   },
   barAway: {
     height: '100%',
-    backgroundColor: colors.primaryDark,
     borderRadius: 3,
   },
 });

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Animated, StyleSheet, type ViewStyle } from 'react-native';
-import { colors, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { borderRadius } from '../../core/theme';
 
 interface Props {
   width: number | string;
@@ -10,6 +11,7 @@ interface Props {
 }
 
 export function SkeletonLoader({ width, height, radius = borderRadius.sm, style }: Props) {
+  const { colors } = useAppTheme();
   const opacity = useRef(new Animated.Value(0.3)).current;
 
   useEffect(() => {
@@ -26,8 +28,7 @@ export function SkeletonLoader({ width, height, radius = borderRadius.sm, style 
   return (
     <Animated.View
       style={[
-        styles.skeleton,
-        { width: width as any, height, borderRadius: radius, opacity },
+        { backgroundColor: colors.border, width: width as any, height, borderRadius: radius, opacity },
         style,
       ]}
     />
@@ -60,10 +61,33 @@ export function SkeletonCard() {
   );
 }
 
+/** Pre-built skeleton for standings rows */
+export function SkeletonStandingsRow() {
+  return (
+    <View style={styles.standingsRow}>
+      <SkeletonLoader width={24} height={14} />
+      <SkeletonLoader width={24} height={24} radius={12} />
+      <SkeletonLoader width="40%" height={14} />
+      <SkeletonLoader width={28} height={14} />
+      <SkeletonLoader width={28} height={14} />
+    </View>
+  );
+}
+
+/** Pre-built skeleton for fixture rows */
+export function SkeletonFixtureRow() {
+  return (
+    <View style={styles.fixtureRow}>
+      <SkeletonLoader width="30%" height={14} />
+      <SkeletonLoader width={28} height={28} radius={14} />
+      <SkeletonLoader width={50} height={18} radius={8} />
+      <SkeletonLoader width={28} height={28} radius={14} />
+      <SkeletonLoader width="30%" height={14} />
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  skeleton: {
-    backgroundColor: colors.border,
-  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -82,5 +106,20 @@ const styles = StyleSheet.create({
   cardLines: {
     gap: 8,
     paddingHorizontal: 4,
+  },
+  standingsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 10,
+    paddingHorizontal: 16,
+    gap: 12,
+  },
+  fixtureRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    gap: 8,
   },
 });

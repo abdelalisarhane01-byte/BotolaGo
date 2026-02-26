@@ -4,6 +4,7 @@
 
 import { supabase } from './supabase';
 import { BOTOLA_SEASON_ID } from '../config/env';
+import { isTransferWindowOpen } from './gameweekManager';
 
 // ─── Fantasy Team ──────────────────────────────────────────────────────────
 
@@ -96,6 +97,32 @@ export async function getChipUsages(userId: string): Promise<ChipUsage[]> {
   return data || [];
 }
 
+/** Count chip usages from fantasy_chips (source of truth). */
+export async function getChipCounts(userId: string): Promise<Record<string, number>> {
+  const usages = await getChipUsages(userId);
+  const counts: Record<string, number> = {};
+  for (const row of usages) {
+    counts[row.chip_type] = (counts[row.chip_type] || 0) + 1;
+  }
+  return counts;
+}
+
+/** Sync chip counts back to fantasy_teams columns for quick reads. */
+async function syncChipCountsToTeam(userId: string): Promise<void> {
+  const counts = await getChipCounts(userId);
+  await supabase
+    .from('fantasy_teams')
+    .update({
+      wildcard_used: counts['wildcard'] || 0,
+      free_hit_used: counts['free_hit'] || 0,
+      bench_boost_used: counts['bench_boost'] || 0,
+      triple_captain_used: counts['triple_captain'] || 0,
+      updated_at: new Date().toISOString(),
+    })
+    .eq('user_id', userId)
+    .eq('season_id', BOTOLA_SEASON_ID);
+}
+
 export async function activateChip(userId: string, chipType: ChipType, gameweek: number): Promise<void> {
   // Check usage count
   const existing = await getChipUsages(userId);
@@ -111,6 +138,9 @@ export async function activateChip(userId: string, chipType: ChipType, gameweek:
       season_id: BOTOLA_SEASON_ID,
     });
   if (error) throw error;
+
+  // Sync counts back to fantasy_teams for quick reads
+  await syncChipCountsToTeam(userId);
 }
 
 // ─── Fantasy Transfers ─────────────────────────────────────────────────────
@@ -146,6 +176,12 @@ export async function makeTransfer(
   gameweek: number,
   isFree: boolean,
 ): Promise<void> {
+  // Transfer deadline enforcement
+  const windowStatus = await isTransferWindowOpen();
+  if (!windowStatus.isOpen) {
+    throw new Error(windowStatus.message);
+  }
+
   const { error } = await supabase
     .from('fantasy_transfers')
     .insert({
@@ -179,4 +215,11 @@ export async function getLeaderboard(limit: number = 50): Promise<LeaderboardEnt
     .limit(limit);
   if (error) return [];
   return (data || []).map((row, i) => ({ ...row, overall_rank: row.overall_rank ?? i + 1 }));
+}
+
+// ─── Utilities ────────────────────────────────────────────────────────────
+
+/** Ensure player_ids are consistently number[] at the DB boundary. */
+export function ensureNumberIds(ids: (string | number)[]): number[] {
+  return ids.map((id) => (typeof id === 'string' ? parseInt(id, 10) : id)).filter((id) => !isNaN(id));
 }

@@ -5,16 +5,17 @@ import {
   StyleSheet,
   FlatList,
   TouchableOpacity,
-  ActivityIndicator,
   RefreshControl,
-  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
+import { SkeletonRow } from '../../components/common/SkeletonLoader';
+import { EmptyState } from '../../components/common/EmptyState';
 import { Header } from '../../components/common';
+import { PlayerPhoto } from '../../components/player/PlayerPhoto';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_TEAMS } from '../../data/teams';
@@ -48,7 +49,7 @@ function ratingColor(rating: number, colors: any): string {
 
 function ComponentBar({ label, value, colors }: { label: string; value: number; colors: any }) {
   return (
-    <View style={styles.compRow}>
+    <View style={styles.compRow} accessibilityLabel={`${label}: ${value}`}>
       <Text style={[styles.compLabel, { color: colors.textSecondary }]}>{label}</Text>
       <View style={[styles.compBarBg, { backgroundColor: colors.borderLight }]}>
         <View
@@ -59,6 +60,18 @@ function ComponentBar({ label, value, colors }: { label: string; value: number; 
         />
       </View>
       <Text style={[styles.compValue, { color: colors.text }]}>{value}</Text>
+    </View>
+  );
+}
+
+function LoadingSkeleton() {
+  return (
+    <View style={styles.skeletonContainer}>
+      <SkeletonRow />
+      <SkeletonRow />
+      <SkeletonRow />
+      <SkeletonRow />
+      <SkeletonRow />
     </View>
   );
 }
@@ -150,6 +163,12 @@ export function RatingsScreen({ navigation }: Props) {
     fetchRatings(gameweek);
   }
 
+  function handleRetry() {
+    setLoading(true);
+    setError(null);
+    fetchRatings(gameweek);
+  }
+
   function renderPlayer({ item, index }: { item: RatedPlayer; index: number }) {
     const expanded = expandedId === item.player_id;
     return (
@@ -157,16 +176,18 @@ export function RatingsScreen({ navigation }: Props) {
         style={[styles.playerRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
         activeOpacity={0.7}
         onPress={() => setExpandedId(expanded ? null : item.player_id)}
+        accessibilityLabel={`${item.player_name}, ${item.team_short}, rating ${item.rating}, ranked ${index + 1}`}
+        accessibilityRole="button"
+        accessibilityHint={expanded ? 'Collapse rating breakdown' : 'Expand to see rating breakdown'}
       >
         <View style={styles.playerMain}>
           <Text style={[styles.rank, { color: colors.textSecondary }]}>{index + 1}</Text>
-          {item.photo_url ? (
-            <Image source={{ uri: item.photo_url }} style={styles.avatar} />
-          ) : (
-            <View style={[styles.avatarPlaceholder, { backgroundColor: item.team_color }]}>
-              <Text style={styles.avatarInitial}>{item.player_name[0]}</Text>
-            </View>
-          )}
+          <PlayerPhoto
+            imageUrl={item.photo_url || undefined}
+            playerName={item.player_name}
+            size={36}
+            teamColor={item.team_color}
+          />
           <View style={styles.playerInfo}>
             <Text style={[styles.playerName, { color: colors.text }]} numberOfLines={1}>
               {item.player_name}
@@ -177,8 +198,11 @@ export function RatingsScreen({ navigation }: Props) {
               <Text style={[styles.metaText, { color: colors.textSecondary }]}> · {item.position}</Text>
             </View>
           </View>
-          <View style={[styles.ratingBadge, { backgroundColor: ratingColor(item.rating, colors) }]}>
-            <Text style={styles.ratingText}>{item.rating}</Text>
+          <View
+            style={[styles.ratingBadge, { backgroundColor: ratingColor(item.rating, colors) }]}
+            accessibilityLabel={`Rating: ${item.rating}`}
+          >
+            <Text style={[styles.ratingText, { color: colors.textWhite }]}>{item.rating}</Text>
           </View>
         </View>
 
@@ -199,13 +223,23 @@ export function RatingsScreen({ navigation }: Props) {
       <Header title={t('stats.ratings')} showBack onBack={() => navigation.goBack()} />
 
       {/* Gameweek selector */}
-      <View style={[styles.gwSelector, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
+      <View
+        style={[styles.gwSelector, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}
+        accessibilityLabel={gameweek ? `Matchweek ${gameweek}` : 'Loading matchweek'}
+      >
         <TouchableOpacity
           onPress={() => changeGameweek(-1)}
           disabled={!gameweek || gameweek <= 1}
           style={styles.gwArrow}
+          accessibilityLabel="Previous matchweek"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !gameweek || gameweek <= 1 }}
         >
-          <Ionicons name="chevron-back" size={22} color={!gameweek || gameweek <= 1 ? colors.border : colors.primaryAccent} />
+          <Ionicons
+            name="chevron-back"
+            size={22}
+            color={!gameweek || gameweek <= 1 ? colors.border : colors.primaryAccent}
+          />
         </TouchableOpacity>
         <Text style={[styles.gwText, { color: colors.text }]}>
           {gameweek ? t('stats.matchweek', { week: gameweek }) : t('common.loading')}
@@ -214,6 +248,9 @@ export function RatingsScreen({ navigation }: Props) {
           onPress={() => changeGameweek(1)}
           disabled={!gameweek || !maxGameweek || gameweek >= maxGameweek}
           style={styles.gwArrow}
+          accessibilityLabel="Next matchweek"
+          accessibilityRole="button"
+          accessibilityState={{ disabled: !gameweek || !maxGameweek || gameweek >= maxGameweek }}
         >
           <Ionicons
             name="chevron-forward"
@@ -224,18 +261,28 @@ export function RatingsScreen({ navigation }: Props) {
       </View>
 
       {loading ? (
-        <ActivityIndicator style={styles.loader} color={colors.primaryAccent} size="large" />
+        <LoadingSkeleton />
       ) : error ? (
-        <View style={styles.centered}>
+        <View style={styles.centered} accessibilityLabel="Error loading ratings">
           <Ionicons name="alert-circle-outline" size={40} color={colors.error} />
           <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
+          <TouchableOpacity
+            style={[styles.retryButton, { borderColor: colors.error }]}
+            onPress={handleRetry}
+            activeOpacity={0.7}
+            accessibilityLabel="Retry loading ratings"
+            accessibilityRole="button"
+          >
+            <Ionicons name="refresh-outline" size={16} color={colors.error} />
+            <Text style={[styles.retryText, { color: colors.error }]}>Retry</Text>
+          </TouchableOpacity>
         </View>
       ) : players.length === 0 ? (
-        <View style={styles.centered}>
-          <Ionicons name="star-outline" size={48} color={colors.primaryAccent} />
-          <Text style={[styles.emptyTitle, { color: colors.text }]}>{t('stats.noRatingsYet')}</Text>
-          <Text style={[styles.emptySubtitle, { color: colors.textSecondary }]}>{t('stats.noRatingsMessage')}</Text>
-        </View>
+        <EmptyState
+          icon="star-outline"
+          title={t('stats.noRatingsYet')}
+          message={t('stats.noRatingsMessage')}
+        />
       ) : (
         <FlatList
           data={players}
@@ -244,7 +291,12 @@ export function RatingsScreen({ navigation }: Props) {
           contentContainerStyle={styles.list}
           showsVerticalScrollIndicator={false}
           refreshControl={
-            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primaryAccent} colors={[colors.primaryAccent]} />
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              tintColor={colors.primaryAccent}
+              colors={[colors.primaryAccent]}
+            />
           }
         />
       )}
@@ -261,13 +313,35 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
   },
-  gwArrow: { padding: spacing.sm },
+  gwArrow: {
+    padding: spacing.sm,
+    minWidth: 48,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   gwText: { ...typography.label, marginHorizontal: spacing.md },
-  loader: { flex: 1, justifyContent: 'center' },
-  centered: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
-  errorText: { ...typography.body, marginTop: spacing.sm, textAlign: 'center' },
-  emptyTitle: { ...typography.headlineSmall, marginTop: spacing.md },
-  emptySubtitle: { ...typography.bodySmall, marginTop: spacing.xs, textAlign: 'center' },
+  skeletonContainer: { flex: 1, paddingTop: spacing.sm },
+  centered: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.lg,
+    gap: spacing.sm,
+  },
+  errorText: { ...typography.body, textAlign: 'center' },
+  retryButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderRadius: borderRadius.sm,
+    borderWidth: 1,
+    marginTop: spacing.sm,
+    minHeight: 48,
+  },
+  retryText: { ...typography.label },
   list: { paddingVertical: spacing.sm },
   playerRow: {
     marginHorizontal: spacing.md,
@@ -281,16 +355,23 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     padding: spacing.sm,
     paddingHorizontal: spacing.md,
+    minHeight: 48,
   },
   rank: { ...typography.label, width: 28, textAlign: 'center' },
   avatar: { width: 36, height: 36, borderRadius: 18 },
-  avatarPlaceholder: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },
-  avatarInitial: { color: '#FFF', fontWeight: '700', fontSize: 14 },
+  avatarPlaceholder: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  avatarInitial: { fontWeight: '700', fontSize: 14 },
   playerInfo: { flex: 1, marginLeft: spacing.sm },
   playerName: { ...typography.label },
   playerMeta: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
   teamDot: { width: 8, height: 8, borderRadius: 4, marginRight: 4 },
-  metaText: { ...typography.bodySmall, fontSize: 12 },
+  metaText: { ...typography.bodySmall },
   ratingBadge: {
     width: 40,
     height: 40,
@@ -298,15 +379,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ratingText: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+  ratingText: { fontWeight: '700', fontSize: 16 },
   breakdown: {
     borderTopWidth: 1,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
   },
   compRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xs },
-  compLabel: { ...typography.bodySmall, fontSize: 12, width: 80 },
+  compLabel: { ...typography.bodySmall, width: 80 },
   compBarBg: { flex: 1, height: 6, borderRadius: 3, marginHorizontal: spacing.sm },
   compBarFill: { height: 6, borderRadius: 3 },
-  compValue: { ...typography.label, fontSize: 12, width: 28, textAlign: 'right' },
+  compValue: { ...typography.label, width: 28, textAlign: 'right' },
 });

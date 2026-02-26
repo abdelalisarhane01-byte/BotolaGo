@@ -9,9 +9,9 @@ interface Props {
 }
 
 const TYPE_CONFIG: Record<string, { color: string; label: string }> = {
-  injury: { color: '#D32F2F', label: 'injured' },
-  suspension: { color: '#FF9800', label: 'suspended' },
-  other: { color: '#FFC107', label: 'doubtful' },
+  injury: { color: '#EF4444', label: 'injured' },
+  suspension: { color: '#F59E0B', label: 'suspended' },
+  other: { color: '#FBBF24', label: 'doubtful' },
 };
 
 export function InjuryBadge({ entry, size = 14 }: Props) {

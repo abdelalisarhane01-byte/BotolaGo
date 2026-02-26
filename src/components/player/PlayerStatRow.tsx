@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { colors, typography, spacing } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing } from '../../core/theme';
 
 interface Props {
   label: string;
@@ -8,10 +9,12 @@ interface Props {
 }
 
 export function PlayerStatRow({ label, value }: Props) {
+  const { colors } = useAppTheme();
+
   return (
-    <View style={styles.container}>
-      <Text style={styles.label}>{label}</Text>
-      <Text style={styles.value}>{value}</Text>
+    <View style={[styles.container, { borderBottomColor: colors.border }]}>
+      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
+      <Text style={[styles.value, { color: colors.text }]}>{value}</Text>
     </View>
   );
 }
@@ -24,14 +27,14 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
+    minHeight: 48,
   },
   label: {
-    ...typography.bodySmall,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '400',
   },
   value: {
-    ...typography.label,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

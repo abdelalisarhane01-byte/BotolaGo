@@ -172,7 +172,7 @@ export function FixtureDifficultyScreen({ navigation }: Props) {
 
       {/* Legend */}
       <View style={[styles.legend, { borderBottomColor: colors.borderLight }]}>
-        <LegendItem color="#00C853" label={t('fdr.veryEasy', { defaultValue: 'Very Easy' })} colors={colors} />
+        <LegendItem color="#10B981" label={t('fdr.veryEasy', { defaultValue: 'Very Easy' })} colors={colors} />
         <LegendItem color="#66BB6A" label={t('fdr.easy')} colors={colors} />
         <LegendItem color="#9E9E9E" label={t('fdr.medium')} colors={colors} />
         <LegendItem color="#EF5350" label={t('fdr.hard')} colors={colors} />

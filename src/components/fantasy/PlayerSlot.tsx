@@ -1,9 +1,11 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing } from '../../core/theme';
 import { RatingBadge } from '../common/RatingBadge';
-import { PlayerJersey } from './PlayerJersey';
+import { JerseyImage } from '../JerseyImage';
+import { TEAM_JERSEYS } from '../../data/teamJerseys';
 import type { FantasyPlayer } from '../../data/mockFantasyData';
 
 interface Props {
@@ -12,33 +14,38 @@ interface Props {
 }
 
 export function PlayerSlot({ player, onPress }: Props) {
+  const { colors } = useAppTheme();
+
   if (!player) {
     return (
       <TouchableOpacity style={styles.emptySlot} onPress={onPress} activeOpacity={0.7}>
-        <View style={styles.emptyJersey}>
+        <View style={[styles.emptyJersey, { borderColor: colors.primaryAccent }]}>
           <Ionicons name="add" size={20} color={colors.primaryAccent} />
         </View>
         <View style={styles.emptyNameBadge}>
-          <Text style={styles.emptyText}>Add</Text>
+          <Text style={[styles.emptyText, { color: colors.primaryAccent }]}>Add</Text>
         </View>
       </TouchableOpacity>
     );
   }
 
+  const teamId = Number(player.team.id);
+  const jerseyUrl = TEAM_JERSEYS[teamId];
+
   return (
     <TouchableOpacity style={styles.slot} onPress={onPress} activeOpacity={0.7}>
-      <PlayerJersey
+      <JerseyImage
+        jerseyUrl={jerseyUrl}
+        teamName={player.team.shortName || player.team.name}
         teamColor={player.team.color}
-        number={player.jerseyNumber}
-        size={40}
+        size={48}
       />
       <View style={styles.nameBadge}>
         <Text style={styles.nameText} numberOfLines={1}>{player.lastName}</Text>
       </View>
-      <View style={styles.priceBadge}>
+      <View style={[styles.priceBadge, { backgroundColor: colors.primaryDark }]}>
         <Text style={styles.priceText}>{player.price.toFixed(1)}</Text>
       </View>
-      <RatingBadge rating={player.rating} size="sm" />
     </TouchableOpacity>
   );
 }
@@ -57,15 +64,14 @@ const styles = StyleSheet.create({
     height: 36,
     borderRadius: 18,
     borderWidth: 2,
-    borderColor: colors.primaryAccent,
     borderStyle: 'dashed',
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: 2,
-    backgroundColor: colors.surfaceWhite + '80',
+    backgroundColor: 'rgba(255,255,255,0.5)',
   },
   nameBadge: {
-    backgroundColor: colors.surfaceWhite,
+    backgroundColor: '#FFFFFF',
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 3,
@@ -73,34 +79,29 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   nameText: {
-    ...typography.labelSmall,
-    color: colors.textPrimary,
     fontSize: 9,
-    textTransform: 'none',
+    fontWeight: '600',
+    color: '#1A1A2E',
   },
   emptyNameBadge: {
-    backgroundColor: colors.surfaceWhite + '80',
+    backgroundColor: 'rgba(255,255,255,0.5)',
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 3,
     marginBottom: 1,
   },
   emptyText: {
-    ...typography.labelSmall,
-    color: colors.primaryAccent,
     fontSize: 9,
-    textTransform: 'none',
+    fontWeight: '600',
   },
   priceBadge: {
-    backgroundColor: colors.primaryDark,
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 3,
   },
   priceText: {
-    ...typography.labelSmall,
-    color: colors.textWhite,
     fontSize: 9,
-    textTransform: 'none',
+    fontWeight: '600',
+    color: '#FFFFFF',
   },
 });

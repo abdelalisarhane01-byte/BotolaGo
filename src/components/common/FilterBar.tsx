@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing } from '../../core/theme';
 
 export interface FilterOption<T extends string = string> {
   key: T;
@@ -23,20 +24,24 @@ export function FilterBar<T extends string = string>({
   onValueChange,
   style,
 }: FilterBarProps<T>) {
+  const { colors } = useAppTheme();
+
   return (
     <View style={[styles.container, style]}>
-      <Text style={styles.label}>{label}</Text>
+      <Text style={[styles.label, { color: colors.text }]}>{label}</Text>
       <View style={styles.options}>
         {options.map((opt) => {
           const isActive = value === opt.key;
           return (
             <TouchableOpacity
               key={opt.key}
-              style={[styles.option, isActive && styles.optionActive]}
+              style={[styles.option, { backgroundColor: isActive ? colors.primaryAccent : colors.background }]}
               onPress={() => onValueChange(opt.key)}
-              activeOpacity={0.8}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={opt.label}
             >
-              <Text style={[styles.optionText, isActive && styles.optionTextActive]}>
+              <Text style={[styles.optionText, { color: isActive ? colors.textWhite : colors.text }]}>
                 {opt.label}
               </Text>
             </TouchableOpacity>
@@ -54,13 +59,21 @@ export interface FilterBarRowProps {
 }
 
 export function FilterBarRow({ children, onReset, style }: FilterBarRowProps) {
+  const { colors } = useAppTheme();
+
   return (
-    <View style={[styles.row, style]}>
+    <View style={[styles.row, { borderBottomColor: colors.border }]}>
       <View style={styles.rowContent}>{children}</View>
       {onReset && (
-        <TouchableOpacity onPress={onReset} style={styles.resetBtn}>
+        <TouchableOpacity
+          onPress={onReset}
+          style={styles.resetBtn}
+          activeOpacity={0.7}
+          accessibilityLabel="Reset filters"
+          accessibilityRole="button"
+        >
           <Ionicons name="refresh-outline" size={20} color={colors.primaryAccent} />
-          <Text style={styles.resetText}>Reset</Text>
+          <Text style={[styles.resetText, { color: colors.primaryAccent }]}>Reset</Text>
         </TouchableOpacity>
       )}
     </View>
@@ -72,8 +85,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   label: {
-    ...typography.labelSmall,
-    color: colors.textPrimary,
+    fontSize: 12,
+    fontWeight: '600',
+    textTransform: 'uppercase',
     marginBottom: spacing.xs,
   },
   options: {
@@ -85,18 +99,10 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
     borderRadius: 8,
-    backgroundColor: colors.surfaceLight,
-  },
-  optionActive: {
-    backgroundColor: colors.primaryAccent,
   },
   optionText: {
-    ...typography.labelSmall,
-    color: colors.textPrimary,
-    textTransform: 'none',
-  },
-  optionTextActive: {
-    color: colors.textWhite,
+    fontSize: 12,
+    fontWeight: '600',
   },
   row: {
     flexDirection: 'row',
@@ -104,7 +110,6 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
   },
   rowContent: {
     flex: 1,
@@ -116,10 +121,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
+    minWidth: 44,
+    minHeight: 44,
   },
   resetText: {
-    ...typography.labelSmall,
-    color: colors.primaryAccent,
-    textTransform: 'none',
+    fontSize: 12,
+    fontWeight: '600',
   },
 });

@@ -209,12 +209,12 @@ export function calculateSeasonRating(matchRatings: number[]): number | null {
 // ─── Rating Tier ────────────────────────────────────────────────────────────
 
 export function getRatingTier(rating: number): RatingTier {
-  if (rating >= 85) return { label: 'World Class', color: '#3182CE' };
-  if (rating >= 70) return { label: 'Very Good', color: '#2F855A' };
-  if (rating >= 55) return { label: 'Good', color: '#38A169' };
-  if (rating >= 45) return { label: 'Average', color: '#D69E2E' };
-  if (rating >= 30) return { label: 'Below Average', color: '#DD6B20' };
-  return { label: 'Poor', color: '#E53E3E' };
+  if (rating >= 85) return { label: 'World Class', color: '#0055FF' };
+  if (rating >= 70) return { label: 'Very Good', color: '#10B981' };
+  if (rating >= 55) return { label: 'Good', color: '#34D399' };
+  if (rating >= 45) return { label: 'Average', color: '#F59E0B' };
+  if (rating >= 30) return { label: 'Below Average', color: '#F97316' };
+  return { label: 'Poor', color: '#EF4444' };
 }
 
 // ─── SportMonks Lineup → MatchStats Mapper ──────────────────────────────────

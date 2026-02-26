@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Botola Go News Feed</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0055ff",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f1623",
+                        "neutral-surface": "#ffffff",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased selection:bg-primary/30">
+<div class="relative mx-auto flex h-full min-h-screen w-full max-w-md flex-col bg-background-light dark:bg-background-dark pb-20 shadow-xl overflow-x-hidden">
+<!-- Header -->
+<div class="sticky top-0 z-50 flex items-center justify-between bg-white/90 dark:bg-background-dark/90 backdrop-blur-md px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+<div class="flex items-center gap-2">
+<div class="h-8 w-8 rounded bg-primary flex items-center justify-center text-white font-bold text-lg">B</div>
+<h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white">BOTOLA GO</h1>
+</div>
+<button class="flex h-10 w-10 items-center justify-center rounded-full bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors">
+<span class="material-symbols-outlined">search</span>
+</button>
+</div>
+<!-- Hero Article -->
+<div class="p-4 pb-2">
+<div class="relative h-[220px] w-full overflow-hidden rounded-xl bg-slate-200 dark:bg-slate-800 group cursor-pointer">
+<div class="absolute inset-0 bg-cover bg-center transition-transform duration-500 group-hover:scale-105" data-alt="Soccer match celebration stadium crowd" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDvrsvrAvV-laL6Bc9TVx3yxrXrOCK1W5BXPCDYdOb7klL2E5H-6bTNchW6jb3FAw-Ct9a-iB71AQiXrpXfgTVDWpISDWmwsl1sQQKGimydE8NYJoYgxGViU1rJxw0xK2H8Y8bRNRENbwhtoc-WdfifT-IiAM5IaS7gkmogfB5Z1O3dxU1xgTaPYYVXKrnMfjQKLbrJkDaCSGpHtS30DQpTlHYCj_RGrw9QkVFX83Zz7GYMbbgSjYFem9c0Du61JQl4zwgtEjPrMbjA');">
+</div>
+<div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent"></div>
+<div class="absolute bottom-0 left-0 right-0 p-4 flex flex-col items-start gap-2">
+<span class="inline-flex items-center rounded-full bg-primary px-2.5 py-0.5 text-xs font-semibold text-white">Match Report</span>
+<h2 class="text-xl font-bold leading-tight text-white line-clamp-2">WAC Secure Dramatic Win Against RSB</h2>
+<p class="text-xs text-slate-300 font-medium mt-1">Today • 2 hours ago</p>
+</div>
+</div>
+</div>
+<!-- Matchweek Header -->
+<div class="flex items-center justify-between px-4 pt-4 pb-2">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Matchweek 18</h3>
+<a class="text-sm font-medium text-primary hover:text-blue-600 transition-colors" href="#">View all</a>
+</div>
+<!-- Fixtures List -->
+<div class="px-4 flex flex-col gap-2">
+<!-- Match 1 -->
+<div class="flex h-[52px] items-center justify-between rounded-lg bg-white dark:bg-slate-800/50 px-3 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="flex flex-1 items-center gap-3">
+<div class="h-6 w-6 rounded-full bg-cover bg-center ring-1 ring-slate-100 dark:ring-slate-700" data-alt="WAC team logo badge red" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDgb_f6dim97NPQXAUIIJLBAXaCm37f9a9Ox1tAZhvjUDSbx9LckSyjlaLoB-QQtlXSAt6GXRguM8clU1eqRWi-3yZJUVe_QMQlZxKH_S09SXwDUUbiTb4XKNs5peqOvMDw7lQQEp69Dk5-bfdw3mfoe5O-9oZOA-BfiCDuuPtAjJG8SaXzKLY9KSGL0a0nck_1Z2nB2ytXk7MxD9Ile2hFTAbQvphVRIMum1lpsQpNkMlpqLkxreDdlfGRlPQ4nyY-0xjDSDNzevEM')"></div>
+<span class="font-medium text-slate-900 dark:text-white text-sm truncate">WAC</span>
+</div>
+<div class="mx-2 flex w-[60px] justify-center rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 py-1">
+<span class="text-xs font-bold text-slate-700 dark:text-slate-300">20:30</span>
+</div>
+<div class="flex flex-1 items-center justify-end gap-3">
+<span class="font-medium text-slate-900 dark:text-white text-sm truncate text-right">RSB</span>
+<div class="h-6 w-6 rounded-full bg-cover bg-center ring-1 ring-slate-100 dark:ring-slate-700" data-alt="RSB team logo badge orange" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD_NETCWN238UD1kdReWePee1-s1U7FtKPgpcuoZPHWOssFBS9A48grtyt_oW0sFCtZhAofk7sfaUWiCLfH3lwaqm-HJZF_R-pSNcUkktTdNDv5iQWpLV9DycR95IQza8Le4yJbgXALXI_Sy_4oazNyCBjM2CUCsehLGTvEZzcMwkh7PwZcGzL9rv_4DK218_ncuIp3Lc3cceQFwkfJxmqvpwHj5mLDIF2XxEQxnx308sYCYop1_KkCowA7FleUUSyNmxUdwxfYENPJ')"></div>
+</div>
+</div>
+<!-- Match 2 -->
+<div class="flex h-[52px] items-center justify-between rounded-lg bg-white dark:bg-slate-800/50 px-3 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="flex flex-1 items-center gap-3">
+<div class="h-6 w-6 rounded-full bg-cover bg-center ring-1 ring-slate-100 dark:ring-slate-700" data-alt="RCA team logo badge green" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBO6MDN_NzknK9kiORVTjM1MN0ehnAG5s6ZOat3kWTEvXoiMMRssLHmJSeNgJ1OvNR_2Zjn75yOTZW8naMVj0IXYG_g81-SdN5De1idYAJajm6uEANwDczQwCUqx4Afu54lScTNWxzycwUCMDT4BP_1OkHngi6eYEg3KIdFx76AwiTpym-DdKQmd7miTy50UblQuFrAYKaBQAymDuGdEG1J-KhMjLZIk0FIrznLubpA1WCaxWrAAVHXYlBW_tGrqHwQILzZwtUa8IXV')"></div>
+<span class="font-medium text-slate-900 dark:text-white text-sm truncate">RCA</span>
+</div>
+<div class="mx-2 flex w-[60px] justify-center rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 py-1">
+<span class="text-xs font-bold text-slate-700 dark:text-slate-300">18:00</span>
+</div>
+<div class="flex flex-1 items-center justify-end gap-3">
+<span class="font-medium text-slate-900 dark:text-white text-sm truncate text-right">FUS</span>
+<div class="h-6 w-6 rounded-full bg-cover bg-center ring-1 ring-slate-100 dark:ring-slate-700" data-alt="FUS team logo badge white" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBctdj_0RuYkt3nA640ulYyD3dK3iD56gSkuNmwoV-7Ez1bh_c-caS_uYPlkinRDdCxa-nUVhzFYuNMc6MTcIUfuJlhjO6vepoEMScDKgW6rJbQC2ZtUoShbSLhhRufNsB7jE3ady5n2Ul_yf9ZNkhjw-DeI4Bvosepa8hScrle7aCkWwH19k1C8BTPrmx3l3Xx_OJ_LTY4dfzy2BVHFX-S5AgEOGmnlD6uQrfwV9Y9hSnQIgQzSbyrtCwk_z4tJx2wkaw_zJzOlyS4')"></div>
+</div>
+</div>
+<!-- Match 3 -->
+<div class="flex h-[52px] items-center justify-between rounded-lg bg-white dark:bg-slate-800/50 px-3 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="flex flex-1 items-center gap-3">
+<div class="h-6 w-6 rounded-full bg-cover bg-center ring-1 ring-slate-100 dark:ring-slate-700" data-alt="DHJ team logo badge blue" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDgAZJE5AjGyKw78WRjlhhTdLvuGIy4qjvjN7jfMC-sGndXV29MvTC4NbqFWUvW2CBcMjOrXjGEAtXq39SUR80jKchS9o34_7VcTwmxK8WCUJWBzb-LWjBEHsB3jWDcnsrimLlJEZI_0cMa5cie-urHgycC0jz79UvUlzIPCmVKypmQHMdZzRvRi5GLlQm2ToJQkqQIwvIh82FUOeF4cTAYCD2TtYHxy6lrw4FcT7MHB-BR_MBEID5Rzvr16SchGk0BE9vgsqI_hY4Y')"></div>
+<span class="font-medium text-slate-900 dark:text-white text-sm truncate">DHJ</span>
+</div>
+<div class="mx-2 flex w-[60px] justify-center rounded border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 py-1">
+<span class="text-xs font-bold text-slate-700 dark:text-slate-300">16:00</span>
+</div>
+<div class="flex flex-1 items-center justify-end gap-3">
+<span class="font-medium text-slate-900 dark:text-white text-sm truncate text-right">IRT</span>
+<div class="h-6 w-6 rounded-full bg-cover bg-center ring-1 ring-slate-100 dark:ring-slate-700" data-alt="IRT team logo badge black" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA9IjuoPCBfzxDdjVW8FmGr59fBvGbyXYGPsv5oAFb3y0w5vTN6RXRz9B1NifURcXkmG8QbeF6Cju9yldOmVaG7SL1Vr3i-26k51ydLDR38JHbF2sIGqywERSmYEcyD0XGd5r_tLWKc88Hagg4SNo8LP6cc431yL2Xpct1fknQAEfCXR9Vt7L4Cp1FZTIDoJAiR_xTNZddvU7mn8xjzHALcuLe3ET3eHzd6L7OgJHDLrCBCuAvtWBfhqy-0O-VMYUUmukzgeefrK3I0')"></div>
+</div>
+</div>
+</div>
+<!-- League Table Snapshot -->
+<div class="mt-6 px-4">
+<div class="overflow-hidden rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800/50 shadow-sm">
+<div class="bg-gradient-to-r from-primary to-blue-600 px-4 py-2 flex items-center justify-between">
+<h3 class="text-sm font-bold text-white uppercase tracking-wider">League Table</h3>
+<span class="material-symbols-outlined text-white text-sm">arrow_forward</span>
+</div>
+<table class="w-full text-left text-sm">
+<thead>
+<tr class="border-b border-slate-100 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50">
+<th class="py-2 pl-4 pr-2 font-semibold text-slate-500 w-8">#</th>
+<th class="py-2 px-2 font-semibold text-slate-500">Team</th>
+<th class="py-2 px-2 font-semibold text-slate-500 text-center w-10">PL</th>
+<th class="py-2 px-2 font-semibold text-slate-500 text-center w-10">GD</th>
+<th class="py-2 pl-2 pr-4 font-semibold text-slate-900 dark:text-white text-right w-10">PTS</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+<tr class="group hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors">
+<td class="py-2.5 pl-4 pr-2 text-slate-500 border-l-4 border-transparent group-hover:border-primary">1</td>
+<td class="py-2.5 px-2 font-medium text-slate-900 dark:text-white flex items-center gap-2">
+<div class="h-5 w-5 rounded-full bg-slate-200 bg-cover" data-alt="FAR Rabat logo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCX-LNp1NgV5eNUHO80Mph97zMelRDXHht06FfUvqhNqCWC7jeAJCpG-52lZuX_HS6B3w_aze37WFvFwE8YYt1m0zcJSYjZhZUOdgghQyoxWN5vbUT-qrKMDBXHF9MC0DXw_gHjBV4KbsNOgO-x6yDRc4duLb5cBfw9Fgln1jV_gYThvTtu1bWbI9LiiM-sRr_Mn838Yynmi13z7eIzDO9Z8Qw7IzCSLtfNN8KIg5v2N2OgQPW8xVhhGSnmMy02oi-x6BcATPo5ApAc')"></div>
+                                FAR
+                            </td>
+<td class="py-2.5 px-2 text-center text-slate-500">18</td>
+<td class="py-2.5 px-2 text-center text-slate-500">+15</td>
+<td class="py-2.5 pl-2 pr-4 text-right font-bold text-slate-900 dark:text-white">42</td>
+</tr>
+<tr class="group hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors">
+<td class="py-2.5 pl-4 pr-2 text-slate-500 border-l-4 border-transparent group-hover:border-primary">2</td>
+<td class="py-2.5 px-2 font-medium text-slate-900 dark:text-white flex items-center gap-2">
+<div class="h-5 w-5 rounded-full bg-slate-200 bg-cover" data-alt="WAC logo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuChdGg07Ps5Xp6vmUm--2OBBdxQfE58unp_KVAhztrK1Jglsm8zilWjCPWMRROjqCNyfJ8Mv5_JFEL2-esLCNcsGpg56ttFP9FXTiSEDsA-osnE_P99lB2di_J3rH08bIBrFIeMU9Bn8tqlA6a9f4soRL3A4_TCcmFGCc5mi9aul4U0zB6QtSWOXtbpk8MuU7KVN5ZCczjGa_L5UpjUCSbTJ9L4yi_YKInePvz5z75EjSJk9Ru2KJKTp5Hn6Pk1ZjI3i9KiebioLL49')"></div>
+                                WAC
+                            </td>
+<td class="py-2.5 px-2 text-center text-slate-500">18</td>
+<td class="py-2.5 px-2 text-center text-slate-500">+12</td>
+<td class="py-2.5 pl-2 pr-4 text-right font-bold text-slate-900 dark:text-white">40</td>
+</tr>
+<tr class="group hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors">
+<td class="py-2.5 pl-4 pr-2 text-slate-500 border-l-4 border-transparent group-hover:border-primary">3</td>
+<td class="py-2.5 px-2 font-medium text-slate-900 dark:text-white flex items-center gap-2">
+<div class="h-5 w-5 rounded-full bg-slate-200 bg-cover" data-alt="RCA logo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCk_RaIXlhVrhrm-NDKUlNB-i45NgnopWzvqCmszd22BGSuSOMMn1-tPBvj0SLv4H4Uhy_BeUtpXZaZ9Uq8VMDjcVI2EPh09rfM-7D8kJdZfAPpOUgswh2ggI93z-mfbPu6eA1MPi851M3UiHH1QcI-r3lIBi0BlviTf78jjG7JJut2ufKd-XcU6fKTs4_XzRtPOLj9YwF-fbyWoyF4FfBP6_MKnPIsSmFo-KEymLiG15gsUf0mrkNKAtsol1U-4qJJu8VJeny1I89G')"></div>
+                                RCA
+                            </td>
+<td class="py-2.5 px-2 text-center text-slate-500">18</td>
+<td class="py-2.5 px-2 text-center text-slate-500">+8</td>
+<td class="py-2.5 pl-2 pr-4 text-right font-bold text-slate-900 dark:text-white">38</td>
+</tr>
+<tr class="group hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors">
+<td class="py-2.5 pl-4 pr-2 text-slate-500 border-l-4 border-transparent group-hover:border-primary">4</td>
+<td class="py-2.5 px-2 font-medium text-slate-900 dark:text-white flex items-center gap-2">
+<div class="h-5 w-5 rounded-full bg-slate-200 bg-cover" data-alt="FUS logo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC2RSrje_2twNHdQm7oC4jG3eircpIsmY49y7y6xvV9GuS2r6z5YPCIS5Be93oG24RMC1abaA93nad1zfk5xaB0-pvt8-bYEN5SV5QyDGminh9i8pmgvI_KqqWe83wXnHRJ_37LEbenwP-TwEFmGO2KZWPb_V246aNDJsi7qtgBQs6ozg6jK0TuOcm-dPTprVez054cYM-1U7qdD0wJcFBARPnbmDCoZMZefJddov9f3_2ZZV1EeqeojmdfnP8hHWzWmlNxjlV895Bl')"></div>
+                                FUS
+                            </td>
+<td class="py-2.5 px-2 text-center text-slate-500">18</td>
+<td class="py-2.5 px-2 text-center text-slate-500">+5</td>
+<td class="py-2.5 pl-2 pr-4 text-right font-bold text-slate-900 dark:text-white">32</td>
+</tr>
+<tr class="group hover:bg-slate-50 dark:hover:bg-slate-800/80 transition-colors">
+<td class="py-2.5 pl-4 pr-2 text-slate-500 border-l-4 border-transparent group-hover:border-primary">5</td>
+<td class="py-2.5 px-2 font-medium text-slate-900 dark:text-white flex items-center gap-2">
+<div class="h-5 w-5 rounded-full bg-slate-200 bg-cover" data-alt="RSB logo" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDtBAE9cGAoYDz_v3J8G3P8sxhRIrq6OmsX1P1zDy-VrHxE2PFEan3roK14L8P6-lJcw6PUUleMb-w3W9pEZ84VaDAuJb_w-cHEqqLccx5zlv1iG9AZ13tOweJn4Cft0pVTaByrOLhbbcdQw2dpF6VnqDboEZ6MxlUbWbQqIxXHOO2wUXAWnNcAL_ykw9D9IEgyi4pgMCZ8tjiZe3B0oP_0LZaaVg5kuMMGrI8skzeTtBztnN8CTvUlQzrMEYvT6gFxo6rt-RxAPD-6')"></div>
+                                RSB
+                            </td>
+<td class="py-2.5 px-2 text-center text-slate-500">18</td>
+<td class="py-2.5 px-2 text-center text-slate-500">+2</td>
+<td class="py-2.5 pl-2 pr-4 text-right font-bold text-slate-900 dark:text-white">29</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Top Rated This Week -->
+<div class="mt-8">
+<h3 class="px-4 text-lg font-bold text-slate-900 dark:text-white mb-3">Top Rated This Week</h3>
+<div class="flex overflow-x-auto px-4 pb-4 gap-3 scrollbar-hide">
+<!-- Player 1 -->
+<div class="flex flex-col items-center flex-shrink-0 w-[100px] gap-2 rounded-lg bg-white dark:bg-slate-800/50 p-3 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="relative">
+<div class="h-16 w-16 rounded-full bg-cover bg-center ring-2 ring-primary ring-offset-2 ring-offset-white dark:ring-offset-slate-900" data-alt="Portrait of soccer player male" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCYWIcYlXrpGrWT75uPkd6YvWq3pkoSdS6xnVw_CSbXjxCdAiwFuuCbqLB6PhIuYjywOAg_R_U5d72Ds9fcFE0Ho9-EXaxLFXXCcUF3XTFe7sIpswoVk1yBmYyQEAwwNtLYfsJ4I6KaD4uwSUKB4nXbQnitcxEJOAgvJrdj2UYN8c0OOnYA70l8RPCc50yc23WxDhjJsdVA4yAbHKGagEAoo9P4z2qlgXW9jlH4J7D3kkz_eH3CKLGt0ZSmO27gr309yXv1M9fuB0Cs')"></div>
+<div class="absolute -bottom-1 -right-1 bg-primary text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-white dark:border-slate-900">9.2</div>
+</div>
+<div class="text-center w-full">
+<p class="text-xs font-bold text-slate-900 dark:text-white truncate">H. El M.</p>
+<p class="text-[10px] text-slate-500 truncate">Wydad AC</p>
+</div>
+</div>
+<!-- Player 2 -->
+<div class="flex flex-col items-center flex-shrink-0 w-[100px] gap-2 rounded-lg bg-white dark:bg-slate-800/50 p-3 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="relative">
+<div class="h-16 w-16 rounded-full bg-cover bg-center ring-2 ring-slate-200 dark:ring-slate-700 ring-offset-2 ring-offset-white dark:ring-offset-slate-900" data-alt="Portrait of soccer player male smiling" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuA72g_HELBhyqGhdm3R9i_hCRa2r-zstkHO73o2UWyqF5V5j6hlvLEfe_N4W9Tfvf3gi7WcpgIUyJr9M_gTVFDkC0vJw9X20Z2HZYECD5bS9Gbjk4zF6fJ4Qu0frxu6IsvsvTFEUmn9QxLC_3g4HlKyKLsGorN66Wxgc8NDmCf01Un-AAzAFAL4QIZnyuP5BFrujj55HjoDT9nuxUE3L8JY7gW6gB6SldnmoSiuIZzt6hQRL-1rKJgsefVf5yJGzIJrTbJR2R5Wxjxr')"></div>
+<div class="absolute -bottom-1 -right-1 bg-slate-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-white dark:border-slate-900">8.9</div>
+</div>
+<div class="text-center w-full">
+<p class="text-xs font-bold text-slate-900 dark:text-white truncate">Y. Jab.</p>
+<p class="text-[10px] text-slate-500 truncate">Raja CA</p>
+</div>
+</div>
+<!-- Player 3 -->
+<div class="flex flex-col items-center flex-shrink-0 w-[100px] gap-2 rounded-lg bg-white dark:bg-slate-800/50 p-3 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="relative">
+<div class="h-16 w-16 rounded-full bg-cover bg-center ring-2 ring-slate-200 dark:ring-slate-700 ring-offset-2 ring-offset-white dark:ring-offset-slate-900" data-alt="Portrait of soccer player male looking serious" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuARAWwn7o7B4OkNrSW9SnSzv-ExvaG0oFuJ1RW9DJ8bI_0sj5_gdXn2FQqJlSxqozxvTkS0ezP_usJve0YWFbTdSh47KBTEPh6Ufz3ywbL_Oju2juA00skYqPy-jhGQhNcSnG_h2ZWcfqtzOtJcfsnkflHmeRCnTEqNosVG4_3QXTQohZyM0czXLS7uYSFmpDlnzMJwoVNwS-nGZl-F-zQHpq0Z8Dh3lj7lDZgVneAKkmZmM5Vsu1AzUGHnxxeBVSeBXEO477D__2mL')"></div>
+<div class="absolute -bottom-1 -right-1 bg-slate-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-white dark:border-slate-900">8.7</div>
+</div>
+<div class="text-center w-full">
+<p class="text-xs font-bold text-slate-900 dark:text-white truncate">M. Nah.</p>
+<p class="text-[10px] text-slate-500 truncate">FUS Rabat</p>
+</div>
+</div>
+<!-- Player 4 -->
+<div class="flex flex-col items-center flex-shrink-0 w-[100px] gap-2 rounded-lg bg-white dark:bg-slate-800/50 p-3 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="relative">
+<div class="h-16 w-16 rounded-full bg-cover bg-center ring-2 ring-slate-200 dark:ring-slate-700 ring-offset-2 ring-offset-white dark:ring-offset-slate-900" data-alt="Portrait of soccer player male young" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuDtCxoeKCh9FFNXQS1lNs5URX8Zvm6H0_A3qNhgYkQjsRoijYGmLxxJGL8iR-KmHyMthfo-Sol_ZGcfDXIJmljzjUWdqaKQROMSa5xvfWS_7vQptNOzTuw8XQf2y8D1PD8_UkylUmtp-qLj1ZZg38U-qfvn58g1G1lWSAvL5UeyIS85Glq4m2eIYAnZ74CZJKMbtU-ecDqcJQOQTrAAGrDHTo8y_b2lKtxiI6zEhx86_gG8qhcZUYLD13HyTffugO9zcOWfV1a8TVTK')"></div>
+<div class="absolute -bottom-1 -right-1 bg-slate-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-white dark:border-slate-900">8.5</div>
+</div>
+<div class="text-center w-full">
+<p class="text-xs font-bold text-slate-900 dark:text-white truncate">R. Slim</p>
+<p class="text-[10px] text-slate-500 truncate">FAR Rabat</p>
+</div>
+</div>
+<!-- Player 5 -->
+<div class="flex flex-col items-center flex-shrink-0 w-[100px] gap-2 rounded-lg bg-white dark:bg-slate-800/50 p-3 shadow-sm border border-slate-100 dark:border-slate-800">
+<div class="relative">
+<div class="h-16 w-16 rounded-full bg-cover bg-center ring-2 ring-slate-200 dark:ring-slate-700 ring-offset-2 ring-offset-white dark:ring-offset-slate-900" data-alt="Portrait of soccer player male beard" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB3bwTVoL4Yi6F61b3ZwHtQdbzHkPK7jIQNXH_i1vtCfVnD3a0VDq6QrX4SnAcUmY6sWaEZvFYF812jw_2dimnKh2ODuU9KV63ZNuF7o9wR-LiyJ0uWH0mMqZpXq3p5kxJpYXa5ZbFh7GhUtSwVYeIWmRvhJ0MTORJwjXgPFh1g7k7n1iQAU_3TE9Ac7exJb4UbvzGrBLNIqEGFQYvtwGTfKtxjpYW1XJhmIP2d7as9A4yM9vuude3im3V2fHivR3AJg1jtGNQTAupz')"></div>
+<div class="absolute -bottom-1 -right-1 bg-slate-700 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border border-white dark:border-slate-900">8.4</div>
+</div>
+<div class="text-center w-full">
+<p class="text-xs font-bold text-slate-900 dark:text-white truncate">A. Tag.</p>
+<p class="text-[10px] text-slate-500 truncate">RS Berkane</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Latest News -->
+<div class="mt-4 px-4 flex flex-col gap-4">
+<h3 class="text-lg font-bold text-slate-900 dark:text-white">Latest News</h3>
+<!-- News Card 1 -->
+<a class="flex gap-4 items-start group" href="#">
+<div class="h-20 w-20 flex-shrink-0 rounded-lg bg-cover bg-center overflow-hidden" data-alt="Coach shouting instructions from sidelines" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCCKwomX_1ajtyDKxFfkvIVFg9F6jHhjn7cc_P3xeAYgu2pt1PkLEZhC4wjPi7MWX88RnrNyYPrJ25mZa6Q9bQqHuAIkwz0sTdJFIvmtXd2yfnuQXgcjmMLTt-60f43s7bGOXYTiAjDkNXiCnfa9iHC19pK5dRHYanBgvu36jdBbSCUh82I8e13DvlejW0d4piSKlzIus7ir9Or55AWXYU3MDj1pY7KlfR-uRe_8kKGauGdm1l_K3UgCNUsBjuK89I7KhCY5OZWDty5')">
+<div class="h-full w-full bg-black/10 group-hover:bg-transparent transition-colors"></div>
+</div>
+<div class="flex flex-col justify-between py-0.5 h-20">
+<span class="text-xs font-semibold text-primary">Transfer Talk</span>
+<h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-primary transition-colors">Top striker rumors intensify as transfer window nears close</h4>
+<span class="text-xs text-slate-500">2 hours ago</span>
+</div>
+</a>
+<div class="h-px w-full bg-slate-100 dark:bg-slate-800"></div>
+<!-- News Card 2 -->
+<a class="flex gap-4 items-start group" href="#">
+<div class="h-20 w-20 flex-shrink-0 rounded-lg bg-cover bg-center overflow-hidden" data-alt="Abstract blur of soccer match lights" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAAh9eeCA_yYvDbdq_R30XLUGw8FXUXUW0GeLaf26HBoLfPMJGln2sw05rdIVbxrsHEwrG2pY__ywtykNIhD79bJWLDEscctZqaM27QteTCGxpkGlSpplakPNV1CBlMMms-okH93I83qdkmgqu4jfs_ECPUGzvm5ZmEUf9tgtYxI3j9PKIiu08GgNxVkZTGqDZJReShzcSZQN_fY8A5WiKSf0P06P3zypy_V1YsKiE-4V33No-aRq5rLKOX1_Nqw6OyLRRA8e2XsEfg')">
+<div class="h-full w-full bg-black/10 group-hover:bg-transparent transition-colors"></div>
+</div>
+<div class="flex flex-col justify-between py-0.5 h-20">
+<span class="text-xs font-semibold text-primary">Interview</span>
+<h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-primary transition-colors">Regragui: "The league is becoming more competitive every year"</h4>
+<span class="text-xs text-slate-500">4 hours ago</span>
+</div>
+</a>
+<div class="h-px w-full bg-slate-100 dark:bg-slate-800"></div>
+<!-- News Card 3 -->
+<a class="flex gap-4 items-start group" href="#">
+<div class="h-20 w-20 flex-shrink-0 rounded-lg bg-cover bg-center overflow-hidden" data-alt="Tactical board closeup with markers" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBD0LaHc19w4PITWzEznlHzQ4DgG88JLfO--XZJNhQyV21e-5fDmDJOPteivyEdexIPkmvfDG2JHaiIEFtWkewiozQRxTE18SwNguyegqPE7W2GR7BJ7siRvICtWoyOe88S3qGkyggCYzVTVo_LkpAqvHzjV9CYsjWUmLLFFtZaWHg_WyUv_HtLW1zD2CTndccvVCdTRuAylq8hiqyTcqUdPh7eAvq6MHzewjrQ4ZwudGS9A30wtou_d4iwqZD9jYQhOROD7sfaRtCZ')">
+<div class="h-full w-full bg-black/10 group-hover:bg-transparent transition-colors"></div>
+</div>
+<div class="flex flex-col justify-between py-0.5 h-20">
+<span class="text-xs font-semibold text-primary">Analysis</span>
+<h4 class="text-sm font-bold text-slate-900 dark:text-white leading-snug line-clamp-2 group-hover:text-primary transition-colors">Tactical breakdown: How FUS dismantled the league leaders</h4>
+<span class="text-xs text-slate-500">6 hours ago</span>
+</div>
+</a>
+</div>
+<div class="h-24"></div>
+<!-- Bottom Nav -->
+<div class="fixed bottom-0 left-0 right-0 z-50 mx-auto max-w-md border-t border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-background-dark/95 backdrop-blur-lg px-4 pb-6 pt-2">
+<div class="flex items-center justify-between">
+<a class="flex flex-1 flex-col items-center gap-1" href="#">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;">home</span>
+<span class="text-[10px] font-medium text-primary">Home</span>
+</a>
+<a class="flex flex-1 flex-col items-center gap-1 group" href="#">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors" style="font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;">calendar_today</span>
+<span class="text-[10px] font-medium text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors">Fixtures</span>
+</a>
+<a class="flex flex-1 flex-col items-center gap-1 group" href="#">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors" style="font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;">format_list_numbered</span>
+<span class="text-[10px] font-medium text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors">Table</span>
+</a>
+<a class="flex flex-1 flex-col items-center gap-1 group" href="#">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors" style="font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;">bar_chart</span>
+<span class="text-[10px] font-medium text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors">Stats</span>
+</a>
+<a class="flex flex-1 flex-col items-center gap-1 group" href="#">
+<span class="material-symbols-outlined text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors" style="font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;">more_horiz</span>
+<span class="text-[10px] font-medium text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors">More</span>
+</a>
+</div>
+</div>
+</div>
+</body></html>

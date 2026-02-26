@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Transfers &amp; Scout Hub - BOTOLA GO</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#10b77f",
+                        "background-light": "#f8fafc",
+                        "background-dark": "#0f172a",
+                    },
+                    fontFamily: {
+                        "display": ["Inter", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.5rem",
+                        "lg": "0.75rem",
+                        "xl": "1rem",
+                        "2xl": "1.5rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style type="text/tailwindcss">
+        @layer utilities {
+            .no-scrollbar::-webkit-scrollbar {
+                display: none;
+            }
+            .no-scrollbar {
+                -ms-overflow-style: none;
+                scrollbar-width: none;
+            }
+            .stadium-bg {
+                background-image: linear-gradient(to bottom, rgba(15, 23, 42, 0.4), rgba(15, 23, 42, 0.9)), url('https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&q=80&w=2000');
+                background-size: cover;
+                background-position: center;
+            }
+            .pitch-line {
+                border-color: rgba(255, 255, 255, 0.2);
+            }
+            .player-card-glow {
+                box-shadow: 0 0 20px rgba(16, 183, 127, 0.15);
+            }
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased overflow-hidden h-screen flex flex-col">
+<div class="absolute top-0 left-0 right-0 z-30 pt-12 pb-4 px-4 bg-gradient-to-b from-black/60 to-transparent">
+<div class="flex items-center justify-between mb-4">
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-white">
+<span class="material-symbols-outlined">arrow_back_ios_new</span>
+</button>
+<h1 class="text-lg font-extrabold text-white tracking-tight uppercase">Transfers Hub</h1>
+<button class="w-10 h-10 flex items-center justify-center rounded-full bg-white/10 backdrop-blur-md text-primary">
+<span class="material-symbols-outlined">help</span>
+</button>
+</div>
+<div class="flex justify-between items-center bg-white/10 backdrop-blur-xl border border-white/10 rounded-2xl p-3 shadow-2xl">
+<div class="text-center flex-1 border-r border-white/10">
+<p class="text-[10px] text-white/60 uppercase tracking-widest font-bold">Free</p>
+<p class="text-lg font-black text-white">1</p>
+</div>
+<div class="text-center flex-1 border-r border-white/10">
+<p class="text-[10px] text-white/60 uppercase tracking-widest font-bold">Cost</p>
+<p class="text-lg font-black text-red-400">0</p>
+</div>
+<div class="text-center flex-1">
+<p class="text-[10px] text-white/60 uppercase tracking-widest font-bold">Bank</p>
+<p class="text-lg font-black text-primary">1.5m</p>
+</div>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto no-scrollbar relative">
+<div class="relative w-full h-[55vh] stadium-bg flex flex-col justify-end pb-8 overflow-hidden">
+<div class="absolute inset-0 pointer-events-none">
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-[80%] border-t-2 pitch-line rounded-t-[100%] opacity-30"></div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-[60%] h-[30%] border-2 pitch-line border-b-0 rounded-t-xl opacity-20"></div>
+</div>
+<div class="relative z-10 px-4 space-y-8">
+<div class="flex justify-center gap-12">
+<div class="flex flex-col items-center group relative">
+<div class="absolute -top-1 -right-1 bg-red-500 w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-lg z-20">
+<span class="material-symbols-outlined text-[14px] font-bold text-white">close</span>
+</div>
+<div class="relative">
+<div class="absolute inset-0 bg-primary/20 blur-xl rounded-full"></div>
+<img alt="El Kaabi" class="w-20 h-20 rounded-full border-4 border-white/20 shadow-2xl object-cover relative z-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCfCuszpPnWzebHc8-C72cvv_QxH-I486cQZnwGxCceH_5IViiBieBV7wUbRHxCQ7LSYFPsBjUikU0DEHrKioFdJI14dGVF1-jVyRtLpa8Iv5GnH3h_ZcGDFsOYtv7gJ3lWLM2HKcXOt4tnQ9j8mU5zWMHhVNVc_WNqy_Xvl4ZZE_MKw9ajNhkIaro1pk5JbShIiR7m0BxmuUUb_IpsLYEVjYE9ntsqfNwwtSYdm8mPrNoaqS9rc1hmC0cctb0kha01C3N3u42OpSeh"/>
+</div>
+<div class="mt-2 bg-white/10 backdrop-blur-md px-4 py-1 rounded-full border border-white/20">
+<p class="text-[11px] font-black text-white uppercase tracking-tighter">El Kaabi</p>
+</div>
+</div>
+<div class="flex flex-col items-center group relative">
+<div class="absolute -top-1 -right-1 bg-red-500 w-6 h-6 rounded-full flex items-center justify-center border-2 border-white shadow-lg z-20">
+<span class="material-symbols-outlined text-[14px] font-bold text-white">close</span>
+</div>
+<div class="relative">
+<img alt="Rahimi" class="w-20 h-20 rounded-full border-4 border-white/20 shadow-2xl object-cover relative z-10" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAIOKVehfMMl29oU-r60cqKAy-MzlQ3RLJQozNxZ_TDXrgxGoLdPOkzsROJ7sUhRjf9c9wZm7e0cPVN-7fIffne1u_oOfee13TVS-eZEepiFrpMC-SvdNDz_vvdQr2oa9kF1DcKirfzd85kCNILrqhAMfPn-m0zK9593AyDvFOQBak950nIESwq_Ex9XwjKkBHj8pUOndgPpocYK-HimWUG3FvcfAghzzjAkA95_uGaho8s-pp4tqlwClYBtFDgVzfuLKF3L6xUfjzj"/>
+<div class="absolute -bottom-1 right-0 bg-yellow-400 w-5 h-5 rounded-full flex items-center justify-center border-2 border-slate-900 z-20">
+<span class="material-symbols-outlined text-[12px] font-bold text-slate-900">warning</span>
+</div>
+</div>
+<div class="mt-2 bg-white/10 backdrop-blur-md px-4 py-1 rounded-full border border-white/20">
+<p class="text-[11px] font-black text-white uppercase tracking-tighter">Rahimi</p>
+</div>
+</div>
+</div>
+<div class="flex justify-between px-2">
+<div class="flex flex-col items-center group relative">
+<div class="absolute -top-1 -right-1 bg-red-500 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-lg z-20">
+<span class="material-symbols-outlined text-[12px] font-bold text-white">close</span>
+</div>
+<img alt="Ounahi" class="w-16 h-16 rounded-full border-2 border-white/20 shadow-xl object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB0tpJP1I49UpjUh4uYDhPuql2vkatkbcVVYyqAXeyFICf2SG27MWtyliX4Gbc8s8ngo1EB97NNVVXEMftYswZS1ELo9Smdk8VeDjO_lAzkqKk-NurODnZ9g1pJq8g5kFxK5F5eY1MJhWUEk75DTNxVUTPeUPJrDkPjwJgXF5rOO34vHTqvVJXnCju-kGHJrGZKL3GSAuDvP802lcyAcxfZPWTfjo0cBnsyfhbciw87T5eRJv0uiompnXpQSadn1k4swKFhQdiiMZP8"/>
+<div class="mt-2 bg-white/5 backdrop-blur-sm px-3 py-1 rounded-full">
+<p class="text-[10px] font-bold text-white uppercase">Ounahi</p>
+</div>
+</div>
+<div class="flex flex-col items-center group relative">
+<div class="w-16 h-16 rounded-full border-2 border-dashed border-white/40 bg-white/5 flex items-center justify-center">
+<span class="material-symbols-outlined text-white/40 text-3xl">add</span>
+</div>
+<div class="mt-2 px-3 py-1">
+<p class="text-[10px] font-bold text-white/40 uppercase">MID</p>
+</div>
+</div>
+<div class="flex flex-col items-center group relative">
+<div class="absolute -top-1 -right-1 bg-red-500 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-lg z-20">
+<span class="material-symbols-outlined text-[12px] font-bold text-white">close</span>
+</div>
+<img alt="Harit" class="w-16 h-16 rounded-full border-2 border-white/20 shadow-xl object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCQZAd54PMZUWVaFXFiCs_11uR4_nmJUx1A8lEOqmq-WXXIxcaDNtmuAewPj6upnD7tDOStH4NYjvtfUj3HgZ4HrmWJchlo-BiRudt_oQEQsxgxWD1aWC0Fk8ggKFyG5U1VMYnVBEU4Wjeaht46YjkmJjF3bCfWKw7n5TRYbZEF97DXr3U-OYoAbGqDkQ81xMFRhCXWbbuIq-CQ3V2NPg9OMwLEWsF6no9VEB2OCGrisG7GTeC4t-N80LY12I301oC4csEbBDGwPOOX"/>
+<div class="mt-2 bg-white/5 backdrop-blur-sm px-3 py-1 rounded-full">
+<p class="text-[10px] font-bold text-white uppercase">Harit</p>
+</div>
+</div>
+<div class="flex flex-col items-center group relative">
+<div class="absolute -top-1 -right-1 bg-red-500 w-5 h-5 rounded-full flex items-center justify-center border-2 border-white shadow-lg z-20">
+<span class="material-symbols-outlined text-[12px] font-bold text-white">close</span>
+</div>
+<img alt="Amallah" class="w-16 h-16 rounded-full border-2 border-white/20 shadow-xl object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIsp66f0CADNeEpL6M8QMtcqEumUDbjbE7LpLlDHFuq3MKHcVBjk5c9Vw8GqTwkAJpEFqM6Adhs7JS81sOmVRNz4OyGj54fJFvLh2WS8yngsKHgUHdiveU-ohLoeM2Bm4C5g5RaRip-aO50AzQD359SJhDkFfeg5vWqBaEFiNFoHPMw9nDIW4sZw6vwNHgdK5IGIkhV5O2bZJqIT2H1Ofp9AEKTpBSai-IUeymmGlYiHzWCBtpThQAHToUM_5jTzHn8ESRsoa9IlqD"/>
+<div class="mt-2 bg-white/5 backdrop-blur-sm px-3 py-1 rounded-full">
+<p class="text-[10px] font-bold text-white uppercase">Amallah</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-background-light dark:bg-background-dark -mt-6 rounded-t-3xl relative z-20 min-h-screen">
+<div class="p-6">
+<div class="flex items-center justify-between mb-6">
+<h2 class="text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-3xl">explore</span>
+                    The Scout
+                </h2>
+<button class="bg-white dark:bg-slate-800 p-2.5 rounded-xl shadow-sm text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+<span class="material-symbols-outlined">tune</span>
+</button>
+</div>
+<div class="relative mb-8">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-slate-400">search</span>
+<input class="w-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl py-4 pl-12 pr-4 text-sm focus:ring-2 focus:ring-primary shadow-sm placeholder-slate-400 dark:text-white" placeholder="Find your next star..." type="text"/>
+</div>
+<div class="flex gap-4 mb-6 overflow-x-auto no-scrollbar pb-2">
+<button class="px-6 py-2 bg-primary text-white font-bold rounded-full whitespace-nowrap shadow-lg shadow-primary/20">All Players</button>
+<button class="px-6 py-2 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold rounded-full border border-slate-200 dark:border-slate-700 whitespace-nowrap">Watchlist</button>
+<button class="px-6 py-2 bg-white dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold rounded-full border border-slate-200 dark:border-slate-700 whitespace-nowrap">History</button>
+</div>
+<div class="grid grid-cols-2 gap-4 pb-48">
+<div class="bg-white dark:bg-slate-800 rounded-[2rem] p-4 border border-slate-100 dark:border-slate-700 shadow-xl relative group overflow-hidden">
+<div class="absolute top-0 right-0 p-3">
+<button class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-lg transform group-active:scale-95 transition-transform">
+<span class="material-symbols-outlined font-bold">add</span>
+</button>
+</div>
+<div class="flex flex-col items-center text-center">
+<div class="relative mb-3">
+<img alt="Ziyech" class="w-24 h-24 rounded-2xl object-cover bg-slate-100 dark:bg-slate-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD53vcpcogr0fxloEulzaAaKbn1RJJ8rr7Gp27UaW58V4U8plLdqyk-uZwhjl3aR9y-lbttp0iNQ9nPhOHGMMu0615R9VLf0VN0eInAT1EbCA_zcRfrGEuF9iMAwkR5ULkne8RLmBQCONMRfe2idbrowO25wY4aLX0VAVStwSbaL6lFqExugXHBgR42nvhtJY9QSkkQVBsIy5SGy0UerL5MmP1XkpFAObbWpJiFGQWJIK4PQbxHUJCfXWSL_jFBAp-BnQ2qDLNF8IZC"/>
+<div class="absolute -bottom-2 -left-2 bg-red-500 text-white text-[10px] font-black px-2 py-1 rounded-lg shadow-md">RCA</div>
+</div>
+<h3 class="font-black text-slate-900 dark:text-white">Ziyech</h3>
+<p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-3">MID • GALA</p>
+<div class="grid grid-cols-2 w-full gap-2 border-t border-slate-100 dark:border-slate-700 pt-3">
+<div>
+<p class="text-[9px] text-slate-400 uppercase font-bold">Form</p>
+<p class="font-black text-primary text-lg leading-tight">7.2</p>
+</div>
+<div>
+<p class="text-[9px] text-slate-400 uppercase font-bold">Price</p>
+<p class="font-black text-slate-900 dark:text-white text-lg leading-tight">£8.5</p>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-800 rounded-[2rem] p-4 border border-slate-100 dark:border-slate-700 shadow-xl relative group">
+<div class="absolute top-0 right-0 p-3">
+<button class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined font-bold">add</span>
+</button>
+</div>
+<div class="flex flex-col items-center text-center">
+<div class="relative mb-3">
+<img alt="Hakimi" class="w-24 h-24 rounded-2xl object-cover bg-slate-100 dark:bg-slate-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuASHLHZugZDqScHJS8UhYHYfCt4F-IZfd81oAHgESvzI3SEP12qDythyYbSZSn6QPuXp-drdxqclRy8gdpPgZs06kh9J_YVCOjjlCYd8RvXrjCJoHUgPJdG7agpD5IkZi2AWuhElvAbI_kJVVzG7MJKaViMrhFsuoEeFxjnHNgrIgJC4niRQJmZbjtPFQoFZpCQZgc1EGl6kYdIihjN2iCm1ObrHy7U6khHWuFTBVmswFPKpYEgRwJCaliNxYMJbIcDd-9wYObVSRkq"/>
+<div class="absolute -bottom-2 -left-2 bg-primary text-white text-[10px] font-black px-2 py-1 rounded-lg shadow-md">WAC</div>
+</div>
+<h3 class="font-black text-slate-900 dark:text-white">Hakimi</h3>
+<p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-3">DEF • PSG</p>
+<div class="grid grid-cols-2 w-full gap-2 border-t border-slate-100 dark:border-slate-700 pt-3">
+<div>
+<p class="text-[9px] text-slate-400 uppercase font-bold">Form</p>
+<p class="font-black text-primary text-lg leading-tight">8.1</p>
+</div>
+<div>
+<p class="text-[9px] text-slate-400 uppercase font-bold">Price</p>
+<p class="font-black text-slate-900 dark:text-white text-lg leading-tight">£6.4</p>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-800 rounded-[2rem] p-4 border border-slate-100 dark:border-slate-700 shadow-xl relative opacity-60 group">
+<div class="absolute top-0 right-0 p-3">
+<button class="w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-400 flex items-center justify-center" disabled="">
+<span class="material-symbols-outlined font-bold text-sm">lock</span>
+</button>
+</div>
+<div class="flex flex-col items-center text-center">
+<div class="relative mb-3">
+<img alt="Boufal" class="w-24 h-24 rounded-2xl object-cover bg-slate-100 dark:bg-slate-700 grayscale" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAE3FRiSa2d5mb9NIbnkf3ZJ6Qdc-59825Qh3oQ0sDVNdm3s-p1kjJOW_EPbHFYaA-iKPn0tRnxWBVtAS90MfZA-ivKgSmQdtjxZ0gHbyCluFVuxNP6xD4tHzbbdzcCh-u7fqrGUyyU-KYdN5JMgvSYmZpTYfTauxNfcEPGuBScrJgED_LNv_LNC0CD-JNBY-Y7zKuBpBdASPfEhBXAzdhofIiG_oej7Y51dvoSX6qcBr8vaSQ-fdw52En07nFehlwjRYN9vTXy2hap"/>
+<div class="absolute -bottom-2 -left-2 bg-primary text-white text-[10px] font-black px-2 py-1 rounded-lg shadow-md">MAS</div>
+</div>
+<h3 class="font-black text-slate-900 dark:text-white">Boufal</h3>
+<p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-3">FWD • INJ</p>
+<div class="grid grid-cols-2 w-full gap-2 border-t border-slate-100 dark:border-slate-700 pt-3">
+<div>
+<p class="text-[9px] text-slate-400 uppercase font-bold">Form</p>
+<p class="font-black text-slate-300 text-lg leading-tight">0.0</p>
+</div>
+<div>
+<p class="text-[9px] text-slate-400 uppercase font-bold">Price</p>
+<p class="font-black text-slate-900 dark:text-white text-lg leading-tight">£6.0</p>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-white dark:bg-slate-800 rounded-[2rem] p-4 border border-slate-100 dark:border-slate-700 shadow-xl relative group">
+<div class="absolute top-0 right-0 p-3">
+<button class="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center shadow-lg">
+<span class="material-symbols-outlined font-bold">add</span>
+</button>
+</div>
+<div class="flex flex-col items-center text-center">
+<div class="relative mb-3">
+<img alt="Amraoui" class="w-24 h-24 rounded-2xl object-cover bg-slate-100 dark:bg-slate-700" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfutlUATa5xQBcSpgjicEZPxpav7zN_RYGIkR-cmvL9VDCz2RLNpa2DLqlhZqjuFqIMZsc7DYr2zVdLi6hsv8zYnB8-JF7XIYEzNcBCi7msmIrtxwiNMtJQzAfeawrY57dm1cVnzhrTX4Xg5sJ5updvos2gCHIdWS7PXgCKiyUpwHY8yj3s8EcN2kwDO5N4V-m8E8hbgyER1eIQ0Q4OnZyzwyOJwdRNN6lDMfkY7CjZmXr6N3dnvWN9SGn8lC8UebCRghjNdjxYuP5"/>
+<div class="absolute -bottom-2 -left-2 bg-orange-500 text-white text-[10px] font-black px-2 py-1 rounded-lg shadow-md">RSB</div>
+</div>
+<h3 class="font-black text-slate-900 dark:text-white">Amraoui</h3>
+<p class="text-[10px] text-slate-400 uppercase font-bold tracking-wider mb-3">DEF • NICE</p>
+<div class="grid grid-cols-2 w-full gap-2 border-t border-slate-100 dark:border-slate-700 pt-3">
+<div>
+<p class="text-[9px] text-slate-400 uppercase font-bold">Form</p>
+<p class="font-black text-primary text-lg leading-tight">4.2</p>
+</div>
+<div>
+<p class="text-[9px] text-slate-400 uppercase font-bold">Price</p>
+<p class="font-black text-slate-900 dark:text-white text-lg leading-tight">£4.2</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="fixed bottom-[100px] left-0 right-0 px-6 z-40 pointer-events-none">
+<div class="flex gap-4 pointer-events-auto max-w-md mx-auto">
+<button class="bg-white dark:bg-slate-800 text-slate-700 dark:text-white w-16 h-16 rounded-2xl flex items-center justify-center shadow-2xl border border-slate-200 dark:border-slate-700">
+<span class="material-symbols-outlined">restart_alt</span>
+</button>
+<button class="bg-primary text-white flex-1 h-16 rounded-2xl font-black text-sm shadow-xl shadow-primary/40 flex justify-between items-center px-6">
+<span class="uppercase tracking-widest">Confirm Team</span>
+<div class="bg-white/20 px-3 py-1 rounded-lg text-xs font-bold">0 pts</div>
+</button>
+</div>
+</div>
+<div class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t border-slate-200 dark:border-slate-800 px-8 pb-8 pt-4 shrink-0 z-50">
+<div class="flex justify-between items-center max-w-md mx-auto">
+<a class="flex flex-col items-center text-slate-400" href="#">
+<span class="material-symbols-outlined text-2xl">home</span>
+<span class="text-[9px] font-bold mt-1 uppercase">Home</span>
+</a>
+<a class="flex flex-col items-center text-slate-400" href="#">
+<span class="material-symbols-outlined text-2xl">leaderboard</span>
+<span class="text-[9px] font-bold mt-1 uppercase">Stats</span>
+</a>
+<a class="flex flex-col items-center text-primary" href="#">
+<div class="p-2 bg-primary/10 rounded-xl mb-1">
+<span class="material-symbols-outlined text-2xl">swap_horizontal_circle</span>
+</div>
+<span class="text-[9px] font-black uppercase">Market</span>
+</a>
+<a class="flex flex-col items-center text-slate-400" href="#">
+<span class="material-symbols-outlined text-2xl">military_tech</span>
+<span class="text-[9px] font-bold mt-1 uppercase">League</span>
+</a>
+<a class="flex flex-col items-center text-slate-400" href="#">
+<span class="material-symbols-outlined text-2xl">menu</span>
+<span class="text-[9px] font-bold mt-1 uppercase">Menu</span>
+</a>
+</div>
+</div>
+
+</body></html>

@@ -35,21 +35,26 @@ async function fetchSidelinedByTeam(teamId: number): Promise<SidelinedEntry[]> {
 export function useSidelined(teamId?: number) {
   const [sidelined, setSidelined] = useState<SidelinedEntry[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!teamId) return;
     setLoading(true);
+    setError(null);
     getCachedOrFetch<SidelinedEntry[]>(
       `botola_sidelined_${teamId}`,
       () => fetchSidelinedByTeam(teamId),
       360,
     )
       .then(setSidelined)
-      .catch(() => setSidelined([]))
+      .catch((err: any) => {
+        setError(err?.message || 'Failed to fetch sidelined players');
+        setSidelined([]);
+      })
       .finally(() => setLoading(false));
   }, [teamId]);
 
-  return { sidelined, loading };
+  return { sidelined, loading, error };
 }
 
 /**

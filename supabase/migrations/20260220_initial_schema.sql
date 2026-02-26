@@ -1,12 +1,15 @@
--- Botola Go Phase 3: Complete Supabase Database Setup
--- Run this in Supabase Dashboard > SQL Editor
+-- =====================================================================
+-- BOTOLA GO — Initial Schema (Migration 0)
+-- Consolidated from supabase_setup.sql
+-- Generated: 2026-02-20
+-- =====================================================================
 
 -- Users table (extends Supabase auth.users)
 CREATE TABLE IF NOT EXISTS profiles (
   id UUID REFERENCES auth.users(id) PRIMARY KEY,
   username TEXT UNIQUE,
-  favourite_team_id INTEGER,
-  followed_team_ids INTEGER[] DEFAULT '{}',
+  favourite_team_id TEXT,
+  followed_team_ids TEXT[] DEFAULT '{}',
   notification_prefs JSONB DEFAULT '{}',
   email_prefs JSONB DEFAULT '{}',
   onboarding_complete BOOLEAN DEFAULT false,
@@ -55,7 +58,8 @@ CREATE TABLE IF NOT EXISTS player_ratings (
   match_id INTEGER,
   rating REAL NOT NULL,
   components JSONB,
-  calculated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+  calculated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+  CONSTRAINT unique_player_match UNIQUE (player_id, match_id)
 );
 
 -- Articles/news

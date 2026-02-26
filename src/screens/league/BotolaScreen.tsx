@@ -7,16 +7,18 @@ import {
   StyleSheet,
   TouchableOpacity,
   RefreshControl,
-  ActivityIndicator,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { colors as staticColors, typography, spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius } from '../../core/theme';
 import { FixtureCard } from '../../components/league/FixtureCard';
 import { TeamLogo } from '../../components/league/TeamLogo';
+import { SkeletonFixtureRow } from '../../components/common/SkeletonLoader';
+import { EmptyState } from '../../components/common/EmptyState';
+import { AnimatedListItem } from '../../components/common/AnimatedListItem';
 import { useFixtures, useStandings, useResults } from '../../hooks/useFootballData';
 import type { BotolaStackParamList } from '../../core/BotolaStack';
 
@@ -24,10 +26,16 @@ type Props = NativeStackScreenProps<BotolaStackParamList, 'BotolaHub'>;
 
 function SectionLink({ icon, label, onPress, colors }: { icon: string; label: string; onPress: () => void; colors: any }) {
   return (
-    <TouchableOpacity style={[styles.sectionLink, { borderBottomColor: colors.borderLight }]} onPress={onPress} activeOpacity={0.7}>
+    <TouchableOpacity
+      style={[styles.sectionLink, { borderBottomColor: colors.border }]}
+      onPress={onPress}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+    >
       <Ionicons name={icon as any} size={22} color={colors.primaryAccent} />
       <Text style={[styles.sectionLinkLabel, { color: colors.text }]}>{label}</Text>
-      <Ionicons name="chevron-forward" size={20} color={colors.border} />
+      <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
     </TouchableOpacity>
   );
 }
@@ -52,7 +60,7 @@ export function BotolaScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
+      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         <Text style={[styles.logoText, { color: colors.primaryDark }]}>{t('latest.title')}</Text>
       </View>
 
@@ -67,7 +75,11 @@ export function BotolaScreen({ navigation }: Props) {
         {/* Team Matches — horizontal fixture scroll */}
         <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('botola.nextMatch')}</Text>
         {fixturesLoading ? (
-          <ActivityIndicator style={{ padding: spacing.lg }} color={colors.primaryAccent} />
+          <View style={{ paddingHorizontal: spacing.md, gap: 8 }}>
+            <SkeletonFixtureRow />
+            <SkeletonFixtureRow />
+            <SkeletonFixtureRow />
+          </View>
         ) : fixtures.length > 0 ? (
           <FlatList
             data={fixtures}
@@ -83,37 +95,41 @@ export function BotolaScreen({ navigation }: Props) {
             )}
           />
         ) : (
-          <Text style={[styles.emptyText, { color: colors.text }]}>{t('latest.noFixturesMessage')}</Text>
+          <EmptyState
+            icon="calendar-outline"
+            title={t('latest.noFixturesMessage')}
+          />
         )}
 
         {/* Quick Stats */}
         {topStandings.length > 0 && (
           <View style={styles.quickStats}>
-            <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
+            <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.quickStatValue, { color: colors.primaryDark }]}>{topStandings[0].team.shortName}</Text>
-              <Text style={[styles.quickStatLabel, { color: colors.text }]}>Leader</Text>
+              <Text style={[styles.quickStatLabel, { color: colors.textSecondary }]}>Leader</Text>
             </View>
-            <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
+            <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.quickStatValue, { color: colors.primaryDark }]}>{topStandings[0].points}</Text>
-              <Text style={[styles.quickStatLabel, { color: colors.text }]}>Top Pts</Text>
+              <Text style={[styles.quickStatLabel, { color: colors.textSecondary }]}>Top Pts</Text>
             </View>
-            <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
+            <View style={[styles.quickStatCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
               <Text style={[styles.quickStatValue, { color: colors.primaryDark }]}>{topStandings[0].played}</Text>
-              <Text style={[styles.quickStatLabel, { color: colors.text }]}>{t('botola.matchweek')}</Text>
+              <Text style={[styles.quickStatLabel, { color: colors.textSecondary }]}>{t('botola.matchweek')}</Text>
             </View>
           </View>
         )}
 
         {/* Section Links */}
-        <View style={[styles.linksCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
+        <View style={[styles.linksCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           <SectionLink icon="calendar-outline" label={t('botola.fixtures')} onPress={() => navigation.navigate('Fixtures')} colors={colors} />
           <SectionLink icon="trophy-outline" label={t('botola.results')} onPress={() => navigation.navigate('Results')} colors={colors} />
           <SectionLink icon="list-outline" label={t('botola.tables')} onPress={() => navigation.navigate('Tables')} colors={colors} />
           <SectionLink icon="people-outline" label={t('botola.players')} onPress={() => navigation.navigate('PlayerSearch')} colors={colors} />
           <SectionLink icon="newspaper-outline" label={t('botola.news')} onPress={() => {
-            // Navigate to the Latest tab (parent tab navigator)
-            const rootNav = navigation.getParent();
-            if (rootNav) rootNav.navigate('Latest');
+            try {
+              const rootNav = navigation.getParent();
+              if (rootNav) rootNav.navigate('Latest');
+            } catch {}
           }} colors={colors} />
         </View>
 
@@ -121,26 +137,29 @@ export function BotolaScreen({ navigation }: Props) {
         {recentResults.length > 0 && (
           <>
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('botola.recentResult')}</Text>
-            {recentResults.map((r) => (
-              <TouchableOpacity
-                key={r.id}
-                style={[styles.resultPreview, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}
-                onPress={() => navigation.navigate('MatchDetail', { matchId: r.id })}
-                activeOpacity={0.7}
-              >
-                <View style={styles.resultTeam}>
-                  <TeamLogo team={r.homeTeam} size={24} />
-                  <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>{r.homeTeam.shortName}</Text>
-                </View>
-                <View style={[styles.resultScore, { backgroundColor: colors.scoreBadge }]}>
-                  <Text style={[styles.resultScoreText, { color: colors.textWhite }]}>{r.homeScore} - {r.awayScore}</Text>
-                </View>
-                <View style={[styles.resultTeam, styles.resultTeamAway]}>
-                  <TeamLogo team={r.awayTeam} size={24} />
-                  <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>{r.awayTeam.shortName}</Text>
-                </View>
-                <Ionicons name="chevron-forward" size={16} color={colors.border} />
-              </TouchableOpacity>
+            {recentResults.map((r, i) => (
+              <AnimatedListItem key={r.id} index={i}>
+                <TouchableOpacity
+                  style={[styles.resultPreview, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
+                  onPress={() => navigation.navigate('MatchDetail', { matchId: r.id })}
+                  activeOpacity={0.7}
+                  accessibilityRole="button"
+                  accessibilityLabel={`${r.homeTeam.shortName} ${r.homeScore} - ${r.awayScore} ${r.awayTeam.shortName}`}
+                >
+                  <View style={styles.resultTeam}>
+                    <TeamLogo team={r.homeTeam} size={24} />
+                    <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>{r.homeTeam.shortName}</Text>
+                  </View>
+                  <View style={[styles.resultScore, { backgroundColor: colors.scoreBadge }]}>
+                    <Text style={styles.resultScoreText}>{r.homeScore} - {r.awayScore}</Text>
+                  </View>
+                  <View style={[styles.resultTeam, styles.resultTeamAway]}>
+                    <TeamLogo team={r.awayTeam} size={24} />
+                    <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>{r.awayTeam.shortName}</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
+                </TouchableOpacity>
+              </AnimatedListItem>
             ))}
           </>
         )}
@@ -158,19 +177,18 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderBottomWidth: 1,
   },
-  logoText: { ...typography.headline },
+  logoText: {
+    fontSize: 24,
+    fontWeight: '700',
+  },
   scroll: { flex: 1 },
   scrollContent: { paddingTop: spacing.md },
   sectionTitle: {
-    ...typography.headlineSmall,
+    fontSize: 20,
+    fontWeight: '700',
     paddingHorizontal: spacing.md,
     marginBottom: spacing.sm,
     marginTop: spacing.md,
-  },
-  emptyText: {
-    ...typography.body,
-    opacity: 0.5,
-    paddingHorizontal: spacing.md,
   },
   fixtureScroll: { paddingHorizontal: spacing.md },
   quickStats: {
@@ -186,8 +204,15 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1,
   },
-  quickStatValue: { ...typography.headline, fontSize: 18 },
-  quickStatLabel: { ...typography.labelSmall, opacity: 0.5, marginTop: spacing.xs, textTransform: 'none', fontSize: 11 },
+  quickStatValue: {
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  quickStatLabel: {
+    fontSize: 11,
+    fontWeight: '600',
+    marginTop: spacing.xs,
+  },
   linksCard: {
     marginHorizontal: spacing.md,
     marginTop: spacing.lg,
@@ -202,8 +227,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
     gap: spacing.sm,
+    minHeight: 48,
   },
-  sectionLinkLabel: { ...typography.body, flex: 1 },
+  sectionLinkLabel: {
+    fontSize: 16,
+    fontWeight: '400',
+    flex: 1,
+  },
   resultPreview: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -211,16 +241,24 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
+    minHeight: 48,
   },
   resultTeam: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   resultTeamAway: { justifyContent: 'flex-start' },
-  resultName: { ...typography.label, fontSize: 13 },
+  resultName: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
   resultScore: {
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
     borderRadius: borderRadius.sm,
     marginHorizontal: spacing.sm,
   },
-  resultScoreText: { ...typography.score, fontSize: 12 },
+  resultScoreText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#FFFFFF',
+  },
   bottomSpacer: { height: spacing.xxl },
 });

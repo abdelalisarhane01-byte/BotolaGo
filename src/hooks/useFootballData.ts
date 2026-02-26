@@ -21,6 +21,7 @@ import {
   fetchSeasonFixtures as apiFetchSeasonFixtures,
 } from '../services/footballService';
 import { getCachedOrFetch } from '../services/cacheService';
+import { throttledBatch } from '../services/sportmonks';
 import {
   mapTeam,
   mapStanding,
@@ -96,11 +97,11 @@ export function useArticles(limit: number = 10) {
   const { data, loading, error, refresh } = useFetch(
     () => apiFetchArticles(limit).then(
       (raw) => (raw || []).map((a: any): Article => ({
-        id: String(a.id),
+        id: a.id,
         title: a.title,
         subtitle: a.subtitle || undefined,
         category: a.category || 'News',
-        imageColor: a.image_color || '#003399',
+        imageColor: a.image_color || '#0055FF',
         imageUrl: a.image_url || undefined,
         publishedAt: a.published_at ? new Date(a.published_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '',
         content: a.content || undefined,
@@ -275,15 +276,14 @@ const ALL_TEAM_IDS = [2846, 306, 16851, 6856, 9535, 16850, 16853, 16845, 16849, 
 export function useAllSquads() {
   const { data, loading, error, refresh } = useFetch(
     () => {
-      return Promise.all(
-        ALL_TEAM_IDS.map((tid) =>
-          getCachedOrFetch<any[]>(
-            `botola_squad_${tid}`,
-            () => apiFetchSquad(tid),
-            1440,
-          ).then((raw) => (raw || []).map((entry: any) => mapSquadPlayer(entry, tid)))
-        )
-      ).then((results) => results.flat());
+      const tasks = ALL_TEAM_IDS.map((tid) => () =>
+        getCachedOrFetch<any[]>(
+          `botola_squad_${tid}`,
+          () => apiFetchSquad(tid),
+          1440,
+        ).then((raw) => (raw || []).map((entry: any) => mapSquadPlayer(entry, tid)))
+      );
+      return throttledBatch(tasks, 4, 300).then((results) => results.flat());
     },
   );
   return { players: (data ?? []) as Player[], loading, error, refresh };
@@ -322,28 +322,27 @@ export function useAllPlayers(teamIds: number[]) {
 export function useAllTransfers() {
   const { data, loading, error, refresh } = useFetch(
     () => {
-      return Promise.all(
-        ALL_TEAM_IDS.map((tid) =>
-          getCachedOrFetch<any[]>(
-            `botola_transfers_${tid}`,
-            () => fetchTransfersByTeam(tid),
-            360,
-          ).then((raw) => {
-            const enrichment = getTeamEnrichmentImport(tid);
-            const clubTeam: Team = { id: String(tid), name: enrichment.shortName, ...enrichment };
-            const transfers = (raw || [])
-              .filter((t: any) => {
-                if (!t.date) return true;
-                const tDate = new Date(t.date);
-                const twoYearsAgo = new Date();
-                twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
-                return tDate >= twoYearsAgo;
-              })
-              .map((t: any) => mapTransfer(t, clubTeam));
-            return { team: clubTeam, transfers };
-          })
-        )
-      ).then((results) => results.filter((r) => r.transfers.length > 0));
+      const tasks = ALL_TEAM_IDS.map((tid) => () =>
+        getCachedOrFetch<any[]>(
+          `botola_transfers_${tid}`,
+          () => fetchTransfersByTeam(tid),
+          360,
+        ).then((raw) => {
+          const enrichment = getTeamEnrichmentImport(tid);
+          const clubTeam: Team = { id: String(tid), name: enrichment.shortName, ...enrichment };
+          const transfers = (raw || [])
+            .filter((t: any) => {
+              if (!t.date) return true;
+              const tDate = new Date(t.date);
+              const twoYearsAgo = new Date();
+              twoYearsAgo.setFullYear(twoYearsAgo.getFullYear() - 2);
+              return tDate >= twoYearsAgo;
+            })
+            .map((t: any) => mapTransfer(t, clubTeam));
+          return { team: clubTeam, transfers };
+        })
+      );
+      return throttledBatch(tasks, 4, 300).then((results) => results.filter((r) => r.transfers.length > 0));
     },
   );
   return { groups: data ?? [], loading, error, refresh };

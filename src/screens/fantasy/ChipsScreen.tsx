@@ -10,13 +10,12 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { LinearGradient } from 'expo-linear-gradient';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { SkeletonLoader } from '../../components/common/SkeletonLoader';
 import { EmptyState } from '../../components/common/EmptyState';
-import { typography, spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius } from '../../core/theme';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_SEASON_ID } from '../../config/env';
@@ -34,7 +33,6 @@ interface ChipDef {
   color: string;
 }
 
-/* Spec: exactly 4 chips with specific colors and emoji icons */
 const CHIPS: ChipDef[] = [
   { type: 'wildcard', nameKey: 'chips.wildcard', descKey: 'chips.wildcardDesc', icon: '\u{1F0CF}', color: '#3498DB' },
   { type: 'free_hit', nameKey: 'chips.freeHit', descKey: 'chips.freeHitDesc', icon: '\u26A1', color: '#2ECC71' },
@@ -66,7 +64,6 @@ export function ChipsScreen({ navigation }: Props) {
       return;
     }
     try {
-      // Load team
       const { data: teamData } = await supabase
         .from('fantasy_teams')
         .select('active_chip, current_gameweek, player_ids')
@@ -81,7 +78,6 @@ export function ChipsScreen({ navigation }: Props) {
         setHasTeam(false);
       }
 
-      // Load chip usage
       const { data: chipRecords } = await supabase
         .from('fantasy_chips')
         .select('chip_type')
@@ -118,7 +114,6 @@ export function ChipsScreen({ navigation }: Props) {
       const usesLeft = MAX_USES - (chipUsage[chipType] || 0);
 
       if (activeChip === chipType) {
-        // Deactivate
         Alert.alert(
           t('chips.deactivateTitle'),
           t('chips.deactivateMsg'),
@@ -167,7 +162,6 @@ export function ChipsScreen({ navigation }: Props) {
         return;
       }
 
-      // Activate
       Alert.alert(
         t('chips.activateTitle'),
         `${t('chips.activateConfirm', { chip: chipName, gw: currentGameweek })}`,
@@ -211,12 +205,16 @@ export function ChipsScreen({ navigation }: Props) {
   if (loading) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <LinearGradient colors={['#9B59B6', '#3498DB']} style={styles.gradientHeader}>
-          <Text style={styles.gradientTitle}>{t('fantasy.chips')}</Text>
-        </LinearGradient>
+        <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.chips')}</Text>
+          <View style={styles.backBtn} />
+        </View>
         <View style={styles.loadingContainer}>
-          <SkeletonLoader width="90%" height={120} radius={borderRadius.md} />
-          <SkeletonLoader width="90%" height={120} radius={borderRadius.md} style={{ marginTop: spacing.md }} />
+          <SkeletonLoader width="100%" height={100} radius={6} />
+          <SkeletonLoader width="100%" height={100} radius={6} style={{ marginTop: 8 }} />
         </View>
       </SafeAreaView>
     );
@@ -225,15 +223,16 @@ export function ChipsScreen({ navigation }: Props) {
   if (!hasTeam) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <LinearGradient colors={['#9B59B6', '#3498DB']} style={styles.gradientHeader}>
+        <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-            <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
           </TouchableOpacity>
-          <Text style={styles.gradientTitle}>{t('fantasy.chips')}</Text>
-        </LinearGradient>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.chips')}</Text>
+          <View style={styles.backBtn} />
+        </View>
         <EmptyState
           icon="flash-outline"
-          title={t('chips.noTeam', { defaultValue: 'Create your team first to use chips' })}
+          title={t('chips.noTeam')}
           actionLabel={t('fantasy.getStarted')}
           onAction={() => navigation.navigate('TeamName')}
         />
@@ -243,13 +242,14 @@ export function ChipsScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* Gradient Header (purple → blue) */}
-      <LinearGradient colors={['#9B59B6', '#3498DB']} style={styles.gradientHeader}>
+      {/* Flat header */}
+      <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
         <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
-          <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+          <Ionicons name="chevron-back" size={24} color={colors.text} />
         </TouchableOpacity>
-        <Text style={styles.gradientTitle}>{t('fantasy.chips')}</Text>
-      </LinearGradient>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.chips')}</Text>
+        <View style={styles.backBtn} />
+      </View>
 
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -273,63 +273,75 @@ export function ChipsScreen({ navigation }: Props) {
                     key={chip.type}
                     style={[
                       styles.chipCard,
-                      { backgroundColor: colors.surface, borderColor: colors.borderLight },
-                      isActive && { borderColor: chip.color, borderWidth: 2 },
-                      isExhausted && { opacity: 0.4 },
+                      {
+                        backgroundColor: chip.color + '0D', // 5% tint
+                        borderColor: chip.color + '33', // 20% opacity
+                      },
+                      isActive && {
+                        borderColor: chip.color,
+                        borderWidth: 2,
+                        shadowColor: chip.color,
+                        shadowOffset: { width: 0, height: 0 },
+                        shadowOpacity: 0.3,
+                        shadowRadius: 6,
+                        elevation: 4,
+                      },
+                      isExhausted && !isActive && { opacity: 0.4 },
                     ]}
                   >
-                    {/* Icon + Name */}
-                    <Text style={styles.chipIcon}>{chip.icon}</Text>
-                    <Text style={[styles.chipName, { color: colors.text }]}>{t(chip.nameKey)}</Text>
-
-                    {/* Description */}
-                    <Text style={[styles.chipDesc, { color: colors.textSecondary || colors.text }]}>
-                      {t(chip.descKey)}
-                    </Text>
-
-                    {/* Usage dots */}
-                    <View style={styles.usageDots}>
-                      {Array.from({ length: MAX_USES }).map((_, i) => (
-                        <View
-                          key={i}
-                          style={[
-                            styles.usageDot,
-                            { backgroundColor: i < used ? colors.border : chip.color },
-                          ]}
-                        />
-                      ))}
-                      <Text style={[styles.usageText, { color: colors.text }]}>
-                        {remaining}/{MAX_USES}
+                    {/* Emoji + Name on same line */}
+                    <View style={styles.chipNameRow}>
+                      <Text style={styles.chipIcon}>{chip.icon}</Text>
+                      <Text style={[styles.chipName, { color: colors.text }]} numberOfLines={1}>
+                        {t(chip.nameKey)}
                       </Text>
                     </View>
 
-                    {/* Action button */}
-                    <TouchableOpacity
-                      style={[
-                        styles.chipActionBtn,
-                        isActive
-                          ? { backgroundColor: 'transparent', borderWidth: 1, borderColor: chip.color }
-                          : isExhausted
-                          ? { backgroundColor: '#9E9E9E' }
-                          : { backgroundColor: '#4CAF50' },
-                      ]}
-                      onPress={() => handleChipAction(chip.type)}
-                      disabled={isExhausted && !isActive}
-                      activeOpacity={0.7}
-                    >
-                      <Text
+                    {/* 1-line description */}
+                    <Text style={[styles.chipDesc, { color: colors.textSecondary }]} numberOfLines={1}>
+                      {t(chip.descKey)}
+                    </Text>
+
+                    {/* Usage dots + action button */}
+                    <View style={styles.chipBottom}>
+                      <View style={styles.usageDots}>
+                        {Array.from({ length: MAX_USES }).map((_, i) => (
+                          <View
+                            key={i}
+                            style={[
+                              styles.usageDot,
+                              { backgroundColor: i < used ? colors.border : chip.color },
+                            ]}
+                          />
+                        ))}
+                      </View>
+                      <TouchableOpacity
                         style={[
-                          styles.chipActionText,
-                          isActive && { color: chip.color },
+                          styles.chipActionBtn,
+                          isActive
+                            ? { backgroundColor: 'transparent', borderWidth: 1, borderColor: chip.color }
+                            : isExhausted
+                            ? { backgroundColor: '#9E9E9E' }
+                            : { backgroundColor: '#10B981' },
                         ]}
+                        onPress={() => handleChipAction(chip.type)}
+                        disabled={isExhausted && !isActive}
+                        activeOpacity={0.7}
                       >
-                        {isActive
-                          ? t('chips.deactivate')
-                          : isExhausted
-                          ? `${t('chips.used')} ${used}/${MAX_USES}`
-                          : t('chips.activate')}
-                      </Text>
-                    </TouchableOpacity>
+                        <Text
+                          style={[
+                            styles.chipActionText,
+                            isActive && { color: chip.color },
+                          ]}
+                        >
+                          {isActive
+                            ? t('chips.deactivate')
+                            : isExhausted
+                            ? t('chips.used')
+                            : t('chips.activate')}
+                        </Text>
+                      </TouchableOpacity>
+                    </View>
                   </View>
                 );
               })}
@@ -338,7 +350,7 @@ export function ChipsScreen({ navigation }: Props) {
         </View>
 
         {/* Bottom text */}
-        <Text style={[styles.bottomText, { color: colors.textSecondary || colors.text }]}>
+        <Text style={[styles.bottomText, { color: colors.textSecondary }]}>
           {t('chips.appliesToCurrentGW')}
         </Text>
       </ScrollView>
@@ -349,112 +361,107 @@ export function ChipsScreen({ navigation }: Props) {
 const styles = StyleSheet.create({
   container: { flex: 1 },
 
-  /* Gradient Header */
-  gradientHeader: {
-    paddingHorizontal: spacing.md,
-    paddingBottom: spacing.md,
-    paddingTop: spacing.sm,
+  /* Header */
+  headerBar: {
+    height: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
   },
   backBtn: {
-    minWidth: 44,
-    minHeight: 44,
+    width: 44,
+    height: 44,
     justifyContent: 'center',
+    alignItems: 'center',
   },
-  gradientTitle: {
-    fontSize: 20,
+  headerTitle: {
+    flex: 1,
+    fontSize: 16,
     fontWeight: '700',
-    color: '#FFFFFF',
+    textAlign: 'center',
   },
 
   /* Loading */
   loadingContainer: {
-    padding: spacing.md,
-    alignItems: 'center',
-    gap: spacing.md,
+    padding: 12,
   },
 
   scrollContent: {
-    padding: spacing.md,
-    paddingBottom: spacing.xxl,
+    padding: 12,
+    paddingBottom: 32,
   },
 
   /* 2×2 Grid */
   chipGrid: {
-    gap: spacing.md,
+    gap: 8,
   },
   chipRow: {
     flexDirection: 'row',
-    gap: spacing.md,
+    gap: 8,
   },
   chipCard: {
     flex: 1,
-    borderRadius: borderRadius.lg,
+    borderRadius: 8,
     borderWidth: 1,
-    padding: spacing.md,
+    padding: 10,
+    minHeight: 100,
+    justifyContent: 'space-between',
+  },
+  chipNameRow: {
+    flexDirection: 'row',
     alignItems: 'center',
+    gap: 4,
   },
   chipIcon: {
-    fontSize: 32,
-    marginBottom: spacing.xs,
+    fontSize: 16,
   },
   chipName: {
-    ...typography.label,
-    fontSize: 14,
-    textAlign: 'center',
+    fontSize: 13,
+    fontWeight: '700',
+    flex: 1,
   },
   chipDesc: {
-    ...typography.bodySmall,
-    fontSize: 11,
-    opacity: 0.7,
-    textAlign: 'center',
-    marginTop: spacing.xs,
-    lineHeight: 16,
+    fontSize: 10,
+    lineHeight: 14,
+    marginTop: 4,
   },
 
-  /* Usage dots */
+  /* Usage dots + action */
+  chipBottom: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginTop: 6,
+  },
   usageDots: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: spacing.sm,
   },
   usageDot: {
-    width: 10,
-    height: 10,
-    borderRadius: 5,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
   },
-  usageText: {
-    ...typography.bodySmall,
-    fontSize: 10,
-    marginLeft: 4,
-  },
-
-  /* Action button */
   chipActionBtn: {
-    marginTop: spacing.sm,
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.md,
-    borderRadius: borderRadius.md,
-    width: '100%',
-    alignItems: 'center',
-    minHeight: 36,
+    paddingVertical: 4,
+    paddingHorizontal: 10,
+    borderRadius: 4,
+    minHeight: 26,
     justifyContent: 'center',
+    alignItems: 'center',
   },
   chipActionText: {
-    ...typography.label,
-    fontSize: 12,
+    fontSize: 10,
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 
   /* Bottom text */
   bottomText: {
-    ...typography.bodySmall,
-    fontSize: 12,
+    fontSize: 10,
     textAlign: 'center',
-    marginTop: spacing.lg,
-    opacity: 0.6,
+    marginTop: 12,
   },
 });

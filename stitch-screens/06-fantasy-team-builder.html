@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Fantasy Team Builder Botola Go</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            colors: {
+              "primary": "#0055ff",
+              "background-light": "#f5f6f8",
+              "background-dark": "#0f1623",
+              "pitch-green": "#3D8B37",
+            },
+            fontFamily: {
+              "display": ["Lexend", "sans-serif"]
+            },
+            borderRadius: {"DEFAULT": "1rem", "lg": "2rem", "xl": "3rem", "full": "9999px"},
+          },
+        },
+      }
+    </script>
+<style>
+        /* Custom styles for pitch perspective if needed, or simple flat layout */
+        .pitch-gradient {
+            background: linear-gradient(180deg, #3D8B37 0%, #2f6b2a 100%);
+        }
+        .pitch-lines {
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.2) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255,255,255,0.2) 2px, transparent 2px);
+            background-size: 100% 100px, 100px 100%;
+        }
+        /* Simple jersey shape using CSS */
+        .jersey-shape {
+             clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 100%, 0% 100%, 0% 20%);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 min-h-screen flex justify-center">
+<div class="relative flex h-full min-h-screen w-full max-w-md flex-col bg-background-light dark:bg-background-dark overflow-hidden shadow-2xl">
+<!-- Header Section -->
+<header class="flex items-center bg-background-light dark:bg-background-dark p-4 pb-2 justify-between sticky top-0 z-10">
+<button class="text-slate-900 dark:text-slate-100 flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-200 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined">arrow_back_ios_new</span>
+</button>
+<h2 class="text-slate-900 dark:text-slate-100 text-lg font-bold leading-tight tracking-tight flex-1 text-center pr-10">Create Team</h2>
+</header>
+<!-- Gameweek Info -->
+<div class="bg-background-light dark:bg-background-dark px-4 pb-2">
+<p class="text-slate-500 dark:text-slate-400 text-xs font-normal leading-normal text-center">Gameweek 21 Deadline: 15 Feb 2026 at 19:00</p>
+</div>
+<!-- Status & Stats Bar -->
+<div class="px-4 py-2 space-y-3 bg-background-light dark:bg-background-dark z-10">
+<!-- Complete Pill -->
+<div class="flex justify-center">
+<div class="flex h-7 items-center justify-center gap-x-2 rounded-full bg-emerald-500/10 dark:bg-emerald-500/20 border border-emerald-500/20 pl-2 pr-3">
+<span class="material-symbols-outlined text-emerald-600 dark:text-emerald-400 text-[18px]">check_circle</span>
+<p class="text-emerald-700 dark:text-emerald-300 text-xs font-semibold">Squad is complete</p>
+</div>
+</div>
+<!-- Team Stats Row -->
+<div class="flex items-center justify-between gap-2 bg-slate-200 dark:bg-slate-800/50 rounded-lg p-2">
+<div class="flex-1 flex flex-col items-center">
+<span class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium">Team</span>
+<span class="text-sm font-bold text-slate-900 dark:text-slate-100">Ali FC</span>
+</div>
+<div class="w-px h-8 bg-slate-300 dark:bg-slate-700"></div>
+<div class="flex-1 flex flex-col items-center">
+<span class="text-xs text-slate-500 dark:text-slate-400 uppercase tracking-wider font-medium">Bank</span>
+<span class="text-sm font-bold text-slate-900 dark:text-slate-100">6.2M</span>
+</div>
+<div class="w-px h-8 bg-slate-300 dark:bg-slate-700"></div>
+<div class="flex-1 flex justify-center">
+<button class="flex items-center justify-center size-8 rounded-full bg-slate-300 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-400 dark:hover:bg-slate-600 transition-colors">
+<span class="material-symbols-outlined text-[20px]">undo</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Pitch Area -->
+<div class="relative flex-1 w-full overflow-y-auto hide-scrollbar">
+<!-- Pitch Background -->
+<div class="relative min-h-[640px] m-2 rounded-lg overflow-hidden border-2 border-slate-200 dark:border-slate-800 shadow-inner">
+<div class="absolute inset-0 bg-[#3D8B37] pitch-gradient">
+<!-- Field Markings -->
+<div class="absolute inset-0 opacity-30 pointer-events-none">
+<!-- Center Circle -->
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-32 h-32 border-2 border-white rounded-full"></div>
+<div class="absolute top-1/2 left-0 w-full h-0.5 bg-white -translate-y-1/2"></div>
+<!-- Penalty Areas Top -->
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-24 border-b-2 border-x-2 border-white"></div>
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-20 h-8 border-b-2 border-x-2 border-white"></div>
+<!-- Penalty Areas Bottom -->
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-48 h-24 border-t-2 border-x-2 border-white"></div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-20 h-8 border-t-2 border-x-2 border-white"></div>
+</div>
+</div>
+<!-- Players on Pitch (4-4-2) -->
+<div class="relative z-10 flex flex-col h-full py-6 justify-between">
+<!-- Goalkeeper -->
+<div class="flex justify-center">
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<!-- Kit -->
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="Goalkeeper yellow jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBmZBnX5keebeiYReBtN2JwZnhBmlBEkWzi_0fEii3dEcoKTE-9ClkEzJYnAMwnt3SJ7MAkUETcMFyxvI_DP8P3xiVoK4J7Pwd6_1BxdpHWEJs9htyb8B-cP7nEiIgcOjmVKqwOwbZHu_SpFSnAhW_nJV1IfMlYnLqbcTTGi4j3-7d4lAxY46CL1F1JkjHXZF1W0O-SBdYmBcJmdGq-APyxhAqeiETG1OIjOE-RSuohvLGD7rcGoOt4xaEMLs-J342HYcmqN8zklvs1"/>
+<div class="absolute -top-1 -right-1 bg-yellow-400 text-yellow-900 text-[10px] font-bold px-1 rounded-sm shadow-sm border border-yellow-500">GK</div>
+</div>
+<!-- Name & Info -->
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Bounou</p>
+<p class="text-slate-300 text-[8px]">£5.5m</p>
+</div>
+</div>
+</div>
+<!-- Defenders -->
+<div class="flex justify-around px-2">
+<!-- DEF 1 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="Red football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAKb92iI3cgxEOsP4VbHZv01HmxWIkP5Tb4IVssnAcZFArijCclAlRr2chECuXU6e1NGuMtuX-YWuhHvBx0SzfMoMGpIOfsKt3kGSzWgqVBpVgHMaPhM0ZvZQA5Uh9-57B0IL1B1pQGBtsPBTG6GMsn33RszwCbQlBc4obbUmSB7A-sdiXAVO2RF7owBVZ1MjhaNoE-MZ23nspOk8CtzrfSQh1WSVql-U2j4Bm_iSuid1RQh2UzkKACP3Zzqc90MD4bckGO6HjJ7WUc"/>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Hakimi</p>
+<p class="text-slate-300 text-[8px]">£7.0m</p>
+</div>
+</div>
+<!-- DEF 2 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="Green football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsS98SpfxM691bUZ78TI2aErlsxgrfn3Mv3YNxuFdrb-0nxQgWIpIHPdJjxiqvu301trw4YH_c4gl95dwvxi6aSFK8I4Vy6e4T6PXtUn6FCuuyVk5ZrJGE4x4MmugLk4-vNd-7jv48qFk9kXS1f1lmW7ql8cVr55lMExj60YuaEcFqyVKGLv7HlqARFCihtGZQQF-VPOro8tlZscUMdxq5KoNclKAsjsHXDmOofLEk22R2-OW9_Fz_5ikJcpu89YDoO9NabF8kTC_o"/>
+<div class="absolute -top-1 -right-1 bg-white text-slate-900 text-[10px] font-bold px-1 rounded-sm shadow-sm">C</div>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Aguerd</p>
+<p class="text-slate-300 text-[8px]">£5.0m</p>
+</div>
+</div>
+<!-- DEF 3 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="Red football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBfxiSRzA6GD31LzhCC8G42aXttGyGRcEQbhBngtmXNFFft8vRFj6DPWU-NP1K_AGn_EaSPuhfWKCuA3GZvyZt2GBilXnxjZPx9YfBx4MxPAO1LcjJeDo0Kpl-MN7W-DiG_cYjmqgWsRzsAHFihIG3xm_pNr6a0WJhvg9ZKzcXN48JpoIBpWQxuxowtW7bGOht4JUnOsxUQXu4s-z5I4fza1t5HFU-tB1hnFWkr8NgFvNuHuEH5oPMmMOvsVz0KfPIDpsjYs9D_kUSe"/>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Saïss</p>
+<p class="text-slate-300 text-[8px]">£4.8m</p>
+</div>
+</div>
+<!-- DEF 4 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="White football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD34UZqoqvcKjtudEjyHfhwzM4KoKkMnB2hhRsM6Jr8LwbiaFHs5cGDthlCYXEFIZ0XBGStbj7w12CDMgQd1Rj7KZjiCeY-n2LSajCLqQcm_Q_J0B36CbYTAAzP42qVs4XU9ykKV_zgmea4V5uDwsh93m21E3YeTuktnbXnWd_B08pZcq8cMxOsA3OPtCcwloCWyLasjtSRCPtzeQXPYlm7jNfnTKTyCMiugjgRqdzGndZ8S0fwlnSHMkkCKcd5sBmQnYJSUrGWEzDI"/>
+<div class="absolute bottom-0 -right-1 bg-red-500 text-white text-[8px] font-bold px-1 py-0.5 rounded-full shadow-sm flex items-center justify-center">
+<span class="material-symbols-outlined text-[10px]">priority_high</span>
+</div>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Mazraoui</p>
+<p class="text-slate-300 text-[8px]">£6.5m</p>
+</div>
+</div>
+</div>
+<!-- Midfielders -->
+<div class="flex justify-around px-2">
+<!-- MID 1 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="Green football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA_EOVItC_utVTTyt7HqmzGzWs3goqkN_cyNwpt6auTQJtvCtiGrT07GKxS4qLMFLb_Ua3_Kn4gFQTqkvdwax61zsS4_ENhktp9ATtXrJ3b3lwJuqr4tsL1lSjB9sY7HPlEKkSyj20C2hA386OmxAqerCpu2Z37cK0U4EVYiaEVJceHmDPNtuaFzqAnXsyIJ0DrdzKZsSQBQt3JToG7Ft1cKtVHvv46O1pZtbKOnmTZlv2Px0o6uJoQieG6MGEk_srU6ahkpTPIXwNZ"/>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Ziyech</p>
+<p class="text-slate-300 text-[8px]">£9.0m</p>
+</div>
+</div>
+<!-- MID 2 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="Red football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0LnzLwWsyvdS79QMVylSdz7TcxsQiSbTjE2d1t1n-IDfyYr5mEHnVtAeZi4IHey4tR97UMy3JzpR4s-PkyQHH5zfgtcUQPgWoewJ-0drQvtC4Ldu0ou-Pf52uRaEr0yy-F3rtvGpbjaTSYbCfXD4knHVF0zuv9eo2yJY7ldK0F8t9Ofva8qHV3sxH1Y_LeUAUC7e0CP3X6RdhUZPe6zIMnRgvFJAM5IYDh2UpIBt1yxiC8NfMnB8FNC2XmL6fJh6BOh-GDwdSyzmJ"/>
+<div class="absolute -top-1 -right-1 bg-slate-200 text-slate-800 text-[10px] font-bold px-1 rounded-sm shadow-sm">V</div>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Ounahi</p>
+<p class="text-slate-300 text-[8px]">£6.0m</p>
+</div>
+</div>
+<!-- MID 3 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="White football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCOpnfvkfgXZHFhm12XuVJkAam6FETn0Y5yo4vGMLgYqS7iivSH32Z1PxeOO5JQFQs2OrlCRvhnN-gEMf9UDqzGkD5S6wZpQTZft48e7hyI39XzUwcjvDqbPgrHQIwiMNasR4RVtRwQ_wV9wqfY55pcFjtl3TmM6zddDSDJ6g3WVZSGlwdzk6fbcEegDXQu2LAf4jHCYG9OPSodoVcxBe2tFD_do6dFRTOPqtZErO51LDh-8xXaje63vZEZmWtZLp6rhxhJ-A-_t5iD"/>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Amrabat</p>
+<p class="text-slate-300 text-[8px]">£5.5m</p>
+</div>
+</div>
+<!-- MID 4 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="Red football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDwTf-C8BxetWA2iqRDYC_5h3YBJ6H1HuIh3CjjY5XR1N6Teiw1CgOPjaX52ZhMbPxBWE3V5WqVQT2WqoPsim8IJUo7Kvt6vQr1ETf9P-ShWpeIqvGHe0kB1iOz65_oc_MxV9TgEO6E5Ao7R8_SfA2vA95ivdFxjvn3H6eT3BULaCz8axA8CVHBd9rfNCYhcYOz9_TBPeqcgOXt4_cKveHIU9mdD-v2aNgkioQieHMLolVFsz_WqBi3QnsxHsOaz9RRwGhJ6Bq4n6n6"/>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">Boufal</p>
+<p class="text-slate-300 text-[8px]">£7.5m</p>
+</div>
+</div>
+</div>
+<!-- Forwards -->
+<div class="flex justify-center gap-16 px-4">
+<!-- FWD 1 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="Red football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDd6Ws5-gKKrMlsJjTZmNj1EFY9yhmPFrBLRdE6oAVZs3Y9cXiQ0XROmpqL-y29MlimSy3J-Y-PM_LnUFRZw5gaXTicL7KU2DKTMjKbkKNDSWSzBIeZNZRTdkJeumd7EzKY-Ax6fDVGXc8WI5fnh2qHimV_KohG2z8zQ0WwBDWxBjGRHuAuDjV_y4IwwYylKYKEIVgGVtS_-MkfCHLKprfdN7JbuYv19d0e2stLHMIu8OkzWJEahQoUWxoGCMTvZyU5MOvhSIOQPXOH"/>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">En-Nesyri</p>
+<p class="text-slate-300 text-[8px]">£8.0m</p>
+</div>
+</div>
+<!-- FWD 2 -->
+<div class="flex flex-col items-center gap-1 cursor-pointer group">
+<div class="relative w-12 h-12">
+<img class="w-full h-full object-contain drop-shadow-lg transform transition-transform group-hover:scale-110 duration-200" data-alt="White football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAj84HbfJ-PBD-FxbFZ8vENAFmiPThJ8ieeSy8GZGONPYw1-L0bWu__8kp9ZjMdxgKIjATwXopRoevuVz8gawZ6-boP0-5PW1VyS3qpYg9bPaURxd9qoP4AUDiZqrFvdSJmrVahgcLyJqgJ15eVUXtT2VNEmMmUmp09MVhmavxRPjWsQG5Vfi465JjxYtM1eqIu7pPwmZ8gowuchjTh5tebSybOwrrR0No1LC3kATZBTvxFwmtcJqRZBZYPOex_uPH2aT89bjriWZ5Z"/>
+</div>
+<div class="bg-slate-900/80 backdrop-blur-sm px-2 py-0.5 rounded text-center min-w-[60px] border border-slate-700/50">
+<p class="text-white text-[9px] font-bold truncate max-w-[70px]">El Kaabi</p>
+<p class="text-slate-300 text-[8px]">£8.5m</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bench Area -->
+<div class="px-2 pb-6">
+<div class="bg-slate-200 dark:bg-slate-800/50 rounded-lg p-3">
+<p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2 uppercase tracking-wide px-1">Bench</p>
+<div class="flex justify-between gap-2 overflow-x-auto pb-1">
+<!-- Bench 1 (GK) -->
+<div class="flex flex-col items-center gap-1 min-w-[60px] opacity-70 hover:opacity-100 transition-opacity cursor-pointer">
+<div class="relative w-10 h-10">
+<img class="w-full h-full object-contain" data-alt="Green football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB68CmZxVX1ia-Bdo2Tgp-tMelLbZa6t5CT1JDQ7LDTzjhi-Y9rPd12jJux3RcJHU6xNdwmLIVPNqXa9KL0At8twqEZYQ526DGignT4Css2I_C3Khywtb9yN2RNLYKmFplTcol2y23P0wNzopWaPONhgmG_rLEWeNUWuBXjOKr_9nLkBlKSYTtsmXsZYh2LIAxtWg2QcRUJjo3LYVeOgcV59Q89J1C6kwVKXESKPNoztEbDzBXhnz3iNT5b38pEPqN_2FCIuGSTPmLr"/>
+<div class="absolute -top-1 -right-1 bg-yellow-400 text-yellow-900 text-[8px] font-bold px-1 rounded-sm">GK</div>
+</div>
+<div class="bg-slate-300 dark:bg-slate-700 px-1.5 py-0.5 rounded text-center w-full">
+<p class="text-slate-900 dark:text-slate-200 text-[8px] font-bold truncate">Munir</p>
+<p class="text-slate-600 dark:text-slate-400 text-[7px]">£4.0m</p>
+</div>
+</div>
+<!-- Bench 2 -->
+<div class="flex flex-col items-center gap-1 min-w-[60px] opacity-70 hover:opacity-100 transition-opacity cursor-pointer">
+<div class="relative w-10 h-10">
+<img class="w-full h-full object-contain" data-alt="White football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuClbXFGEzND0Fk5K_PlgdxsVvWp1mf75bNQGJFCDxNz2Pm-ScTF2wXzQsCGfI9ViG-Ug7hJOpCjaJYC4j2ulxFXs47YuUn6VJZ5v48zutSshwH0ffZJF0uyy7HXMMXzGEkkJfRw8-MUJbih2SuguVwZMzHr5hEwJdVvCE6gXGn-votPTlTMsdpdJ_vY2w8kyLYKCwa61zqFrTKDeHfoEUVuQ7PhqkwUPnSy6B61vsiG0GgGJtpiEdiya2M88m1xtMfGnDX711NU_pQa"/>
+</div>
+<div class="bg-slate-300 dark:bg-slate-700 px-1.5 py-0.5 rounded text-center w-full">
+<p class="text-slate-900 dark:text-slate-200 text-[8px] font-bold truncate">Attiat</p>
+<p class="text-slate-600 dark:text-slate-400 text-[7px]">£4.5m</p>
+</div>
+</div>
+<!-- Bench 3 -->
+<div class="flex flex-col items-center gap-1 min-w-[60px] opacity-70 hover:opacity-100 transition-opacity cursor-pointer">
+<div class="relative w-10 h-10">
+<img class="w-full h-full object-contain" data-alt="Red football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-roYiDGx5uSAUkzdWt8JyIAzzgsK6sGz-fdzqzS5ZzSTLdULSENiACw83fu6dIsvszNsjZcPS8Wc030gwF5p1VOltLdOoo3HWJEkaFigFmApoh_LuFo4YVQDSyK2kAVJ3_5seam7iSm25puNKbydLS9-DuT86469HLYaTk207fdRH88-UnzXBl-WSK0dvRaHBBLBMFkd2zVPYMicfVJ1TvjLmfSQGqKg_qQdnR2zF7XDHZYgeHJ-3oi46GHCpFdXO-LFnaXOYVCYg"/>
+</div>
+<div class="bg-slate-300 dark:bg-slate-700 px-1.5 py-0.5 rounded text-center w-full">
+<p class="text-slate-900 dark:text-slate-200 text-[8px] font-bold truncate">Harit</p>
+<p class="text-slate-600 dark:text-slate-400 text-[7px]">£5.2m</p>
+</div>
+</div>
+<!-- Bench 4 -->
+<div class="flex flex-col items-center gap-1 min-w-[60px] opacity-70 hover:opacity-100 transition-opacity cursor-pointer">
+<div class="relative w-10 h-10">
+<img class="w-full h-full object-contain" data-alt="Green football jersey kit" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAz7epty8hhjjYBKnxQ1xSKFpj0PwiP1qIBh1i7NcDWzAMH_PxZQMVh-pF4xjQUfY0zpO6C-P50wosGHBokIh8q__iFhobRNmupMEevr23K48DQTPwfwSjI8CBSPvNrNm_ZO3ntkZ9VrjaaApNWXnvdHOe2Ar1hQlU8nVSTIT-DUVRnjLnYcUBoICXnmLqZCfmHSim5jnlh0jvpiRfPd2GYzJWpJyxMk4hJ_T6Allu-Aa5bCkch76n9sNQL60_tNCq38itRyV36uW1e"/>
+</div>
+<div class="bg-slate-300 dark:bg-slate-700 px-1.5 py-0.5 rounded text-center w-full">
+<p class="text-slate-900 dark:text-slate-200 text-[8px] font-bold truncate">Hamdallah</p>
+<p class="text-slate-600 dark:text-slate-400 text-[7px]">£7.0m</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Footer Buttons -->
+<div class="bg-background-light dark:bg-background-dark p-4 border-t border-slate-200 dark:border-slate-800 sticky bottom-0 z-20">
+<div class="flex gap-3">
+<button class="flex-1 rounded-full border border-slate-300 dark:border-slate-600 bg-transparent py-3 text-sm font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">person_add</span>
+<span>Add Player</span>
+</button>
+<button class="flex-1 rounded-full bg-primary hover:bg-blue-600 py-3 text-sm font-bold text-white shadow-lg shadow-blue-500/20 transition-all flex items-center justify-center gap-2">
+<span>Confirm Team</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+</body></html>

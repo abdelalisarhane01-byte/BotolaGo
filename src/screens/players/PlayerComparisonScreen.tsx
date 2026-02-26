@@ -17,7 +17,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { Header } from '../../components/common';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
-import { colors as staticColors, typography, spacing, borderRadius } from '../../core/theme';
+import { typography, spacing, borderRadius } from '../../core/theme';
 import { useAllSquads } from '../../hooks/useFootballData';
 import type { Player } from '../../data/mockPlayerData';
 import type { BotolaStackParamList } from '../../core/BotolaStack';

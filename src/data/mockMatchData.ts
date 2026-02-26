@@ -23,6 +23,7 @@ export interface PlayerLineup {
   position: 'Goalkeeper' | 'Defender' | 'Midfielder' | 'Forward';
   nationality: string;
   rating: number; // 0-100
+  imagePath?: string;
   isCaptain?: boolean;
   substitutedOut?: number;
   substitutedIn?: number;

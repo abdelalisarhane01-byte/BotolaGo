@@ -12,10 +12,8 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { Header } from '../../components/common';
 import { SkeletonLoader } from '../../components/common/SkeletonLoader';
 import { EmptyState } from '../../components/common/EmptyState';
-import { typography, spacing, borderRadius } from '../../core/theme';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_SEASON_ID } from '../../config/env';
@@ -23,6 +21,8 @@ import type { FantasyStackParamList } from '../../core/FantasyStack';
 
 type Props = NativeStackScreenProps<FantasyStackParamList, 'Leaderboard'>;
 type TabType = 'overall' | 'gameweek';
+
+const PRIMARY = '#0055FF';
 
 interface LeaderboardEntry {
   id: string;
@@ -73,12 +73,10 @@ export function LeaderboardScreen({ navigation }: Props) {
 
       setEntries(ranked);
 
-      // Find current user
       const me = ranked.find((e) => e.user_id === user?.id);
       if (me) {
         setUserEntry(me);
       } else if (user) {
-        // User not in top 50, fetch separately
         const { data: myData } = await supabase
           .from('fantasy_teams')
           .select('id, user_id, team_name, manager_name, total_points, gw_points, overall_rank, previous_rank')
@@ -119,60 +117,74 @@ export function LeaderboardScreen({ navigation }: Props) {
     loadLeaderboard();
   }, [loadLeaderboard]);
 
-  const top3 = entries.slice(0, 3);
-  const rest = entries.slice(3);
-
-  // Check if user is in top 50
   const userInList = entries.some((e) => e.user_id === user?.id);
 
-  function getMovementArrow(entry: LeaderboardEntry) {
+  function getMovement(entry: LeaderboardEntry): { symbol: string; color: string } {
     const prev = entry.previous_rank ?? entry.overall_rank;
-    if (!prev) return { icon: 'remove' as const, color: '#9E9E9E' };
+    if (!prev) return { symbol: '\u2014', color: '#9E9E9E' };
     const current = entry.rank;
-    if (current < prev) return { icon: 'arrow-up' as const, color: '#4CAF50' };
-    if (current > prev) return { icon: 'arrow-down' as const, color: '#F44336' };
-    return { icon: 'remove' as const, color: '#9E9E9E' };
+    if (current < prev) return { symbol: '\u25B2', color: '#10B981' };
+    if (current > prev) return { symbol: '\u25BC', color: '#EF4444' };
+    return { symbol: '\u2014', color: '#9E9E9E' };
   }
 
-  function renderRow(entry: LeaderboardEntry) {
-    const isUser = entry.user_id === user?.id;
-    const movement = getMovementArrow(entry);
-    const pts = activeTab === 'overall' ? entry.total_points : entry.gw_points;
+  const ROW_HEIGHT = 44;
 
-    return (
-      <View
-        key={entry.id}
-        style={[
-          styles.row,
-          { borderBottomColor: colors.borderLight },
-          isUser && { backgroundColor: colors.primaryAccent + '15' },
-        ]}
-      >
-        <Text style={[styles.rankNum, { color: colors.text }]}>{entry.rank}</Text>
-        <Ionicons name={movement.icon} size={14} color={movement.color} />
-        <View style={styles.rowInfo}>
-          <Text style={[styles.rowTeam, { color: colors.text }]} numberOfLines={1}>
-            {entry.team_name}
-          </Text>
-          <Text style={[styles.rowManager, { color: colors.textSecondary || colors.text }]} numberOfLines={1}>
-            {entry.manager_name}
-          </Text>
+  const renderRow = useCallback(
+    ({ item }: { item: LeaderboardEntry }) => {
+      const isUser = item.user_id === user?.id;
+      const movement = getMovement(item);
+
+      return (
+        <View
+          style={[
+            styles.row,
+            { borderBottomColor: colors.borderLight },
+            isUser && { backgroundColor: PRIMARY + '0D' },
+          ]}
+        >
+          <Text style={[styles.rankNum, { color: colors.text }]}>{item.rank}</Text>
+          <Text style={[styles.movementText, { color: movement.color }]}>{movement.symbol}</Text>
+          <View style={styles.rowInfo}>
+            <Text style={[styles.rowTeam, { color: colors.text }]} numberOfLines={1}>
+              {item.team_name}
+            </Text>
+            <Text style={[styles.rowManager, { color: colors.textSecondary }]} numberOfLines={1}>
+              {item.manager_name}
+            </Text>
+          </View>
+          <Text style={[styles.rowGwPts, { color: colors.text }]}>{item.gw_points}</Text>
+          <Text style={[styles.rowTotalPts, { color: colors.text }]}>{item.total_points}</Text>
         </View>
-        <Text style={[styles.rowGwPts, { color: colors.text }]}>{entry.gw_points}</Text>
-        <Text style={[styles.rowTotalPts, { color: colors.text }]}>{entry.total_points}</Text>
-      </View>
-    );
-  }
+      );
+    },
+    [colors, user?.id],
+  );
+
+  const getItemLayout = useCallback(
+    (_: any, index: number) => ({
+      length: ROW_HEIGHT,
+      offset: ROW_HEIGHT * index,
+      index,
+    }),
+    [],
+  );
 
   if (loading) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <Header title={t('fantasy.standings')} showBack onBack={() => navigation.goBack()} />
+        <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.standings')}</Text>
+          <View style={styles.backBtn} />
+        </View>
         <View style={styles.loadingContainer}>
-          <SkeletonLoader width="80%" height={100} radius={borderRadius.md} />
-          <SkeletonLoader width="90%" height={40} radius={borderRadius.sm} style={{ marginTop: spacing.md }} />
-          <SkeletonLoader width="90%" height={40} radius={borderRadius.sm} style={{ marginTop: spacing.xs }} />
-          <SkeletonLoader width="90%" height={40} radius={borderRadius.sm} style={{ marginTop: spacing.xs }} />
+          <SkeletonLoader width="100%" height={32} radius={4} />
+          {[1, 2, 3, 4, 5].map((i) => (
+            <SkeletonLoader key={i} width="100%" height={44} radius={4} style={{ marginTop: 4 }} />
+          ))}
         </View>
       </SafeAreaView>
     );
@@ -180,117 +192,71 @@ export function LeaderboardScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      <Header title={t('fantasy.standings')} showBack onBack={() => navigation.goBack()} />
+      {/* Header */}
+      <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Ionicons name="chevron-back" size={24} color={colors.text} />
+        </TouchableOpacity>
+        <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.standings')}</Text>
+        <View style={styles.backBtn} />
+      </View>
 
-      {/* Tabs: Overall | Gameweek */}
+      {/* Tabs: Overall | Gameweek — 32px */}
       <View style={[styles.tabBar, { borderBottomColor: colors.borderLight }]}>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'overall' && { borderBottomColor: colors.primaryAccent, borderBottomWidth: 2 }]}
+          style={[styles.tab, activeTab === 'overall' && styles.tabActive]}
           onPress={() => setActiveTab('overall')}
         >
-          <Text style={[styles.tabText, { color: colors.text }, activeTab === 'overall' && { color: colors.primaryAccent, opacity: 1 }]}>
+          <Text style={[styles.tabText, { color: colors.textSecondary }, activeTab === 'overall' && { color: PRIMARY }]}>
             {t('leaderboard.overall')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
-          style={[styles.tab, activeTab === 'gameweek' && { borderBottomColor: colors.primaryAccent, borderBottomWidth: 2 }]}
+          style={[styles.tab, activeTab === 'gameweek' && styles.tabActive]}
           onPress={() => setActiveTab('gameweek')}
         >
-          <Text style={[styles.tabText, { color: colors.text }, activeTab === 'gameweek' && { color: colors.primaryAccent, opacity: 1 }]}>
+          <Text style={[styles.tabText, { color: colors.textSecondary }, activeTab === 'gameweek' && { color: PRIMARY }]}>
             {t('leaderboard.gameweek')}
           </Text>
         </TouchableOpacity>
       </View>
 
+      {/* Table header — sticky */}
+      <View style={[styles.tableHeader, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
+        <Text style={[styles.thText, styles.thRank]}>#</Text>
+        <Text style={[styles.thText, styles.thMovement]}></Text>
+        <Text style={[styles.thText, styles.thTeam]}>{t('standings.team')}</Text>
+        <Text style={[styles.thText, styles.thGW]}>GW</Text>
+        <Text style={[styles.thText, styles.thTot]}>{t('standings.points')}</Text>
+      </View>
+
+      {/* Dense table */}
       <FlatList
-        data={rest}
+        data={entries}
         keyExtractor={(item) => item.id}
+        renderItem={renderRow}
+        getItemLayout={getItemLayout}
         refreshControl={
-          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primaryAccent} colors={[colors.primaryAccent]} />
+          <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={PRIMARY} colors={[PRIMARY]} />
         }
-        ListHeaderComponent={
-          <>
-            {/* Podium (top 3) */}
-            {top3.length >= 3 && (
-              <View style={styles.podium}>
-                {/* 2nd place (left) */}
-                <View style={[styles.podiumSlot, styles.podiumSecond]}>
-                  <View style={[styles.podiumMedal, { backgroundColor: '#C0C0C0' }]}>
-                    <Text style={styles.podiumMedalText}>2</Text>
-                  </View>
-                  <Text style={[styles.podiumName, { color: colors.text }]} numberOfLines={1}>
-                    {top3[1].team_name}
-                  </Text>
-                  <Text style={[styles.podiumPts, { color: colors.textSecondary || colors.text }]}>
-                    {activeTab === 'overall' ? top3[1].total_points : top3[1].gw_points} {t('common.pts')}
-                  </Text>
-                </View>
-
-                {/* 1st place (center, tallest) */}
-                <View style={[styles.podiumSlot, styles.podiumFirst]}>
-                  <Ionicons name="trophy" size={24} color="#FFD700" />
-                  <View style={[styles.podiumMedal, { backgroundColor: '#FFD700' }]}>
-                    <Text style={styles.podiumMedalText}>1</Text>
-                  </View>
-                  <Text style={[styles.podiumName, { color: colors.text }]} numberOfLines={1}>
-                    {top3[0].team_name}
-                  </Text>
-                  <Text style={[styles.podiumPts, { color: colors.textSecondary || colors.text }]}>
-                    {activeTab === 'overall' ? top3[0].total_points : top3[0].gw_points} {t('common.pts')}
-                  </Text>
-                </View>
-
-                {/* 3rd place (right) */}
-                <View style={[styles.podiumSlot, styles.podiumThird]}>
-                  <View style={[styles.podiumMedal, { backgroundColor: '#CD7F32' }]}>
-                    <Text style={styles.podiumMedalText}>3</Text>
-                  </View>
-                  <Text style={[styles.podiumName, { color: colors.text }]} numberOfLines={1}>
-                    {top3[2].team_name}
-                  </Text>
-                  <Text style={[styles.podiumPts, { color: colors.textSecondary || colors.text }]}>
-                    {activeTab === 'overall' ? top3[2].total_points : top3[2].gw_points} {t('common.pts')}
-                  </Text>
-                </View>
-              </View>
-            )}
-
-            {/* Table header */}
-            <View style={[styles.tableHeader, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
-              <Text style={[styles.thText, { width: 32, color: colors.text }]}>#</Text>
-              <Text style={[styles.thText, { width: 20, color: colors.text }]}></Text>
-              <Text style={[styles.thText, { flex: 1, textAlign: 'left', color: colors.text }]}>
-                {t('standings.team')}
-              </Text>
-              <Text style={[styles.thText, { width: 44, color: colors.text }]}>GW</Text>
-              <Text style={[styles.thText, { width: 50, color: colors.text }]}>
-                {t('standings.points')}
-              </Text>
-            </View>
-          </>
-        }
-        renderItem={({ item }) => renderRow(item)}
         ListFooterComponent={
           <>
-            {/* Current user row if not in top 50 */}
             {!userInList && userEntry && (
               <>
                 <View style={styles.separator}>
-                  <Text style={[styles.separatorText, { color: colors.text }]}>...</Text>
+                  <Text style={[styles.separatorText, { color: colors.textSecondary }]}>...</Text>
                 </View>
-                {renderRow(userEntry)}
+                {renderRow({ item: userEntry } as any)}
               </>
             )}
           </>
         }
         ListEmptyComponent={
-          top3.length === 0 ? (
-            <EmptyState
-              icon="podium-outline"
-              title={t('leagues.noTeams')}
-              message={t('leagues.beFirst')}
-            />
-          ) : null
+          <EmptyState
+            icon="podium-outline"
+            title={t('leagues.noTeams')}
+            message={t('leagues.beFirst')}
+          />
         }
       />
     </SafeAreaView>
@@ -299,136 +265,121 @@ export function LeaderboardScreen({ navigation }: Props) {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
-  loadingContainer: {
-    padding: spacing.lg,
+
+  /* Header */
+  headerBar: {
+    height: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 4,
+    borderBottomWidth: 1,
+  },
+  backBtn: {
+    width: 44,
+    height: 44,
+    justifyContent: 'center',
     alignItems: 'center',
   },
+  headerTitle: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '700',
+    textAlign: 'center',
+  },
 
-  /* Tabs */
+  loadingContainer: {
+    padding: 12,
+  },
+
+  /* Tabs — 32px */
   tabBar: {
     flexDirection: 'row',
     borderBottomWidth: 1,
   },
   tab: {
     flex: 1,
-    paddingVertical: spacing.md,
+    height: 32,
     alignItems: 'center',
+    justifyContent: 'center',
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
-  tabText: { ...typography.label, fontSize: 14, opacity: 0.5 },
-
-  /* Podium */
-  podium: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'flex-end',
-    paddingVertical: spacing.lg,
-    paddingHorizontal: spacing.md,
+  tabActive: {
+    borderBottomColor: PRIMARY,
   },
-  podiumSlot: {
-    flex: 1,
-    alignItems: 'center',
-    gap: 4,
-  },
-  podiumFirst: {
-    paddingBottom: spacing.md,
-  },
-  podiumSecond: {
-    paddingBottom: 0,
-  },
-  podiumThird: {
-    paddingBottom: 0,
-  },
-  podiumMedal: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  podiumMedalText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 14,
-  },
-  podiumName: {
-    ...typography.label,
-    fontSize: 12,
-    textAlign: 'center',
-    maxWidth: 100,
-  },
-  podiumPts: {
-    ...typography.bodySmall,
-    fontSize: 11,
-    opacity: 0.6,
+  tabText: {
+    fontSize: 13,
+    fontWeight: '600',
   },
 
-  /* Table */
+  /* Table header */
   tableHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+    paddingVertical: 4,
+    paddingHorizontal: 12,
     borderBottomWidth: 1,
   },
   thText: {
-    ...typography.labelSmall,
-    fontSize: 11,
-    opacity: 0.5,
-    textTransform: 'none',
-    textAlign: 'center',
+    fontSize: 10,
+    fontWeight: '600',
+    textTransform: 'uppercase',
+    color: '#9E9E9E',
   },
+  thRank: { width: 28, textAlign: 'center' },
+  thMovement: { width: 18 },
+  thTeam: { flex: 1, textAlign: 'left' },
+  thGW: { width: 40, textAlign: 'center' },
+  thTot: { width: 44, textAlign: 'center' },
 
-  /* Rows */
+  /* Rows — 44px */
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+    height: 44,
+    paddingHorizontal: 12,
     borderBottomWidth: 1,
-    gap: spacing.xs,
   },
   rankNum: {
-    ...typography.label,
-    fontSize: 14,
     width: 28,
     textAlign: 'center',
+    fontSize: 13,
+    fontWeight: '700',
+  },
+  movementText: {
+    width: 18,
+    textAlign: 'center',
+    fontSize: 8,
   },
   rowInfo: {
     flex: 1,
     gap: 1,
   },
   rowTeam: {
-    ...typography.label,
-    fontSize: 14,
+    fontSize: 13,
+    fontWeight: '700',
   },
   rowManager: {
-    ...typography.bodySmall,
-    fontSize: 11,
-    opacity: 0.5,
+    fontSize: 10,
   },
   rowGwPts: {
-    ...typography.body,
-    fontSize: 14,
-    width: 44,
+    width: 40,
     textAlign: 'center',
+    fontSize: 12,
   },
   rowTotalPts: {
-    ...typography.label,
-    fontSize: 15,
-    width: 50,
+    width: 44,
     textAlign: 'center',
+    fontSize: 13,
+    fontWeight: '700',
   },
 
   /* Separator */
   separator: {
-    paddingVertical: spacing.xs,
+    paddingVertical: 4,
     alignItems: 'center',
   },
   separatorText: {
-    ...typography.body,
-    fontSize: 16,
-    opacity: 0.4,
+    fontSize: 14,
   },
 });

@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>WAC vs RSB Lineups</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0055ff",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#0f1623",
+                        "slate-50": "#f8fafc",
+                        "slate-100": "#f1f5f9",
+                        "slate-200": "#e2e8f0",
+                        "slate-300": "#cbd5e1",
+                        "slate-400": "#94a3b8",
+                        "slate-500": "#64748b",
+                        "slate-600": "#475569",
+                        "slate-700": "#334155",
+                        "slate-800": "#1e293b",
+                        "slate-900": "#0f172a",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display antialiased pb-20">
+<!-- Header -->
+<div class="sticky top-0 z-50 bg-white dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+<div class="flex items-center p-4 justify-between h-14">
+<button class="text-slate-900 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<div class="flex flex-col items-center">
+<h2 class="text-slate-900 dark:text-white text-sm font-bold tracking-tight">Botola Pro</h2>
+<span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Week 24</span>
+</div>
+<button class="text-slate-900 dark:text-white flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+<span class="material-symbols-outlined">share</span>
+</button>
+</div>
+<!-- Scoreboard Compact -->
+<div class="px-4 pb-2">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3 flex-1">
+<div class="size-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700">
+<span class="font-bold text-primary text-xs">WAC</span>
+</div>
+<span class="font-bold text-lg hidden sm:block">Wydad AC</span>
+</div>
+<div class="flex flex-col items-center mx-4">
+<div class="text-3xl font-bold tracking-tight leading-none text-slate-900 dark:text-white">2 - 1</div>
+<div class="text-primary font-medium text-xs bg-primary/10 px-2 py-0.5 rounded-full mt-1 animate-pulse">85' • Live</div>
+</div>
+<div class="flex items-center gap-3 flex-1 justify-end">
+<span class="font-bold text-lg text-right hidden sm:block">RS Berkane</span>
+<div class="size-10 rounded-full bg-slate-800 flex items-center justify-center overflow-hidden border border-slate-200 dark:border-slate-700 text-white">
+<span class="font-bold text-xs">RSB</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Tabs -->
+<div class="flex px-2 pt-2 gap-1 overflow-x-auto no-scrollbar">
+<button class="flex-1 py-3 px-2 border-b-2 border-transparent text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-slate-700 dark:hover:text-slate-200 whitespace-nowrap">Timeline</button>
+<button class="flex-1 py-3 px-2 border-b-2 border-primary text-primary text-sm font-bold whitespace-nowrap">Lineups</button>
+<button class="flex-1 py-3 px-2 border-b-2 border-transparent text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-slate-700 dark:hover:text-slate-200 whitespace-nowrap">Stats</button>
+<button class="flex-1 py-3 px-2 border-b-2 border-transparent text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-slate-700 dark:hover:text-slate-200 whitespace-nowrap">H2H</button>
+<button class="flex-1 py-3 px-2 border-b-2 border-transparent text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-slate-700 dark:hover:text-slate-200 whitespace-nowrap">Table</button>
+</div>
+</div>
+<!-- Main Content -->
+<main class="w-full max-w-md mx-auto relative">
+<!-- Formation Toggle -->
+<div class="flex justify-center my-4">
+<div class="bg-white dark:bg-slate-800 rounded-full p-1 shadow-sm border border-slate-200 dark:border-slate-700 inline-flex">
+<button class="px-4 py-1.5 rounded-full bg-primary text-white text-xs font-bold shadow-sm">Home (4-3-3)</button>
+<button class="px-4 py-1.5 rounded-full text-slate-500 dark:text-slate-400 text-xs font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">Away (4-4-2)</button>
+</div>
+</div>
+<!-- Pitch Visualization -->
+<div class="mx-4 mb-6 relative aspect-[3/4] bg-gradient-to-b from-green-600 to-green-700 rounded-xl shadow-inner border border-green-800 overflow-hidden select-none">
+<!-- Pitch Markings -->
+<div class="absolute inset-4 border-2 border-white/20 rounded-lg"></div>
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-16 border-2 border-t-0 border-white/20 rounded-b-lg"></div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-32 h-16 border-2 border-b-0 border-white/20 rounded-t-lg"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-px bg-white/20"></div>
+<div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 size-24 rounded-full border-2 border-white/20"></div>
+<!-- Goalkeeper -->
+<div class="absolute bottom-4 left-1/2 -translate-x-1/2 flex flex-col items-center">
+<div class="size-9 bg-yellow-400 rounded-full flex items-center justify-center text-slate-900 text-xs font-bold shadow-lg border-2 border-white">1</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Moutia</span>
+</div>
+<!-- Defense -->
+<div class="absolute bottom-24 w-full flex justify-around px-8">
+<div class="flex flex-col items-center">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">22</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Amloud</span>
+</div>
+<div class="flex flex-col items-center -mt-4">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">4</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Aboulfath</span>
+</div>
+<div class="flex flex-col items-center -mt-4">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">15</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Harkass</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">14</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Attiyat</span>
+</div>
+</div>
+<!-- Midfield -->
+<div class="absolute bottom-48 w-full flex justify-around px-16">
+<div class="flex flex-col items-center">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">5</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Jabrane</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">2</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Draoui</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">10</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Haimoud</span>
+</div>
+</div>
+<!-- Forwards -->
+<div class="absolute top-24 w-full flex justify-around px-8">
+<div class="flex flex-col items-center mt-2">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg relative">
+                        33
+                        <span class="absolute -top-1 -right-1 bg-green-500 rounded-full p-[2px] border border-white">
+<span class="material-symbols-outlined text-white text-[10px]">sports_soccer</span>
+</span>
+</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Bouhra</span>
+</div>
+<div class="flex flex-col items-center">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg relative">
+                        9
+                         <span class="absolute -top-1 -right-1 bg-green-500 rounded-full p-[2px] border border-white">
+<span class="material-symbols-outlined text-white text-[10px]">sports_soccer</span>
+</span>
+</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Sambou</span>
+</div>
+<div class="flex flex-col items-center mt-2">
+<div class="size-9 bg-white text-slate-900 rounded-full flex items-center justify-center text-xs font-bold shadow-lg">7</div>
+<span class="text-white text-[10px] font-medium mt-1 drop-shadow-md bg-black/20 px-1.5 rounded">Ounajem</span>
+</div>
+</div>
+</div>
+<!-- Starting XI List -->
+<div class="px-4 mb-6">
+<h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Starting XI</h3>
+<div class="flex flex-col gap-1 bg-white dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700 shadow-sm">
+<!-- Player Row -->
+<div class="flex items-center p-3 border-b border-slate-50 dark:border-slate-700/50 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+<span class="w-8 text-center text-sm font-bold text-slate-400">1</span>
+<div class="size-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mr-3 overflow-hidden">
+<img alt="Player Portrait" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDHp_yDizvE17ZFmycQOvJho_oZgXI5PA_dxOETfG1im5s_-PNniTI04froCK5u-LnOfXUVV-5lBHXAI7d2WQAhmccpCbk6d6F8D8nb7j_u4-iEejQv7OjK7AtotWGX4TNKeg3E3rAGNkrqZ46j06WHEVP70f2B4fA-PDt4IFIdWsYRiaMbLd887LZ-H3QNPPegXUmKTdDVEbcYVaRL_hmuNAkxe3v_Vc66AHAgSL5BOmveEbR1mLjFUrd13cghIKRdhV6J5q1Y8E3"/>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Youssef El Moutia</span>
+<span class="text-xs text-slate-500">Goalkeeper</span>
+</div>
+</div>
+<!-- Player Row -->
+<div class="flex items-center p-3 border-b border-slate-50 dark:border-slate-700/50 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+<span class="w-8 text-center text-sm font-bold text-slate-400">5</span>
+<div class="size-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mr-3 overflow-hidden">
+<img alt="Player Portrait" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQFy_TEr79IRoJB0DLPm-xEbU1I8JayyVV5eZKFzV1bAJNNB1tPGv6Q38KUJNwszr50tkkPywD-YCdUDgHCv3qzn534SbtaHSqC75DuD2YZBQJjkJEdudl4xRDtrC3aK96wtL2D0LER1HFDULtpmaAAUB7LZ-sJej9GcSbJd2Sw77SecILm1ANEPl0wuZgiVCn_Du1hn4p65L_xEaHgvS74G_-nrOxOe5gUStbLBCirquBoKhlG_mm5tQijHczNVtUtuA4PHeueIt0"/>
+</div>
+<div class="flex flex-col flex-1">
+<div class="flex items-center gap-2">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Yahya Jabrane</span>
+<span class="bg-yellow-100 text-yellow-700 text-[10px] font-bold px-1.5 py-0.5 rounded border border-yellow-200">C</span>
+</div>
+<span class="text-xs text-slate-500">Midfielder</span>
+</div>
+</div>
+<!-- Player Row (Goal Scorer) -->
+<div class="flex items-center p-3 border-b border-slate-50 dark:border-slate-700/50 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+<span class="w-8 text-center text-sm font-bold text-slate-400">9</span>
+<div class="size-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mr-3 overflow-hidden">
+<img alt="Player Portrait" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDlnQLhqrsxQRNZWdJWeAgFe3cBn1Ax5-pmJxPiBo17CVCJaUvtqlGZeXgsowvKS-VeIgHCwt5IwHhsqLq5C1fnPqk9J9uxHsVBWq_g0HtIeQpSv4iPm_yq5LulbTwjNsmVnurYxM6k5VB1PtSptsFUHcAscSxZbTNCEnIHASBgdsLVIm5EMaEN639mrtzAes04d3duPM6oaKJ1ZLE_WM9ic-NwhyZnay4ejlru00J5zEw52LElVasymxejOnZGNrkMyKOiMDF4wkJn"/>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Bouly Sambou</span>
+<span class="text-xs text-slate-500">Forward</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-green-600 dark:text-green-400 text-lg">sports_soccer</span>
+<span class="text-xs font-bold text-green-600 dark:text-green-400">12'</span>
+</div>
+</div>
+<!-- Player Row (Goal Scorer) -->
+<div class="flex items-center p-3 border-b border-slate-50 dark:border-slate-700/50 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+<span class="w-8 text-center text-sm font-bold text-slate-400">33</span>
+<div class="size-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mr-3 overflow-hidden">
+<img alt="Player Portrait" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBENDLbmla8-IjFz8NAzEVw95xV0cNrJaP7TmLboSeBIJpaVWG8c9xLzhgTqvD7qcE8oXVeU7VAoV7okdRA6qI7SywCGLuYF9TUvnbPG60biGskQFI_lOlE_O8u5DWkBKlZMcCOZDtLT4nPUrAf78CwxronJJvaJ-R6VgdLHmu70a2PxbfruYUtB1y9nMh3UyRogyHLbqzBF9NEn4Ho8ZMscGg_njadXZH4v9NMYxutb2x2V7RWc1V9F03y--je9oSEuZXcJEWNEBw0"/>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Saifeddine Bouhra</span>
+<span class="text-xs text-slate-500">Forward</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-green-600 dark:text-green-400 text-lg">sports_soccer</span>
+<span class="text-xs font-bold text-green-600 dark:text-green-400">56'</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Substitutes -->
+<div class="px-4 mb-6">
+<h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Substitutes</h3>
+<div class="flex flex-col gap-1 bg-white dark:bg-slate-800 rounded-xl overflow-hidden border border-slate-100 dark:border-slate-700 shadow-sm">
+<!-- Sub Row -->
+<div class="flex items-center p-3 border-b border-slate-50 dark:border-slate-700/50 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+<span class="w-8 text-center text-sm font-bold text-slate-400">21</span>
+<div class="size-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mr-3 overflow-hidden">
+<span class="text-xs font-bold text-slate-500">S</span>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Charki El Bahri</span>
+<span class="text-xs text-slate-500">Forward</span>
+</div>
+<div class="flex items-center gap-1 px-2 py-0.5 bg-green-50 dark:bg-green-900/30 rounded text-green-700 dark:text-green-400">
+<span class="material-symbols-outlined text-sm">arrow_upward</span>
+<span class="text-xs font-bold">78'</span>
+</div>
+</div>
+<!-- Sub Row -->
+<div class="flex items-center p-3 border-b border-slate-50 dark:border-slate-700/50 last:border-0 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+<span class="w-8 text-center text-sm font-bold text-slate-400">6</span>
+<div class="size-8 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center mr-3 overflow-hidden">
+<span class="text-xs font-bold text-slate-500">J</span>
+</div>
+<div class="flex flex-col flex-1">
+<span class="text-sm font-bold text-slate-900 dark:text-white">Jalal Daoudi</span>
+<span class="text-xs text-slate-500">Midfielder</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Managers -->
+<div class="px-4 mb-24">
+<h3 class="text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-3">Managers</h3>
+<div class="grid grid-cols-2 gap-4">
+<!-- Home Manager -->
+<div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col items-center text-center">
+<div class="size-16 rounded-full bg-slate-100 dark:bg-slate-700 mb-3 overflow-hidden border-2 border-primary/20">
+<img alt="WAC Manager" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDE8AtcAl8u1dvugSWWk9Yz_ESiNIEzklMz8foTmCvRMUddl3L0u2jr2yzUnMfMqwYejk-uvqVEN7Ohb964AdJbEDxWlHGU9K9WUtVjL7BEfmBJq_FSPf4lt45PxTBbh2EwngD2Hx2A5m_wvkr5On__9PV80sd77zElWmQV_fwdV4XA-P7qKZobMQZIF_n4uFx1kS1YQiFFU12yWHUFHQ7w0XkC6cmj_84C5AYBMHR1zC5G6Qo3bfeynZwlZYthACbr-INkWFjlKBu_"/>
+</div>
+<span class="text-sm font-bold text-slate-900 dark:text-white">Adil Ramzi</span>
+<span class="text-xs text-primary font-medium mt-0.5">Wydad AC</span>
+</div>
+<!-- Away Manager -->
+<div class="bg-white dark:bg-slate-800 rounded-xl p-4 border border-slate-100 dark:border-slate-700 shadow-sm flex flex-col items-center text-center opacity-70">
+<div class="size-16 rounded-full bg-slate-100 dark:bg-slate-700 mb-3 overflow-hidden border-2 border-slate-200 dark:border-slate-600">
+<img alt="RSB Manager" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCnWavFN-uaw74LG_E_f6mBx5Ypmywqcvk3pjbeVLgi5tOs4ngxZResMFIP1xEV8_bwjmN6Ww6yrf7JOe1fG-Y1BuPwZQjiGk2f6K3Dv-wgN6QclZNrkl1mT6xJtX9ngYnmRtWNjdsbAm9PDKNjgpQvk0atAJpOC-pIR7tZPbOIczdY9vD-rRfvE9vn_06enZUtTvglUyC_8_2MnTa0jKd1k-NTJhDDL-vpGsItmtQHJnSjagwx-PCIMWkHO-ji0iSoYj-2y_LKTkmE"/>
+</div>
+<span class="text-sm font-bold text-slate-900 dark:text-white">M. Chaabi</span>
+<span class="text-xs text-slate-500 dark:text-slate-400 font-medium mt-0.5">RS Berkane</span>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Nav Bar (Sticky) -->
+<div class="fixed bottom-0 w-full z-40 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pb-safe">
+<div class="flex gap-2 px-4 pb-3 pt-2">
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-slate-500 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[24px]">home</span>
+<p class="text-xs font-medium leading-normal">Home</p>
+</a>
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-primary" href="#">
+<span class="material-symbols-outlined text-[24px] font-variation-settings-'FILL'1">sports_soccer</span>
+<p class="text-xs font-medium leading-normal">Matches</p>
+</a>
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-slate-500 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[24px]">toc</span>
+<p class="text-xs font-medium leading-normal">Table</p>
+</a>
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-slate-500 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[24px]">newspaper</span>
+<p class="text-xs font-medium leading-normal">News</p>
+</a>
+<a class="flex flex-1 flex-col items-center justify-end gap-1 text-slate-500 hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[24px]">account_circle</span>
+<p class="text-xs font-medium leading-normal">Profile</p>
+</a>
+</div>
+</div>
+</body></html>

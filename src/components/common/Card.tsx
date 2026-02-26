@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, StyleSheet, ViewStyle, TouchableOpacity } from 'react-native';
-import { colors, spacing, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { borderRadius } from '../../core/theme';
 
 export interface CardProps {
   children: React.ReactNode;
@@ -17,16 +18,24 @@ export function Card({
   elevated = false,
   bordered = true,
 }: CardProps) {
+  const { colors } = useAppTheme();
+
   const cardStyle = [
     styles.card,
-    bordered && styles.bordered,
+    { backgroundColor: colors.surface },
+    bordered && { borderWidth: 1, borderColor: colors.border },
     elevated && styles.elevated,
     style,
   ];
 
   if (onPress) {
     return (
-      <TouchableOpacity activeOpacity={0.85} onPress={onPress} style={cardStyle}>
+      <TouchableOpacity
+        activeOpacity={0.7}
+        onPress={onPress}
+        style={cardStyle}
+        accessibilityRole="button"
+      >
         {children}
       </TouchableOpacity>
     );
@@ -37,13 +46,8 @@ export function Card({
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: colors.surfaceWhite,
     borderRadius: borderRadius.md,
     overflow: 'hidden',
-  },
-  bordered: {
-    borderWidth: 1,
-    borderColor: colors.borderLight,
   },
   elevated: {
     shadowColor: '#000',

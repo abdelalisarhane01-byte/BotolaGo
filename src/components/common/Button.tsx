@@ -8,7 +8,8 @@ import {
   TextStyle,
   ActivityIndicator,
 } from 'react-native';
-import { colors, typography, spacing, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing, borderRadius } from '../../core/theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'white' | 'outline';
 
@@ -23,45 +24,6 @@ export interface ButtonProps {
   textStyle?: StyleProp<TextStyle>;
 }
 
-const variantStyles: Record<ButtonVariant, { container: ViewStyle; text: TextStyle }> = {
-  primary: {
-    container: {
-      backgroundColor: colors.primaryAccent,
-    },
-    text: {
-      color: colors.textWhite,
-    },
-  },
-  secondary: {
-    container: {
-      backgroundColor: colors.primaryDark,
-    },
-    text: {
-      color: colors.textWhite,
-    },
-  },
-  white: {
-    container: {
-      backgroundColor: colors.surfaceWhite,
-      borderWidth: 1,
-      borderColor: colors.border,
-    },
-    text: {
-      color: colors.textPrimary,
-    },
-  },
-  outline: {
-    container: {
-      backgroundColor: 'transparent',
-      borderWidth: 2,
-      borderColor: colors.primaryAccent,
-    },
-    text: {
-      color: colors.primaryAccent,
-    },
-  },
-};
-
 export function Button({
   title,
   onPress,
@@ -72,13 +34,36 @@ export function Button({
   style,
   textStyle,
 }: ButtonProps) {
+  const { colors } = useAppTheme();
+
+  const variantStyles = {
+    primary: {
+      container: { backgroundColor: colors.primaryAccent },
+      text: { color: colors.textWhite },
+    },
+    secondary: {
+      container: { backgroundColor: colors.primaryDark },
+      text: { color: colors.textWhite },
+    },
+    white: {
+      container: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border },
+      text: { color: colors.text },
+    },
+    outline: {
+      container: { backgroundColor: 'transparent', borderWidth: 2, borderColor: colors.primaryAccent },
+      text: { color: colors.primaryAccent },
+    },
+  };
+
   const { container: variantContainer, text: variantText } = variantStyles[variant];
 
   return (
     <TouchableOpacity
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.8}
+      activeOpacity={0.7}
+      accessibilityRole="button"
+      accessibilityLabel={title}
       style={[
         styles.container,
         variantContainer,
@@ -114,7 +99,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   text: {
-    ...typography.label,
     fontSize: 16,
+    fontWeight: '600',
   },
 });

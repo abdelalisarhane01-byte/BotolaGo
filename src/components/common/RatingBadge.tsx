@@ -1,6 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
-import { typography } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
 import { getRatingTier } from '../../services/ratingService';
 
 interface Props {
@@ -9,8 +9,18 @@ interface Props {
 }
 
 export function RatingBadge({ rating, size = 'md' }: Props) {
-  const tier = getRatingTier(rating);
+  const { colors } = useAppTheme();
   const sizeStyle = SIZE_STYLES[size];
+
+  if (!rating || rating <= 0) {
+    return (
+      <View style={[styles.badge, { backgroundColor: colors.textSecondary }, sizeStyle.badge]}>
+        <Text style={[styles.text, sizeStyle.text]}>-</Text>
+      </View>
+    );
+  }
+
+  const tier = getRatingTier(rating);
 
   return (
     <View style={[styles.badge, { backgroundColor: tier.color }, sizeStyle.badge]}>
@@ -22,14 +32,14 @@ export function RatingBadge({ rating, size = 'md' }: Props) {
 const SIZE_STYLES = {
   sm: {
     badge: { width: 24, height: 18, borderRadius: 4 },
-    text: { fontSize: 9 },
+    text: { fontSize: 10 },
   },
   md: {
-    badge: { width: 32, height: 22, borderRadius: 5 },
-    text: { fontSize: 11 },
+    badge: { width: 32, height: 22, borderRadius: 6 },
+    text: { fontSize: 12 },
   },
   lg: {
-    badge: { width: 42, height: 28, borderRadius: 6 },
+    badge: { width: 42, height: 28, borderRadius: 8 },
     text: { fontSize: 14 },
   },
 } as const;
@@ -40,7 +50,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   text: {
-    ...typography.label,
+    fontWeight: '700',
     color: '#FFFFFF',
   },
 });

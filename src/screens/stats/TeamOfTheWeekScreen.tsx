@@ -7,7 +7,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
-  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
@@ -15,6 +14,7 @@ import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { Header } from '../../components/common';
+import { PlayerPhoto } from '../../components/player/PlayerPhoto';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_TEAMS } from '../../data/teams';
@@ -62,15 +62,16 @@ function mapPosition(pos: string): string {
 function PitchPlayer({ player, colors }: { player: TOTWPlayer; colors: any }) {
   return (
     <View style={styles.pitchPlayer}>
-      {player.photo_url ? (
-        <Image source={{ uri: player.photo_url }} style={styles.pitchAvatar} />
-      ) : (
-        <View style={[styles.pitchAvatarPlaceholder, { backgroundColor: player.team_color }]}>
-          <Text style={styles.pitchAvatarInitial}>{player.player_name[0]}</Text>
+      <View>
+        <PlayerPhoto
+          imageUrl={player.photo_url || undefined}
+          playerName={player.player_name}
+          size={44}
+          teamColor={player.team_color}
+        />
+        <View style={[styles.pitchRatingBadge, { backgroundColor: ratingColor(player.rating, colors) }]}>
+          <Text style={styles.pitchRatingText}>{player.rating}</Text>
         </View>
-      )}
-      <View style={[styles.pitchRatingBadge, { backgroundColor: ratingColor(player.rating, colors) }]}>
-        <Text style={styles.pitchRatingText}>{player.rating}</Text>
       </View>
       <Text style={styles.pitchName} numberOfLines={1}>{player.player_name.split(' ').pop()}</Text>
       <Text style={styles.pitchTeam}>{player.team_short}</Text>
@@ -286,13 +287,12 @@ export function TeamOfTheWeekScreen({ navigation }: Props) {
               {honourable.map((p, i) => (
                 <View key={p.player_id} style={[styles.mentionRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
                   <Text style={[styles.mentionRank, { color: colors.textSecondary }]}>{i + 12}</Text>
-                  {p.photo_url ? (
-                    <Image source={{ uri: p.photo_url }} style={styles.mentionAvatar} />
-                  ) : (
-                    <View style={[styles.mentionAvatarPh, { backgroundColor: p.team_color }]}>
-                      <Text style={styles.mentionInitial}>{p.player_name[0]}</Text>
-                    </View>
-                  )}
+                  <PlayerPhoto
+                    imageUrl={p.photo_url || undefined}
+                    playerName={p.player_name}
+                    size={32}
+                    teamColor={p.team_color}
+                  />
                   <View style={styles.mentionInfo}>
                     <Text style={[styles.mentionName, { color: colors.text }]} numberOfLines={1}>{p.player_name}</Text>
                     <Text style={[styles.mentionMeta, { color: colors.textSecondary }]}>{p.team_short} · {p.position}</Text>

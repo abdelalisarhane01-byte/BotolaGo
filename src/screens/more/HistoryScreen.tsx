@@ -50,7 +50,7 @@ export function HistoryScreen({ navigation }: Props) {
           contentContainerStyle={styles.carouselContent}
           renderItem={({ item }) => (
             <View style={[styles.recordCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-              <Text style={[styles.recordTitle, { color: colors.text }]}>{item.title}</Text>
+              <Text style={[styles.recordTitle, { color: colors.text }]}>{t(item.titleKey)}</Text>
               <Text style={[styles.recordValue, { color: colors.primaryDark }]}>{item.value}</Text>
               <Text style={[styles.recordTeam, { color: colors.text }]}>{item.team}</Text>
               <Text style={[styles.recordSeason, { color: colors.text }]}>{item.season}</Text>
@@ -72,7 +72,7 @@ export function HistoryScreen({ navigation }: Props) {
             </View>
             <View style={styles.timelineContent}>
               <Text style={[styles.timelineYear, { color: colors.primaryDark }]}>{milestone.year}</Text>
-              <Text style={[styles.timelineEvent, { color: colors.text }]}>{milestone.event}</Text>
+              <Text style={[styles.timelineEvent, { color: colors.text }]}>{t(milestone.eventKey)}</Text>
             </View>
           </View>
         ))}

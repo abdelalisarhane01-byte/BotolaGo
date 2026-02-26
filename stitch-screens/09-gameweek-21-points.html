@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Gameweek 21 Points Breakdown</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "primary-dark": "#0a46c2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                        "surface-light": "#ffffff",
+                        "surface-dark": "#1a2234",
+                        "text-main-light": "#111318",
+                        "text-main-dark": "#f1f5f9",
+                        "text-sec-light": "#606e8a",
+                        "text-sec-dark": "#94a3b8",
+                        "pitch-green": "#2c9e4b",
+                        "pitch-line": "rgba(255,255,255,0.2)",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "2xl": "1rem", "full": "9999px" },
+                },
+            },
+        }
+    </script>
+<style>
+        .pitch-bg {
+            background: linear-gradient(180deg, #15803d 0%, #166534 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .pitch-lines {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background-image: 
+                linear-gradient(rgba(255,255,255,0.1) 2px, transparent 2px),
+                linear-gradient(90deg, rgba(255,255,255,0.1) 2px, transparent 2px);
+            background-size: 100% 50%, 100% 100%;
+            pointer-events: none;
+        }
+        .pitch-circle {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px; height: 80px;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 50%;
+        }
+        .pitch-midline {
+            position: absolute;
+            top: 50%; left: 0; right: 0;
+            height: 2px;
+            background: rgba(255,255,255,0.2);
+        }
+        /* Custom scrollbar hide for cleaner UI */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-text-main-light dark:text-text-main-dark antialiased transition-colors duration-200">
+<div class="relative flex h-full min-h-screen w-full flex-col overflow-x-hidden max-w-md mx-auto shadow-2xl bg-background-light dark:bg-background-dark">
+<!-- Header -->
+<header class="sticky top-0 z-50 flex items-center bg-surface-light dark:bg-surface-dark px-4 py-3 border-b border-gray-200 dark:border-gray-800 shadow-sm">
+<button class="flex size-10 shrink-0 items-center justify-center rounded-full hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
+<span class="material-symbols-outlined text-text-main-light dark:text-text-main-dark" style="font-size: 24px;">arrow_back_ios_new</span>
+</button>
+<h1 class="flex-1 text-center text-lg font-bold leading-tight tracking-[-0.015em]">Gameweek 21 Points</h1>
+<div class="size-10"></div> <!-- Spacer for centering -->
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col gap-4 pb-24">
+<!-- Summary Stats -->
+<div class="px-4 pt-4">
+<div class="grid grid-cols-4 gap-2 bg-surface-light dark:bg-surface-dark p-4 rounded-xl shadow-sm border border-gray-100 dark:border-gray-800">
+<div class="flex flex-col items-center text-center gap-1">
+<span class="text-2xl font-bold text-primary dark:text-primary-light">64</span>
+<span class="text-[10px] font-medium uppercase tracking-wide text-text-sec-light dark:text-text-sec-dark">Total</span>
+</div>
+<div class="flex flex-col items-center text-center gap-1 border-l border-gray-100 dark:border-gray-700">
+<span class="text-xl font-semibold">42</span>
+<span class="text-[10px] font-medium uppercase tracking-wide text-text-sec-light dark:text-text-sec-dark">Avg</span>
+</div>
+<div class="flex flex-col items-center text-center gap-1 border-l border-gray-100 dark:border-gray-700">
+<span class="text-xl font-semibold">87</span>
+<span class="text-[10px] font-medium uppercase tracking-wide text-text-sec-light dark:text-text-sec-dark">High</span>
+</div>
+<div class="flex flex-col items-center text-center gap-1 border-l border-gray-100 dark:border-gray-700">
+<span class="text-lg font-semibold truncate w-full">1.4k</span>
+<span class="text-[10px] font-medium uppercase tracking-wide text-text-sec-light dark:text-text-sec-dark">Rank</span>
+</div>
+</div>
+</div>
+<!-- Pitch View -->
+<div class="px-4">
+<div class="pitch-bg w-full aspect-[3/4] rounded-xl shadow-inner border-2 border-green-700 relative">
+<div class="pitch-lines"></div>
+<div class="pitch-midline"></div>
+<div class="pitch-circle"></div>
+<div class="absolute top-0 left-1/2 -translate-x-1/2 w-32 h-16 border-b-2 border-l-2 border-r-2 border-white/20 rounded-b-lg"></div>
+<div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-32 h-16 border-t-2 border-l-2 border-r-2 border-white/20 rounded-t-lg"></div>
+<!-- Formation 4-4-2 -->
+<div class="absolute inset-0 flex flex-col justify-between py-6 px-4">
+<!-- GK -->
+<div class="flex justify-center">
+<div class="flex flex-col items-center gap-1 relative group">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-primary overflow-hidden shadow-md" data-alt="Goalkeeper Bounou avatar">
+<img alt="Bounou" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC2ihkE2ehob5KN8hTHwpDIrTufsBvqRxFdKptl9qmTPu6qHbzPadzG8ONbM6_6tAAVCLHMIMfCtto4fpjwvFx54tSFVY1blR9epWPSaMfYjKafGKRfxfECDAzqV4Q_97BQzDKvC1dN3LCkoklBFAbtf6Hubm0rqGPyco2aGW6M9-5jLHVaxHZbRjQPNSDIwL7UVFoxjEr9ZuDRK3MkJ0vy7S4UMI7XHaNOEL0NffYKCHR9EKAr6Z5mj2iAY_eHHl_WjhZrxkPzb_Ve"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Bounou</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">6</div>
+</div>
+</div>
+<!-- DEF -->
+<div class="flex justify-around px-2">
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Defender Hakimi avatar">
+<img alt="Hakimi" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBMWoZJ7IJBHwFz5DOVRaGZnPHvV_aUw6SWC9Q0ee1DCcXy7KDy8gEALFV5v-ndzGAMcK3hFYjtuVjbWz0IfYy99jiolCmEgOeM2TCj5G7Ig4mDOQU1EvQ8-ilKHr_UxIEc7infCr_aX1iVCN8A0MPlKm8Sq_pz49uN5e2KZOXdr6OpDyzilrm36mKmS2--MZSEqN5_LfeYuYnAvFmz9tMWfVALb7s8yRPmoxld3F729D-tdT2n0kWtLWZLuDYOxtHPRHhL3b69bG7T"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Hakimi</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">8</div>
+</div>
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Defender Aguerd avatar">
+<img alt="Aguerd" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCFYavW96VI9xI_8d3oYBnXkSyJU1qIHly0y4EZfyNTOnqUidwlyOgrgqgUqIvBb_qY1E8wB3RMtJDjIB7RyP0D1jCeG4s0mRJS0UWyumA7Vz1al2Op7aq2g_NRwJNmWhCw_DQkh_itJ6dp4tRRHtwdEKaznEtHGTVe32qOeY7aKGbAFKRTnMptb5fdssTT_vriDSsKjitV0J6JYM6u5LRlNiNewwsH0jUJRvyzcxnt0xHWFSN5dbM0Rkykdk-bHkz8ZiXoQc5DYLkL"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Aguerd</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">6</div>
+</div>
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Defender Saiss avatar">
+<img alt="Saïss" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBT6imm5dynl_6cWV3o8pCFR3_-MsHR4D2zj8BBaBmwA1wKgcHm6VdPfcS2aEFg2Rp4rzw-fd4Zmhq2ojsiSVMjsNU_G8O7uW8fcvDia9bEgfcmMhWLo0axvJAH1cA6Pma5wryfQapfXIktAxxM2qA2C5u3AP_xTifA9HXMKxc67p3P9NRgQ3bePiLhHhNLxz4ozzb-epxb8j_cIHUuqosKNK3TgnT2aGVYBQ1TP0NqlsNQCcM-Ax-XUxq0w6bVPXVgAdRduA7Ldp3c"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Saïss</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">6</div>
+</div>
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Defender Mazraoui avatar">
+<img alt="Mazraoui" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCCtkGVNFkIGDlShQE2oEWu2j2lpU0ekVP2LpSqczCRqpOYy56ogsgI6zoF7NYjfmh9m2t2-Q2LuvhDuh6vu7THUSEzvGh0F6hL8wdWVDPNbr7aWqjUmM1w-t9wX4H37_tWrrhY9IZOGA-iGKAovkAeHGePAHtSUjzXDMO21Oen_cxcpfhUgCV_92GWbvQ6kcCzGcFJfkNtsalm6gNfznad2g9Ahcl9AXcz6xjW45lavoun043yykbPHGr9nScB8eURAFPkEvSBiIUX"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Mazraoui</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-yellow-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">2</div>
+</div>
+</div>
+<!-- MID -->
+<div class="flex justify-around px-2">
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Midfielder Ounahi avatar">
+<img alt="Ounahi" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBNyGaBLS2oR1ZJyZx4dOx9etLIVcB5CbINATVaSlP3ET7zgX9tPv6yEh1Qtw4Ounpe8uxfgiEpdFAhX7HB8Du9H6qGRc2etDGCZ2OQbTwvO-VeaK8f3Cxq1J_o-UtMYLn2yByCnf59ZHsMKN0_WkQVzS3ysC_BtkvhFWs5t4ZMdTP49NPvXOcbGxB8UFpzlyvRFjvAuyeBRXMmqvJg7mXbH_Zvj4vzWOVuytjvbMvNAC5eCi-JvEAbA-pL6UKefxzgAaxdSe0cNjn"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Ounahi</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">5</div>
+</div>
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Midfielder Amrabat avatar">
+<img alt="Amrabat" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDG2piX7koqg42P8pLtDu6mNd_Dkoxe1hN-PeH20olKQ7d4uyQFYn0jx4JI9c0aSSaEjWQtCaVYrxmHiAhmMEh12p_p-Mv5qVoCLaUWgLCtsjIl34SYpFOCdY0qSbfz6U8fBA00g8apanwWWDvWJmUnbvGEU7p2jP1AmEye67iIAlP9qQ0bO8BZNeRDmghW4EXj56ruZb1F3LRWfrWQLyMHCbLudNBeuRUy6iqEogZcXuv101r2hs0IMWv-Pn12mhqQ30SxUgf7xVZT"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Amrabat</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-yellow-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">3</div>
+</div>
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Midfielder Ziyech avatar">
+<img alt="Ziyech" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB5YR0qNXDVFxe4SA8W0vNdsHM4wcODKxtnJQETo0CQfUT-8MHciArtOKQe0dApTFc-rfbc5xPb0k1B4BcZwc-4NwSdp4WkhEUaqXKPgErOK9md6YedsRy-9kd0vw42BLgIMftUG3dXMBARZ4LXcGDZfGZARlTVAWgph8F2TR--TNqRzLWZgJMWShqXTPHHRRhXHgzc7nMWuNLQl48a9oi4GQ5BCiRqQ2i8ezrItbppnLvfovJ5p2ye8FzzCtpmFRn2lNnLC33mTh8g"/>
+<div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+<span class="text-white text-xs font-bold">C</span>
+</div>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Ziyech</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-primary rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">20</div>
+</div>
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Midfielder Harit avatar">
+<img alt="Harit" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDJqRcIEigxv2QH_PdPD_ET9b9c0E8s3zhxfxfN3BGO5F7Rgz0h7nLSK7g7hD_CGRlJp-dc79WBTfwDXvYW14KhPgQ1FBW784a2VXMm9qKk79ViRcwUxf107PHaoiNEYfbjAFcAoZUvoOxqDus9pe9QSyah_MIWpw7FVKrqvZ0jxoocI71jGSxKRmdLoAL8Su-v0L2hgItfUs_ocT1uwVwvsqp_u5i00cnAwWFKY6ums-wRcHXVtDHoTdkGd5qGw2NUEaTLu0-hFwsv"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Harit</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">7</div>
+</div>
+</div>
+<!-- FWD -->
+<div class="flex justify-center gap-12">
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Forward En-Nesyri avatar">
+<img alt="En-Nesyri" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD0TMzUzzE2Y7kjfBpB4NwCcKXRoz-QJ9qMJYBOnIAMUf_GePcsD-UpNxNZN7U3XFgDsgFYLd_TPb9qonLY26YTjwpMigVBN8prWsQALC9V6tT2R5zPoa7v5GFcJQBrCEB0eqHGRDkjYNVEphqH-I8wpiSXC34zt0jJzlwXmmN0uXgZ-obxJ-kt1uN3nXnYNaU-x6moPWwADfFwlB2xylRv_lnyU5vKm0yQ3g2v3mdu3kwJmC_Rl6cJmo9Dp3mWeVRF5DehI2AkKRoq"/>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">En-Nesyri</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-yellow-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">4</div>
+</div>
+<div class="flex flex-col items-center gap-1 relative">
+<div class="relative w-10 h-10 rounded-full bg-surface-light border-2 border-white overflow-hidden shadow-md" data-alt="Forward Hamdallah avatar">
+<img alt="Hamdallah" class="w-full h-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAZxRUK827h8Fg4JOyVXjurTvbnNt2sBKmmXuidEVmDd45zJ8ZLyxoRZs2j1wI8YR9QfYb9cQ-Rk7Pmvq7aaa3YxIPNpNOXLqnu1aU15K2deCjDImylNvrKV559WE1AjytukNge01jQ2Bs_Eg_0pmwowpcLwKJJ2IizmRx_q4t4gCTjAboeuyxIaj4uHeZPYw09N_4gw54wRV9JO-SenYaoz4cvwQ06l32pX7IoII9i9H0Sfv3QIhLeCwetFc9IfXP84lrqYpz3Bs-c"/>
+<div class="absolute bottom-0 right-0 bg-gray-800 text-white text-[8px] font-bold px-1 rounded-tl">V</div>
+</div>
+<div class="bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-sm px-2 py-0.5 rounded text-[10px] font-bold shadow-sm">Hamdallah</div>
+<div class="absolute -top-1 -right-1 w-5 h-5 bg-green-500 rounded-full flex items-center justify-center text-[10px] font-bold text-white shadow-sm border border-white">7</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bonus Points Section -->
+<div class="px-4">
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 p-4">
+<div class="flex items-center gap-2 mb-3">
+<span class="material-symbols-outlined text-yellow-500" style="font-size: 20px;">star</span>
+<h3 class="text-sm font-bold text-text-main-light dark:text-text-main-dark">Bonus Points System</h3>
+</div>
+<div class="flex gap-4 overflow-x-auto no-scrollbar pb-1">
+<!-- Player 1 -->
+<div class="flex flex-1 items-center gap-3 bg-background-light dark:bg-background-dark p-2 rounded-lg min-w-[140px]">
+<div class="relative">
+<img alt="Ziyech Bonus" class="w-10 h-10 rounded-full object-cover border border-gray-200 dark:border-gray-700" data-alt="Ziyech Bonus Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAtaESyGRLx3IWdB-qQ0j0iqzR4RRnQ320bHRWFrpCBDuhIN5qATn7GeasdYbc6FVgBL6MiHDk-X4Dc6FymwkgYvm2gGPvCfQoImhDBygQOFRGdzPhH-5nSG-AC_QVoCDss77e71RjcsWB3Mu8L3CoS7YuvaQSWwogxp-lG-YJM0i87kqWxQlkLsGlL_BXYi2khaN4tHJeKhF8dlltsuXppWDHGW1Eo5vriJe9y2LvOI9O1foe9lQpnzHD93uCO394bsBOb1T1_e3IS"/>
+<div class="absolute -bottom-1 -right-1 bg-yellow-500 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</div>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-semibold text-text-main-light dark:text-text-main-dark">Ziyech</span>
+<span class="text-[10px] text-text-sec-light dark:text-text-sec-dark">38 BPS</span>
+</div>
+</div>
+<!-- Player 2 -->
+<div class="flex flex-1 items-center gap-3 bg-background-light dark:bg-background-dark p-2 rounded-lg min-w-[140px]">
+<div class="relative">
+<img alt="Hakimi Bonus" class="w-10 h-10 rounded-full object-cover border border-gray-200 dark:border-gray-700" data-alt="Hakimi Bonus Avatar" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAQHjAxoJLVZ4jdo6cITgceIQxq04Eybo2rHmZxZmO0UatYHJk_lVrz3aQe4rkKWt2sdAfzRW6OCaPsJ1UZZOnMd4FPflorQgA_TIZVX2EVdlpzltRpVoV38n8XIbTPf7irGJVUKb4HeL7l9pi4mlLwySwzWZDV_jvvm0iV1WIbSs2FhU83qGBdtefMvpw1Uxu6tAtFnX1-BZSD78WRUz0lLd9hXtIIcOk66icfo5Hsg3tMBGf7n1FIS1Azo2zQNwtdGID9N8xdCgI1"/>
+<div class="absolute -bottom-1 -right-1 bg-gray-400 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">2</div>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-semibold text-text-main-light dark:text-text-main-dark">Hakimi</span>
+<span class="text-[10px] text-text-sec-light dark:text-text-sec-dark">32 BPS</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Detailed Points List -->
+<div class="px-4">
+<h3 class="text-sm font-bold text-text-main-light dark:text-text-main-dark mb-2 px-1">Breakdown</h3>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800">
+<!-- Player Row 1 (Captain) -->
+<div class="flex items-center justify-between p-3 hover:bg-background-light dark:hover:bg-background-dark/50 cursor-pointer group transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 rounded-full bg-primary"></div>
+<div>
+<p class="text-sm font-semibold text-text-main-light dark:text-text-main-dark">Ziyech <span class="text-[10px] bg-primary text-white px-1 rounded-sm ml-1">C</span></p>
+<p class="text-xs text-text-sec-light dark:text-text-sec-dark">GAL • Mid</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex flex-col items-end">
+<span class="text-base font-bold text-text-main-light dark:text-text-main-dark">20</span>
+<span class="text-[10px] text-green-600 dark:text-green-400 font-medium">+3 Bonus</span>
+</div>
+<span class="material-symbols-outlined text-gray-400" style="font-size: 20px;">chevron_right</span>
+</div>
+</div>
+<!-- Player Row 2 -->
+<div class="flex items-center justify-between p-3 hover:bg-background-light dark:hover:bg-background-dark/50 cursor-pointer group transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 rounded-full bg-green-500"></div>
+<div>
+<p class="text-sm font-semibold text-text-main-light dark:text-text-main-dark">Hakimi</p>
+<p class="text-xs text-text-sec-light dark:text-text-sec-dark">PSG • Def</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex flex-col items-end">
+<span class="text-base font-bold text-text-main-light dark:text-text-main-dark">8</span>
+<span class="text-[10px] text-text-sec-light dark:text-text-sec-dark">1 Assist</span>
+</div>
+<span class="material-symbols-outlined text-gray-400" style="font-size: 20px;">chevron_right</span>
+</div>
+</div>
+<!-- Player Row 3 -->
+<div class="flex items-center justify-between p-3 hover:bg-background-light dark:hover:bg-background-dark/50 cursor-pointer group transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 rounded-full bg-green-500"></div>
+<div>
+<p class="text-sm font-semibold text-text-main-light dark:text-text-main-dark">Hamdallah <span class="text-[10px] bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300 px-1 rounded-sm ml-1">V</span></p>
+<p class="text-xs text-text-sec-light dark:text-text-sec-dark">ITT • Fwd</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex flex-col items-end">
+<span class="text-base font-bold text-text-main-light dark:text-text-main-dark">7</span>
+<span class="text-[10px] text-text-sec-light dark:text-text-sec-dark">1 Goal</span>
+</div>
+<span class="material-symbols-outlined text-gray-400" style="font-size: 20px;">chevron_right</span>
+</div>
+</div>
+<!-- Player Row 4 -->
+<div class="flex items-center justify-between p-3 hover:bg-background-light dark:hover:bg-background-dark/50 cursor-pointer group transition-colors">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 rounded-full bg-green-500"></div>
+<div>
+<p class="text-sm font-semibold text-text-main-light dark:text-text-main-dark">Bounou</p>
+<p class="text-xs text-text-sec-light dark:text-text-sec-dark">HIL • GK</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="flex flex-col items-end">
+<span class="text-base font-bold text-text-main-light dark:text-text-main-dark">6</span>
+<span class="text-[10px] text-text-sec-light dark:text-text-sec-dark">Clean Sheet</span>
+</div>
+<span class="material-symbols-outlined text-gray-400" style="font-size: 20px;">chevron_right</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bench Section -->
+<div class="px-4">
+<h3 class="text-sm font-bold text-text-sec-light dark:text-text-sec-dark mb-2 px-1 opacity-75">Bench</h3>
+<div class="bg-surface-light dark:bg-surface-dark rounded-xl shadow-sm border border-gray-100 dark:border-gray-800 divide-y divide-gray-100 dark:divide-gray-800 opacity-60">
+<div class="flex items-center justify-between p-3">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+<div>
+<p class="text-sm font-semibold text-text-main-light dark:text-text-main-dark">Munir</p>
+<p class="text-xs text-text-sec-light dark:text-text-sec-dark">GK • 0 pts</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-base font-bold text-gray-400 dark:text-gray-500">0</span>
+<span class="material-symbols-outlined text-gray-300" style="font-size: 20px;">chevron_right</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-3">
+<div class="flex items-center gap-3">
+<div class="w-1 h-8 rounded-full bg-gray-300 dark:bg-gray-600"></div>
+<div>
+<p class="text-sm font-semibold text-text-main-light dark:text-text-main-dark">Boufal</p>
+<p class="text-xs text-text-sec-light dark:text-text-sec-dark">FWD • 2 pts</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-base font-bold text-gray-400 dark:text-gray-500">2</span>
+<span class="material-symbols-outlined text-gray-300" style="font-size: 20px;">chevron_right</span>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Nav Bar (From requirements) -->
+<div class="flex gap-2 border-t border-[#f0f1f5] dark:border-gray-800 bg-surface-light dark:bg-surface-dark px-4 pb-6 pt-2 sticky bottom-0 z-50">
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-text-sec-light dark:text-text-sec-dark group hover:text-primary transition-colors" href="#">
+<div class="flex h-8 items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]">home</span>
+</div>
+<p class="text-xs font-medium leading-normal tracking-[0.015em]">Home</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 rounded-full text-primary dark:text-primary" href="#">
+<div class="flex h-8 items-center justify-center">
+<span class="material-symbols-outlined text-[24px] fill-current">speed</span>
+</div>
+<p class="text-xs font-medium leading-normal tracking-[0.015em]">Points</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-text-sec-light dark:text-text-sec-dark group hover:text-primary transition-colors" href="#">
+<div class="flex h-8 items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]">swap_horiz</span>
+</div>
+<p class="text-xs font-medium leading-normal tracking-[0.015em]">Transfers</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-text-sec-light dark:text-text-sec-dark group hover:text-primary transition-colors" href="#">
+<div class="flex h-8 items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]">emoji_events</span>
+</div>
+<p class="text-xs font-medium leading-normal tracking-[0.015em]">Leagues</p>
+</a>
+<a class="just flex flex-1 flex-col items-center justify-end gap-1 text-text-sec-light dark:text-text-sec-dark group hover:text-primary transition-colors" href="#">
+<div class="flex h-8 items-center justify-center group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]">menu</span>
+</div>
+<p class="text-xs font-medium leading-normal tracking-[0.015em]">More</p>
+</a>
+</div>
+</div>
+</body></html>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
-import { colors, typography, spacing } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing } from '../../core/theme';
 import { TeamLogo } from './TeamLogo';
 import type { Fixture } from '../../data/mockData';
 
@@ -10,24 +11,28 @@ interface Props {
 }
 
 export function FixtureRow({ fixture, onPress }: Props) {
+  const { colors } = useAppTheme();
+
   return (
     <TouchableOpacity
       activeOpacity={0.7}
       onPress={onPress}
-      style={styles.container}
+      style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
+      accessibilityRole="button"
+      accessibilityLabel={`${fixture.homeTeam.name} vs ${fixture.awayTeam.name}, ${fixture.kickoffTime}`}
     >
       <View style={styles.teamSide}>
-        <Text style={styles.teamName} numberOfLines={1}>{fixture.homeTeam.name}</Text>
+        <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={1}>{fixture.homeTeam.shortName}</Text>
         <TeamLogo team={fixture.homeTeam} size={28} />
       </View>
 
       <View style={styles.center}>
-        <Text style={styles.time}>{fixture.kickoffTime}</Text>
+        <Text style={[styles.time, { color: colors.primaryAccent }]}>{fixture.kickoffTime}</Text>
       </View>
 
       <View style={[styles.teamSide, styles.awaySide]}>
         <TeamLogo team={fixture.awayTeam} size={28} />
-        <Text style={styles.teamName} numberOfLines={1}>{fixture.awayTeam.name}</Text>
+        <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={1}>{fixture.awayTeam.shortName}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -39,9 +44,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md,
-    backgroundColor: colors.surfaceWhite,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
+    minHeight: 48,
   },
   teamSide: {
     flex: 1,
@@ -54,8 +58,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-start',
   },
   teamName: {
-    ...typography.bodySmall,
-    color: colors.textPrimary,
+    fontSize: 14,
     fontWeight: '500',
     flexShrink: 1,
   },
@@ -65,7 +68,7 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.sm,
   },
   time: {
-    ...typography.label,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '700',
   },
 });

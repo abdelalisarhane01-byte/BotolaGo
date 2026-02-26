@@ -8,9 +8,6 @@ import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { typography, spacing, borderRadius } from '../../core/theme';
-import { processMatchRatings } from '../../services/ratingPipeline';
-import { fetchFixturesBetween } from '../../services/footballService';
-import { getCurrentGameweek, isGameweekComplete, processGameweek } from '../../services/gameweekProcessor';
 import { supabase } from '../../services/supabase';
 import type { MoreStackParamList } from '../../core/MoreStack';
 
@@ -30,7 +27,13 @@ interface MenuItemProps {
 
 function MenuItem({ icon, label, onPress, color, colors }: MenuItemProps) {
   return (
-    <TouchableOpacity style={[styles.menuItem, { borderBottomColor: colors.borderLight }]} onPress={onPress} activeOpacity={0.7}>
+    <TouchableOpacity
+      style={[styles.menuItem, { borderBottomColor: colors.borderLight }]}
+      onPress={onPress}
+      activeOpacity={0.7}
+      accessibilityLabel={label}
+      accessibilityRole="button"
+    >
       <Ionicons name={icon as any} size={22} color={color || colors.primaryAccent} />
       <Text style={[styles.menuLabel, { color: colors.text }]}>{label}</Text>
       <Ionicons name="chevron-forward" size={20} color={colors.border} />
@@ -85,6 +88,10 @@ export function MoreScreen({ navigation }: Props) {
   const handleRunRatings = async () => {
     setRatingLoading(true);
     try {
+      // Lazy-load dev-only services to keep them out of the production bundle
+      const { processMatchRatings } = require('../../services/ratingPipeline');
+      const { fetchFixturesBetween } = require('../../services/footballService');
+
       // Fetch recent finished matches (last 14 days)
       const today = new Date();
       const twoWeeksAgo = new Date(today);
@@ -106,7 +113,8 @@ export function MoreScreen({ navigation }: Props) {
       let totalRated = 0;
       for (const fixture of finished) {
         try {
-          const count = await processMatchRatings(fixture.id);
+          const gw = fixture.round_id ?? fixture.round?.id ?? undefined;
+          const count = await processMatchRatings(fixture.id, gw);
           totalRated += count;
         } catch (e: any) {
           console.warn(`Rating failed for fixture ${fixture.id}:`, e.message);
@@ -127,7 +135,12 @@ export function MoreScreen({ navigation }: Props) {
   const handleProcessGameweek = async () => {
     setGwProcessing(true);
     try {
-      const currentGW = await getCurrentGameweek();
+      // Lazy-load dev-only services
+      const { getCurrentGameweek } = require('../../services/gameweekManager');
+      const { isGameweekComplete, processGameweek } = require('../../services/scoringEngine');
+
+      const gwInfo = await getCurrentGameweek();
+      const currentGW = gwInfo.current;
       const complete = await isGameweekComplete(currentGW);
 
       if (!complete) {
@@ -142,7 +155,7 @@ export function MoreScreen({ navigation }: Props) {
       const result = await processGameweek(currentGW);
       Alert.alert(
         t('more.processGameweek', { defaultValue: 'Process Gameweek' }),
-        `GW${result.gameweek} processed!\n\nMatches scored: ${result.matchesScored}\nTeams updated: ${result.teamsProcessed}${result.topScorer ? `\nTop: ${result.topScorer.teamName} (${result.topScorer.points} pts)` : ''}`
+        `GW${result.gameweek} processed!\n\nMatches scored: ${result.matchesProcessed}\nTeams updated: ${result.teamsScored}\nTop score: ${result.topScore} pts`
       );
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Unknown error';
@@ -178,7 +191,6 @@ export function MoreScreen({ navigation }: Props) {
         style: 'destructive',
         onPress: async () => {
           await signOut();
-          // Navigation resets automatically via auth state change in App.tsx
         },
       },
     ]);
@@ -190,19 +202,25 @@ export function MoreScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
+      <View
+        style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}
+        accessibilityRole="header"
+      >
         <Text style={[styles.logoText, { color: colors.primaryDark }]}>{t('more.title')}</Text>
       </View>
 
       <ScrollView style={styles.scroll} showsVerticalScrollIndicator={false}>
         {/* User Info */}
-        <View style={[styles.userCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
+        <View
+          style={[styles.userCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
+          accessibilityLabel={`Profile: ${displayName}, ${displayEmail}`}
+        >
           <View style={[styles.avatar, { backgroundColor: colors.primaryAccent }]}>
             <Text style={[styles.avatarLetter, { color: colors.textWhite }]}>{avatarLetter}</Text>
           </View>
           <View style={styles.userInfo}>
             <Text style={[styles.userName, { color: colors.text }]}>{displayName}</Text>
-            <Text style={[styles.userEmail, { color: colors.text }]}>{displayEmail}</Text>
+            <Text style={[styles.userEmail, { color: colors.textSecondary }]}>{displayEmail}</Text>
           </View>
         </View>
 
@@ -229,7 +247,9 @@ export function MoreScreen({ navigation }: Props) {
         </View>
 
         {/* Account Section */}
-        <Text style={[styles.sectionLabel, { color: colors.text }]}>{t('more.account')}</Text>
+        <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
+          {t('more.account').toUpperCase()}
+        </Text>
         <View style={[styles.menuSection, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
           <MenuItem
             icon="person-outline"
@@ -252,16 +272,21 @@ export function MoreScreen({ navigation }: Props) {
           />
         </View>
 
-        {/* Dev Tools — hidden behind 7-tap secret */}
+        {/* Dev Tools -- hidden behind 7-tap secret */}
         {devMode && (
           <>
-            <Text style={[styles.sectionLabel, { color: colors.text }]}>{t('more.developer')}</Text>
+            <Text style={[styles.sectionLabel, { color: colors.textSecondary }]}>
+              {t('more.developer').toUpperCase()}
+            </Text>
             <View style={[styles.menuSection, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
               <TouchableOpacity
                 style={[styles.menuItem, { borderBottomColor: colors.borderLight }]}
                 onPress={handleRunRatings}
                 activeOpacity={0.7}
                 disabled={ratingLoading}
+                accessibilityLabel={t('more.runRatingPipeline')}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: ratingLoading }}
               >
                 <Ionicons name="analytics-outline" size={22} color={colors.warning} />
                 {ratingLoading ? (
@@ -276,12 +301,17 @@ export function MoreScreen({ navigation }: Props) {
                 onPress={handleProcessGameweek}
                 activeOpacity={0.7}
                 disabled={gwProcessing}
+                accessibilityLabel={t('more.processGameweek', { defaultValue: 'Process Gameweek' })}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: gwProcessing }}
               >
                 <Ionicons name="football-outline" size={22} color={colors.success} />
                 {gwProcessing ? (
                   <ActivityIndicator size="small" color={colors.success} style={{ flex: 1 }} />
                 ) : (
-                  <Text style={[styles.menuLabel, { color: colors.text }]}>{t('more.processGameweek', { defaultValue: 'Process Gameweek' })}</Text>
+                  <Text style={[styles.menuLabel, { color: colors.text }]}>
+                    {t('more.processGameweek', { defaultValue: 'Process Gameweek' })}
+                  </Text>
                 )}
                 <Ionicons name="chevron-forward" size={20} color={colors.border} />
               </TouchableOpacity>
@@ -290,12 +320,17 @@ export function MoreScreen({ navigation }: Props) {
                 onPress={handleRefreshArticles}
                 activeOpacity={0.7}
                 disabled={articlesLoading}
+                accessibilityLabel={t('more.refreshArticles', { defaultValue: 'Refresh Articles' })}
+                accessibilityRole="button"
+                accessibilityState={{ disabled: articlesLoading }}
               >
                 <Ionicons name="newspaper-outline" size={22} color={colors.primaryAccent} />
                 {articlesLoading ? (
                   <ActivityIndicator size="small" color={colors.primaryAccent} style={{ flex: 1 }} />
                 ) : (
-                  <Text style={[styles.menuLabel, { color: colors.text }]}>{t('more.refreshArticles', { defaultValue: 'Refresh Articles' })}</Text>
+                  <Text style={[styles.menuLabel, { color: colors.text }]}>
+                    {t('more.refreshArticles', { defaultValue: 'Refresh Articles' })}
+                  </Text>
                 )}
                 <Ionicons name="chevron-forward" size={20} color={colors.border} />
               </TouchableOpacity>
@@ -303,12 +338,17 @@ export function MoreScreen({ navigation }: Props) {
           </>
         )}
 
-        {/* App Info — tap 7 times to toggle dev mode */}
+        {/* App Info -- tap 7 times to toggle dev mode */}
         <View style={styles.appInfo}>
-          <TouchableOpacity onPress={handleVersionTap} activeOpacity={0.7}>
-            <Text style={[styles.appInfoText, { color: colors.text }]}>{t('more.appVersion')}</Text>
+          <TouchableOpacity
+            onPress={handleVersionTap}
+            activeOpacity={0.7}
+            accessibilityLabel="App version"
+            accessibilityRole="button"
+          >
+            <Text style={[styles.appInfoText, { color: colors.textSecondary }]}>{t('more.appVersion')}</Text>
           </TouchableOpacity>
-          <Text style={[styles.appInfoText, { color: colors.text }]}>{t('more.madeInMorocco')}</Text>
+          <Text style={[styles.appInfoSubtext, { color: colors.textSecondary }]}>{t('more.madeInMorocco')}</Text>
         </View>
 
         <View style={styles.bottomSpacer} />
@@ -343,20 +383,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   avatarLetter: {
-    fontSize: 22,
+    fontSize: 20,
     fontWeight: '700',
   },
   userInfo: { flex: 1 },
-  userName: { ...typography.headline, fontSize: 18 },
-  userEmail: { ...typography.bodySmall, opacity: 0.5, marginTop: 2 },
+  userName: { ...typography.headlineSmall, fontSize: 18 },
+  userEmail: { ...typography.bodySmall, marginTop: 2 },
   sectionLabel: {
-    ...typography.labelSmall,
-    opacity: 0.5,
+    fontSize: 12,
+    fontWeight: '700',
+    lineHeight: 16,
+    letterSpacing: 0.5,
     paddingHorizontal: spacing.md,
     marginTop: spacing.lg,
     marginBottom: spacing.xs,
-    textTransform: 'none',
-    fontSize: 13,
   },
   menuSection: {
     marginHorizontal: spacing.md,
@@ -372,16 +412,19 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
     gap: spacing.sm,
+    minHeight: 48,
   },
   menuLabel: { ...typography.body, flex: 1 },
   appInfo: {
     alignItems: 'center',
     paddingVertical: spacing.xl,
+    gap: spacing.xs,
   },
   appInfoText: {
     ...typography.bodySmall,
-    opacity: 0.3,
-    fontSize: 12,
+  },
+  appInfoSubtext: {
+    ...typography.bodySmall,
   },
   bottomSpacer: { height: spacing.xxl },
 });

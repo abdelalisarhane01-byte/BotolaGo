@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>BOTOLA GO - Player Selection</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#0d59f2",
+                        "background-light": "#f5f6f8",
+                        "background-dark": "#101622",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display antialiased text-slate-900 dark:text-slate-100 min-h-screen flex flex-col overflow-hidden">
+<!-- Header Section -->
+<header class="bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 sticky top-0 z-20">
+<!-- Top Bar -->
+<div class="flex items-center justify-between p-4">
+<button class="flex size-10 items-center justify-center rounded-full hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-900 dark:text-white transition-colors">
+<span class="material-symbols-outlined">arrow_back</span>
+</button>
+<h1 class="text-lg font-bold leading-tight tracking-[-0.015em] flex-1 text-center text-slate-900 dark:text-white">Select Player</h1>
+<div class="flex w-10 items-center justify-end">
+<!-- Placeholder for spacing balance -->
+</div>
+</div>
+<!-- Search & Filter Row -->
+<div class="px-4 pb-3 flex gap-3">
+<div class="flex flex-1 items-center bg-slate-50 dark:bg-slate-800 rounded-lg overflow-hidden h-10 border border-slate-200 dark:border-slate-700 focus-within:border-primary transition-colors">
+<span class="material-symbols-outlined pl-3 text-slate-400">search</span>
+<input class="w-full bg-transparent border-none focus:ring-0 text-sm px-2 text-slate-900 dark:text-white placeholder:text-slate-400" placeholder="Search player..." type="text"/>
+</div>
+<button class="flex items-center justify-center size-10 rounded-lg bg-primary/10 text-primary hover:bg-primary/20 transition-colors shrink-0">
+<span class="material-symbols-outlined">filter_list</span>
+</button>
+</div>
+<!-- Position Filters (Scrollable) -->
+<div class="flex gap-2 px-4 pb-3 overflow-x-auto no-scrollbar items-center">
+<button class="px-4 h-8 rounded-full bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shrink-0 transition-colors">All</button>
+<button class="px-4 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 transition-colors">GKP</button>
+<button class="px-4 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 transition-colors">DEF</button>
+<button class="px-4 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 transition-colors">MID</button>
+<button class="px-4 h-8 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-medium hover:bg-slate-200 dark:hover:bg-slate-700 shrink-0 transition-colors">FWD</button>
+</div>
+<!-- Sort Bar -->
+<div class="bg-slate-50 dark:bg-slate-800/50 border-t border-slate-100 dark:border-slate-800 px-4 py-2 flex items-center justify-between">
+<span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Sorted by:</span>
+<div class="flex items-center gap-1 text-primary text-xs font-bold cursor-pointer">
+                Price
+                <span class="material-symbols-outlined text-sm">keyboard_arrow_down</span>
+</div>
+</div>
+<!-- List Header -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 px-4 py-2 bg-slate-100 dark:bg-slate-800 text-[10px] uppercase font-bold text-slate-500 tracking-wider">
+<div>Player</div>
+<div class="text-center">Price</div>
+<div class="text-center">Points</div>
+<div class="text-right">Add</div>
+</div>
+</header>
+<!-- Player List (Scrollable Content) -->
+<main class="flex-1 overflow-y-auto bg-white dark:bg-background-dark pb-20">
+<!-- Player Item 1 -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 items-center px-4 py-3 border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative shrink-0">
+<img alt="red and white team jersey" class="w-8 h-8 rounded-full object-cover bg-slate-200" data-alt="team jersey icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBvG32m2GRT2As9jOC50mMw8fKl2g0mzmftlLC9rUuHXihyPjFaho74UMsgynr5eGU-1xl6NaE482HuHLecwCcrSzb1vSuWS85IVSiqn3WZVAssZtL5_y2ERTOvG0ToetBonsXi24lM6zSYCHTDAAcCfvMMhQepCu7A39pkEmuWXkWZg3gnz5Ezp7AMLETUlWxpZ1CPeEukNxyBClyMZYYMPRjrHmKVJphaFvHleE82JdBeIeSxnNvQutPCWPzUuUvUNaNYUPEQ8sRY"/>
+<div class="absolute -bottom-1 -right-1 bg-green-500 w-3 h-3 rounded-full border-2 border-white dark:border-slate-900"></div>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Hakimi</span>
+<span class="text-[10px] font-medium text-slate-500 uppercase">PSG • DEF</span>
+</div>
+</div>
+<div class="text-center text-sm font-semibold text-slate-900 dark:text-slate-200">€6.5m</div>
+<div class="text-center text-sm font-semibold text-primary">142</div>
+<button class="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white shadow-sm hover:bg-blue-700 transition-colors ml-auto">
+<span class="material-symbols-outlined text-lg">add</span>
+</button>
+</div>
+<!-- Player Item 2 -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 items-center px-4 py-3 border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative shrink-0">
+<img alt="green soccer jersey" class="w-8 h-8 rounded-full object-cover bg-slate-200" data-alt="team jersey icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA1dawN91nYjNQcCyOCxbM1x5zbiAoel6mxygD3lpcChMHUhCQrxCU6L6cEKaDIv5JC-JbUjkfOTmz2dBklRvgr1lL9wYesX6r8By23ubBCNSF23tBMbtazbuGNp559BwO468bqYzzsvnBlepC8ZmG4qA0LBd4rPvG7x4CTMQ0MhF0DsfOqpUTRz35Z8e-GmWg_EPn1mgC8Ngy7_iinBRCQosGz1CXFScM_tE0zNJyq0OEC1xgxT-NR1cBDKTpl3aKDRSAJnRfLcYJ_"/>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Ziyech</span>
+<span class="text-[10px] font-medium text-slate-500 uppercase">GAL • MID</span>
+</div>
+</div>
+<div class="text-center text-sm font-semibold text-slate-900 dark:text-slate-200">€7.2m</div>
+<div class="text-center text-sm font-semibold text-primary">115</div>
+<button class="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white shadow-sm hover:bg-blue-700 transition-colors ml-auto">
+<span class="material-symbols-outlined text-lg">add</span>
+</button>
+</div>
+<!-- Player Item 3 (Selected) -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 items-center px-4 py-3 border-b border-slate-50 dark:border-slate-800/50 bg-primary/5 dark:bg-primary/10">
+<div class="flex items-center gap-3">
+<div class="relative shrink-0 grayscale opacity-70">
+<img alt="soccer ball pattern" class="w-8 h-8 rounded-full object-cover bg-slate-200" data-alt="team jersey icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDubgf-wI817w2D41LfSRnIwwqxlesnG7oCTfYhQ-Dl5zhZrCf_HamnY_lBeT3nzLy_uHjqBGtkoqR5TeYVyOceIw42VKrorkz_giQIKgkQoyBkBbcAFQkQMeod8KwkCtNVqYcSRJ5_m9yNR44PlytUyHHJGdjv-TMa4rijHMBB-SOXyVRQUaKZSZtMzRaUtPGqYWTW6mGGWm6XDEjD_1cozgXHU7W2gj3AnnrjaQ5JajyRFZX7OHM740KJCETjvPCgeWmyxzG94F_H"/>
+</div>
+<div class="flex flex-col opacity-70">
+<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Bounou</span>
+<span class="text-[10px] font-medium text-slate-500 uppercase">HIL • GKP</span>
+</div>
+</div>
+<div class="text-center text-sm font-semibold text-slate-400">€5.5m</div>
+<div class="text-center text-sm font-semibold text-slate-400">98</div>
+<div class="flex items-center justify-center w-8 h-8 ml-auto">
+<span class="material-symbols-outlined text-green-500 text-2xl">check_circle</span>
+</div>
+</div>
+<!-- Player Item 4 -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 items-center px-4 py-3 border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative shrink-0">
+<img alt="red jersey texture" class="w-8 h-8 rounded-full object-cover bg-slate-200" data-alt="team jersey icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuATn_5eYETA-7bo2X2XRyNU48VCbqjGgojcswYN7-sod-rhTkKZ884sDXvoAUDXyG5gk3fURIUiZstdrJfUIt0VUwr1HYBkNpOIX-bh_NQbNyoSF0CbXXXR8GvQnArQOXUOpn1Z3GNBna9_MQDP8XqfaMnG59immmZL69eOGK7RRq3gt8b0TPu7dhBKMm0b9IZ4ZwG5Vqo1cxSHOJQon78ugwXykqKx4qPt5ywDJP0h6QTpgEZEfRlJHCR1nyGXBQ0bs_A80GS21mqV"/>
+<div class="absolute -bottom-1 -right-1 bg-yellow-500 w-3 h-3 rounded-full border-2 border-white dark:border-slate-900"></div>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight">En-Nesyri</span>
+<span class="text-[10px] font-medium text-slate-500 uppercase">SEV • FWD</span>
+</div>
+</div>
+<div class="text-center text-sm font-semibold text-slate-900 dark:text-slate-200">€7.8m</div>
+<div class="text-center text-sm font-semibold text-primary">104</div>
+<button class="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white shadow-sm hover:bg-blue-700 transition-colors ml-auto">
+<span class="material-symbols-outlined text-lg">add</span>
+</button>
+</div>
+<!-- Player Item 5 -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 items-center px-4 py-3 border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative shrink-0">
+<img alt="green kit pattern" class="w-8 h-8 rounded-full object-cover bg-slate-200" data-alt="team jersey icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCPTK4iVDnWrpg3dVzTA2sPur1nDbfo_RqDkI5tZhtNyditl3XTFfg3_jzm7OPjIM54KqRi7ESydBJhaHEealhDroVkCSV_n2G333MPwAuwHFflTcDGX_uacxocMKgaZfWBjIxIG6QPysSbik6UGgf2ucxgbJJCOYFxFFAKo_hfgoSkijUn3__6dUp38I1qdVVL0R2LcIt2HCvyEJFYtv_AJLYd4PIldoJ2MCxUcLIgDhQLvhFhqVnv6i-usq3n6Hlke_CLktvfFZg9"/>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Ounahi</span>
+<span class="text-[10px] font-medium text-slate-500 uppercase">MAR • MID</span>
+</div>
+</div>
+<div class="text-center text-sm font-semibold text-slate-900 dark:text-slate-200">€5.0m</div>
+<div class="text-center text-sm font-semibold text-primary">89</div>
+<button class="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white shadow-sm hover:bg-blue-700 transition-colors ml-auto">
+<span class="material-symbols-outlined text-lg">add</span>
+</button>
+</div>
+<!-- Player Item 6 -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 items-center px-4 py-3 border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative shrink-0">
+<img alt="red jersey pattern" class="w-8 h-8 rounded-full object-cover bg-slate-200" data-alt="team jersey icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBn4-c_tIexYsBxvviAIR_Coirhfxz_dZaIRsRypO73mvR4MxY2K1g39A7wRR7gNhOn6Ga6PZiNMXC8hFETQxXvO1ONxP6hQ290L6CgDvefhkh0bi4mYtWHdglPJyTbYfHzX7vZtyFBw4INVKIt2Y64-G3yq2QQoPLX3X0fUFTo1bZbLN3JhD4VC6rC_WzK9g8I7I5f6g5G-waPXRpeCjPEdUGMB9TNkpPXMNeZ-LZh03PZ0cZuuwdPyZfAkouS1fGrBrfZa0fGJ9R3"/>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Aguerd</span>
+<span class="text-[10px] font-medium text-slate-500 uppercase">WHU • DEF</span>
+</div>
+</div>
+<div class="text-center text-sm font-semibold text-slate-900 dark:text-slate-200">€5.2m</div>
+<div class="text-center text-sm font-semibold text-primary">82</div>
+<button class="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white shadow-sm hover:bg-blue-700 transition-colors ml-auto">
+<span class="material-symbols-outlined text-lg">add</span>
+</button>
+</div>
+<!-- Player Item 7 -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 items-center px-4 py-3 border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative shrink-0">
+<img alt="abstract jersey texture" class="w-8 h-8 rounded-full object-cover bg-slate-200" data-alt="team jersey icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAr6OhiCEWqUsWZSttGy4ZrJaxVg0mKFt1VRmJfJbFX4MzLx6SC9zOViAChUJRnjGd9Wo52cPBmvPV72pxZ258_nMFHWXIVeDBal9F5snN5NbxYqBAvMeY3nwmIa--01SrF48HZVMICNQkHeFPlzflkVSLi3WNoRG5ZnNu2lOFUyI6HQ2aDMurok5lQDIyGRmsThCFjhCUoPk9lHk_PIKQPYE_J6-W8qmRAXHXjQpMp4AHZmwI6jVPEuht7aP5cZdpN3__BlMYcpYs7"/>
+<div class="absolute -bottom-1 -right-1 bg-red-500 w-3 h-3 rounded-full border-2 border-white dark:border-slate-900"></div>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Amrabat</span>
+<span class="text-[10px] font-medium text-slate-500 uppercase">MUN • MID</span>
+</div>
+</div>
+<div class="text-center text-sm font-semibold text-slate-900 dark:text-slate-200">€5.8m</div>
+<div class="text-center text-sm font-semibold text-primary">76</div>
+<button class="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white shadow-sm hover:bg-blue-700 transition-colors ml-auto">
+<span class="material-symbols-outlined text-lg">add</span>
+</button>
+</div>
+<!-- Player Item 8 -->
+<div class="grid grid-cols-[1fr_60px_60px_40px] gap-2 items-center px-4 py-3 border-b border-slate-50 dark:border-slate-800/50 hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
+<div class="flex items-center gap-3">
+<div class="relative shrink-0">
+<img alt="green soccer kit" class="w-8 h-8 rounded-full object-cover bg-slate-200" data-alt="team jersey icon" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDz_uwD2yLeBo6SGLGUdegYIs4IwPnGw-8U8YkdvqZQX1HfTJEVqffQ1o_cloyiwDc9Q8C__jP4VHTYVmVsV58s-GK9hov5dIRwQbULpTsMlI6dVUaDmDpn-vtASkX88oXyJq5l3EDhK9xXVjS2ldvQGXrmBR7rNm5SApmjtE2fCGxZXbY6-PkP8iObw_rly3UFD5RJvE07kZK2XnnTSjQpm-3ucqZdDGlGHkwd_8x9ftiLI9BSpCUUn3mRqKUnV6ShEFkJQDqfTJXn"/>
+</div>
+<div class="flex flex-col">
+<span class="text-sm font-bold text-slate-900 dark:text-white leading-tight">Harit</span>
+<span class="text-[10px] font-medium text-slate-500 uppercase">OM • MID</span>
+</div>
+</div>
+<div class="text-center text-sm font-semibold text-slate-900 dark:text-slate-200">€6.1m</div>
+<div class="text-center text-sm font-semibold text-primary">64</div>
+<button class="flex items-center justify-center w-8 h-8 rounded-full bg-primary text-white shadow-sm hover:bg-blue-700 transition-colors ml-auto">
+<span class="material-symbols-outlined text-lg">add</span>
+</button>
+</div>
+<!-- Spacer for Bottom Nav -->
+<div class="h-20"></div>
+</main>
+<!-- Bottom Navigation -->
+<nav class="fixed bottom-0 left-0 right-0 bg-white dark:bg-slate-900 border-t border-slate-100 dark:border-slate-800 pb-safe z-30">
+<div class="flex justify-around items-end h-16 pb-2">
+<a class="flex flex-col items-center justify-center gap-1 w-full text-slate-400 hover:text-primary dark:text-slate-500 dark:hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined text-[26px] group-hover:-translate-y-0.5 transition-transform duration-200">home</span>
+<span class="text-[10px] font-medium">Home</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 w-full text-slate-400 hover:text-primary dark:text-slate-500 dark:hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined text-[26px] group-hover:-translate-y-0.5 transition-transform duration-200">groups</span>
+<span class="text-[10px] font-medium">My Team</span>
+</a>
+<div class="relative w-full flex justify-center -top-6">
+<div class="absolute bg-primary rounded-full w-14 h-14 flex items-center justify-center shadow-lg border-4 border-background-light dark:border-background-dark">
+<span class="material-symbols-outlined text-white text-3xl">sports_soccer</span>
+</div>
+<span class="absolute -bottom-8 text-[10px] font-bold text-primary">Transfers</span>
+</div>
+<a class="flex flex-col items-center justify-center gap-1 w-full text-slate-400 hover:text-primary dark:text-slate-500 dark:hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined text-[26px] group-hover:-translate-y-0.5 transition-transform duration-200">emoji_events</span>
+<span class="text-[10px] font-medium">Leagues</span>
+</a>
+<a class="flex flex-col items-center justify-center gap-1 w-full text-slate-400 hover:text-primary dark:text-slate-500 dark:hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined text-[26px] group-hover:-translate-y-0.5 transition-transform duration-200">more_horiz</span>
+<span class="text-[10px] font-medium">More</span>
+</a>
+</div>
+</nav>
+</body></html>

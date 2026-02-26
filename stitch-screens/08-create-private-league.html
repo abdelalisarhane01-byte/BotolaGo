@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Create a Private League - BOTOLA GO</title>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#5500ff",
+                        "background-light": "#f6f5f8",
+                        "background-dark": "#160f23",
+                    },
+                    fontFamily: {
+                        "display": ["Lexend", "sans-serif"]
+                    },
+                    borderRadius: {"DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px"},
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark font-display text-slate-900 dark:text-slate-100 antialiased min-h-screen flex flex-col">
+<!-- Header -->
+<header class="sticky top-0 z-50 bg-white dark:bg-[#1e1430] border-b border-slate-100 dark:border-slate-800 px-4 h-14 flex items-center justify-between shadow-sm">
+<button class="text-slate-500 dark:text-slate-400 text-sm font-medium hover:text-primary transition-colors">
+            Cancel
+        </button>
+<h1 class="text-base font-bold text-center absolute left-1/2 -translate-x-1/2 text-slate-900 dark:text-white">
+            Create a League
+        </h1>
+<div class="w-10"></div> <!-- Spacer for alignment -->
+</header>
+<!-- Main Content -->
+<main class="flex-1 flex flex-col p-4 w-full max-w-md mx-auto pb-24">
+<!-- Progress Indicator -->
+<div class="flex items-center justify-center gap-2 py-4 mb-2">
+<div class="h-2 w-8 rounded-full bg-primary"></div>
+<div class="h-2 w-2 rounded-full bg-primary/20 dark:bg-slate-700"></div>
+<div class="h-2 w-2 rounded-full bg-primary/20 dark:bg-slate-700"></div>
+</div>
+<!-- League Details Section -->
+<section class="mb-8">
+<h2 class="text-lg font-bold mb-4 px-1">League Details</h2>
+<div class="bg-white dark:bg-[#1e1430] rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+<label class="flex flex-col gap-2">
+<span class="text-sm font-medium text-slate-600 dark:text-slate-300">League Name</span>
+<div class="relative">
+<input class="w-full bg-background-light dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg h-12 px-4 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all placeholder:text-slate-400 text-slate-900 dark:text-white" placeholder="e.g., Casablanca Kings" type="text"/>
+<span class="material-symbols-outlined absolute right-3 top-3 text-slate-400 text-xl pointer-events-none">
+                            edit
+                        </span>
+</div>
+</label>
+</div>
+</section>
+<!-- League Type Section -->
+<section class="mb-8">
+<h2 class="text-lg font-bold mb-4 px-1">League Type</h2>
+<div class="flex flex-col gap-3">
+<!-- Classic Card -->
+<label class="relative group cursor-pointer">
+<input checked="" class="peer sr-only" name="league_type" type="radio"/>
+<div class="bg-white dark:bg-[#1e1430] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm peer-checked:border-primary peer-checked:ring-1 peer-checked:ring-primary transition-all flex items-start gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center shrink-0 text-primary">
+<span class="material-symbols-outlined">leaderboard</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h3 class="font-bold text-slate-900 dark:text-white">Classic League</h3>
+<div class="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 peer-checked:group-[]:bg-primary peer-checked:group-[]:border-primary flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:group-[]:opacity-100"></div>
+</div>
+</div>
+<p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                                Teams are ranked based on total points accumulated throughout the season.
+                            </p>
+</div>
+</div>
+</label>
+<!-- Head-to-Head Card -->
+<label class="relative group cursor-pointer">
+<input class="peer sr-only" name="league_type" type="radio"/>
+<div class="bg-white dark:bg-[#1e1430] p-4 rounded-xl border border-slate-200 dark:border-slate-800 shadow-sm peer-checked:border-primary peer-checked:ring-1 peer-checked:ring-primary transition-all flex items-start gap-4 hover:bg-slate-50 dark:hover:bg-slate-800/50">
+<div class="w-12 h-12 rounded-full bg-orange-500/10 flex items-center justify-center shrink-0 text-orange-600">
+<span class="material-symbols-outlined">sports_soccer</span>
+</div>
+<div class="flex-1">
+<div class="flex justify-between items-center mb-1">
+<h3 class="font-bold text-slate-900 dark:text-white">Head-to-Head</h3>
+<div class="w-5 h-5 rounded-full border-2 border-slate-300 dark:border-slate-600 peer-checked:group-[]:bg-primary peer-checked:group-[]:border-primary flex items-center justify-center">
+<div class="w-2 h-2 rounded-full bg-white opacity-0 peer-checked:group-[]:opacity-100"></div>
+</div>
+</div>
+<p class="text-sm text-slate-500 dark:text-slate-400 leading-relaxed">
+                                Teams play against each other every Gameweek in a knockout style tournament.
+                            </p>
+</div>
+</div>
+</label>
+</div>
+</section>
+<!-- Scoring Starts Section -->
+<section class="mb-4">
+<h2 class="text-lg font-bold mb-4 px-1">Scoring Starts</h2>
+<div class="bg-white dark:bg-[#1e1430] rounded-xl border border-slate-200 dark:border-slate-800 p-4 shadow-sm">
+<label class="flex flex-col gap-2">
+<span class="text-sm font-medium text-slate-600 dark:text-slate-300">Start Gameweek</span>
+<div class="relative">
+<select class="w-full bg-background-light dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg h-12 px-4 focus:ring-2 focus:ring-primary/20 focus:border-primary outline-none transition-all text-slate-900 dark:text-white appearance-none cursor-pointer">
+<option>Gameweek 22</option>
+<option>Gameweek 23</option>
+<option>Gameweek 24</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-slate-400 pointer-events-none">
+                            keyboard_arrow_down
+                        </span>
+</div>
+</label>
+</div>
+</section>
+</main>
+<!-- Fixed Footer -->
+<div class="fixed bottom-0 left-0 w-full bg-white dark:bg-[#1e1430] border-t border-slate-100 dark:border-slate-800 p-4 pb-8 shadow-[0_-4px_6px_-1px_rgba(0,0,0,0.05)]">
+<div class="max-w-md mx-auto">
+<button class="w-full bg-primary hover:bg-primary/90 text-white font-bold h-12 rounded-xl flex items-center justify-center gap-2 transition-all shadow-lg shadow-primary/30 active:scale-[0.98]">
+<span>Next Step</span>
+<span class="material-symbols-outlined text-sm">arrow_forward</span>
+</button>
+</div>
+</div>
+</body></html>

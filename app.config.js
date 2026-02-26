@@ -6,9 +6,9 @@ export default {
       'expo-font',
       'expo-localization',
       'expo-web-browser',
-      [
-        'expo-apple-authentication',
-      ],
+      'expo-apple-authentication',
+      'expo-crypto',
+      'expo-notifications',
     ],
     slug: 'botola-go',
     version: '1.0.0',
@@ -25,6 +25,7 @@ export default {
     ios: {
       supportsTablet: true,
       bundleIdentifier: 'com.botolago.app',
+      usesAppleSignIn: true,
     },
     android: {
       adaptiveIcon: {
@@ -34,5 +35,10 @@ export default {
       package: 'com.botolago.app',
     },
     scheme: 'botolago',
+    extra: {
+      eas: {
+        projectId: 'YOUR_EAS_PROJECT_ID',
+      },
+    },
   },
 };

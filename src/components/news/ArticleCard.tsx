@@ -1,29 +1,35 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { colors, typography, spacing, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing, borderRadius } from '../../core/theme';
 import type { Article } from '../../data/mockData';
 
-/** Category-specific gradient colors for article card backgrounds */
-function getCategoryGradient(category: string): [string, string] {
-  const lower = category.toLowerCase();
-  if (lower.includes('match report')) return ['#1a1a2e', '#003366'];
-  if (lower.includes('fantasy')) return ['#2d1b69', '#6a3093'];
-  if (lower.includes('transfer')) return ['#c0392b', '#e67e22'];
-  if (lower.includes('preview')) return ['#1b5e20', '#43a047'];
-  if (lower.includes('interview')) return ['#004d40', '#009688'];
-  return ['#003399', '#0066FF'];
-}
+/** Category badge colors — spec: blue=match report, orange=transfer, green=preview, purple=fantasy */
+const CATEGORY_BADGE_COLORS: Record<string, string> = {
+  'match report': '#0055FF',
+  'fantasy': '#7C3AED',
+  'transfer': '#F59E0B',
+  'preview': '#10B981',
+  'interview': '#0D9488',
+};
 
-/** Category-specific badge background color */
 function getCategoryBadgeColor(category: string): string {
   const lower = category.toLowerCase();
-  if (lower.includes('match report')) return '#1a1a2e';
-  if (lower.includes('fantasy')) return '#6a3093';
-  if (lower.includes('transfer')) return '#e67e22';
-  if (lower.includes('preview')) return '#1b5e20';
-  if (lower.includes('interview')) return '#004d40';
-  return colors.primaryAccent;
+  for (const [key, color] of Object.entries(CATEGORY_BADGE_COLORS)) {
+    if (lower.includes(key)) return color;
+  }
+  return '#0055FF';
+}
+
+function getCategoryGradient(category: string): [string, string] {
+  const lower = category.toLowerCase();
+  if (lower.includes('match report')) return ['#1A1A2E', '#0044CC'];
+  if (lower.includes('fantasy')) return ['#2D1B69', '#7C3AED'];
+  if (lower.includes('transfer')) return ['#92400E', '#F59E0B'];
+  if (lower.includes('preview')) return ['#064E3B', '#10B981'];
+  if (lower.includes('interview')) return ['#134E4A', '#0D9488'];
+  return ['#0044CC', '#0055FF'];
 }
 
 interface Props {
@@ -32,15 +38,22 @@ interface Props {
 }
 
 export function ArticleCard({ article, onPress }: Props) {
+  const { colors } = useAppTheme();
   const gradientColors = getCategoryGradient(article.category);
   const badgeColor = getCategoryBadgeColor(article.category);
   const hasImage = !!article.imageUrl;
 
   return (
-    <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={styles.container}>
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={onPress}
+      style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}
+      accessibilityRole="button"
+      accessibilityLabel={`${article.category}: ${article.title}`}
+    >
       <View style={styles.imageWrap}>
         {hasImage ? (
-          <Image source={{ uri: article.imageUrl }} style={styles.image} resizeMode="cover" />
+          <Image source={{ uri: article.imageUrl, cache: 'force-cache' }} style={styles.image} resizeMode="cover" />
         ) : (
           <LinearGradient
             colors={gradientColors}
@@ -56,10 +69,10 @@ export function ArticleCard({ article, onPress }: Props) {
         </View>
       </View>
       <View style={styles.body}>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
           {article.title}
         </Text>
-        <Text style={styles.time}>{article.publishedAt}</Text>
+        <Text style={[styles.time, { color: colors.textSecondary }]}>{article.publishedAt}</Text>
       </View>
     </TouchableOpacity>
   );
@@ -68,11 +81,9 @@ export function ArticleCard({ article, onPress }: Props) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: colors.surfaceWhite,
     borderRadius: borderRadius.md,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: colors.borderLight,
   },
   imageWrap: {
     height: 100,
@@ -93,23 +104,21 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   badge: {
-    ...typography.labelSmall,
-    color: colors.textWhite,
     fontSize: 10,
+    fontWeight: '600',
+    color: '#FFFFFF',
+    textTransform: 'uppercase',
   },
   body: {
     padding: spacing.sm,
   },
   title: {
-    ...typography.label,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
     marginBottom: spacing.xs,
   },
   time: {
-    ...typography.labelSmall,
-    color: colors.textPrimary,
-    opacity: 0.5,
-    fontSize: 10,
-    textTransform: 'none',
+    fontSize: 11,
+    fontWeight: '400',
   },
 });

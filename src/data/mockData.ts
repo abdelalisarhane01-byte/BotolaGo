@@ -3,7 +3,7 @@ import type { Team } from './teams';
 // --- Article types ---
 
 export interface Article {
-  id: string;
+  id: number;
   title: string;
   subtitle?: string;
   category: string;

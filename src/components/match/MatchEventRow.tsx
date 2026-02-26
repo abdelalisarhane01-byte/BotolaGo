@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing } from '../../core/theme';
 import type { MatchEvent } from '../../data/mockMatchData';
 
 interface Props {
@@ -9,13 +10,14 @@ interface Props {
 }
 
 function EventIcon({ type }: { type: MatchEvent['type'] }) {
+  const { colors } = useAppTheme();
   switch (type) {
     case 'goal':
-      return <Ionicons name="football" size={16} color={colors.textPrimary} />;
+      return <Ionicons name="football" size={16} color={colors.text} />;
     case 'yellowCard':
-      return <View style={[styles.cardIcon, styles.yellowCard]} />;
+      return <View style={[styles.cardIcon, { backgroundColor: colors.warning }]} />;
     case 'redCard':
-      return <View style={[styles.cardIcon, styles.redCard]} />;
+      return <View style={[styles.cardIcon, { backgroundColor: colors.error }]} />;
     case 'substitution':
       return <Ionicons name="swap-horizontal" size={16} color={colors.primaryAccent} />;
     default:
@@ -24,6 +26,8 @@ function EventIcon({ type }: { type: MatchEvent['type'] }) {
 }
 
 export function MatchEventRow({ event }: Props) {
+  const { colors } = useAppTheme();
+
   if (event.type === 'halfTime' || event.type === 'fullTime' || event.type === 'assist') {
     return null;
   }
@@ -34,25 +38,25 @@ export function MatchEventRow({ event }: Props) {
     <View style={[styles.container, isHome ? styles.homeAlign : styles.awayAlign]}>
       {isHome ? (
         <>
-          <Text style={styles.minute}>{event.minute}'</Text>
+          <Text style={[styles.minute, { color: colors.textSecondary }]}>{event.minute}'</Text>
           <EventIcon type={event.type} />
           <View style={styles.textCol}>
-            <Text style={styles.playerName}>{event.playerName}</Text>
+            <Text style={[styles.playerName, { color: colors.text }]}>{event.playerName}</Text>
             {event.secondaryPlayerName ? (
-              <Text style={styles.secondary}>{event.secondaryPlayerName}</Text>
+              <Text style={[styles.secondary, { color: colors.textSecondary }]}>{event.secondaryPlayerName}</Text>
             ) : null}
           </View>
         </>
       ) : (
         <>
           <View style={[styles.textCol, styles.awayText]}>
-            <Text style={styles.playerName}>{event.playerName}</Text>
+            <Text style={[styles.playerName, { color: colors.text }]}>{event.playerName}</Text>
             {event.secondaryPlayerName ? (
-              <Text style={styles.secondary}>{event.secondaryPlayerName}</Text>
+              <Text style={[styles.secondary, { color: colors.textSecondary }]}>{event.secondaryPlayerName}</Text>
             ) : null}
           </View>
           <EventIcon type={event.type} />
-          <Text style={styles.minute}>{event.minute}'</Text>
+          <Text style={[styles.minute, { color: colors.textSecondary }]}>{event.minute}'</Text>
         </>
       )}
     </View>
@@ -74,12 +78,10 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   minute: {
-    ...typography.labelSmall,
-    color: colors.textPrimary,
-    opacity: 0.5,
+    fontSize: 12,
+    fontWeight: '600',
     width: 30,
     textAlign: 'center',
-    textTransform: 'none',
   },
   textCol: {
     flexShrink: 1,
@@ -88,26 +90,17 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   playerName: {
-    ...typography.label,
-    color: colors.textPrimary,
     fontSize: 13,
+    fontWeight: '600',
   },
   secondary: {
-    ...typography.bodySmall,
-    color: colors.textPrimary,
-    opacity: 0.5,
     fontSize: 11,
+    fontWeight: '400',
   },
   cardIcon: {
     width: 12,
     height: 16,
     borderRadius: 2,
-  },
-  yellowCard: {
-    backgroundColor: colors.warning,
-  },
-  redCard: {
-    backgroundColor: colors.error,
   },
   iconPlaceholder: {
     width: 16,

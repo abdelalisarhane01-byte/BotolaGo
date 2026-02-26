@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { typography, spacing, borderRadius } from '../../core/theme';
 import type { Transfer } from '../../data/mockStatsData';
 
 interface Props {
@@ -9,12 +10,12 @@ interface Props {
 }
 
 const TYPE_COLORS: Record<string, string> = {
-  In: '#00C853',
-  Out: '#D32F2F',
-  'Loan In': '#2196F3',
-  'Loan Out': '#FF9800',
-  'Loan Recall': '#9C27B0',
-  'Free Agent': '#607D8B',
+  In: '#10B981',
+  Out: '#EF4444',
+  'Loan In': '#3B82F6',
+  'Loan Out': '#F59E0B',
+  'Loan Recall': '#8B5CF6',
+  'Free Agent': '#6B7280',
 };
 
 function typeIcon(type: string): string {
@@ -24,13 +25,14 @@ function typeIcon(type: string): string {
 }
 
 export function TransferRow({ transfer }: Props) {
-  const color = TYPE_COLORS[transfer.type] || colors.textPrimary;
+  const { colors } = useAppTheme();
+  const color = TYPE_COLORS[transfer.type] || colors.text;
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
       <Ionicons name={typeIcon(transfer.type) as any} size={20} color={color} />
       <View style={styles.info}>
-        <Text style={styles.name}>{transfer.playerName}</Text>
-        <Text style={styles.detail}>
+        <Text style={[styles.name, { color: colors.text }]}>{transfer.playerName}</Text>
+        <Text style={[styles.detail, { color: colors.textSecondary }]}>
           {transfer.fromTeam ? transfer.fromTeam.shortName : '—'}{' → '}
           {transfer.toTeam ? transfer.toTeam.shortName : '—'}
         </Text>
@@ -48,9 +50,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: spacing.sm + 2,
     paddingHorizontal: spacing.md,
-    backgroundColor: colors.surfaceWhite,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
     gap: spacing.sm,
   },
   info: {
@@ -58,13 +58,10 @@ const styles = StyleSheet.create({
   },
   name: {
     ...typography.label,
-    color: colors.textPrimary,
     fontSize: 14,
   },
   detail: {
     ...typography.bodySmall,
-    color: colors.textPrimary,
-    opacity: 0.5,
     fontSize: 12,
   },
   typeBadge: {

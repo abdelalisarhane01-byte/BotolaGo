@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Private Leagues Management - BOTOLA GO</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#0055FF", // Matching user request for specific blue
+                        "background-light": "#F8FAFC", // Matching user request
+                        "background-dark": "#0f0f23",
+                    },
+                    fontFamily: {
+                        display: ["Lexend", "sans-serif"],
+                    },
+                    borderRadius: {
+                        DEFAULT: "0.5rem", // Slightly more rounded for modern iOS feel
+                        lg: "0.75rem",
+                        xl: "1rem",
+                        full: "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background-light dark:bg-background-dark text-slate-900 dark:text-slate-100 font-display antialiased min-h-screen flex flex-col">
+<!-- Header -->
+<header class="sticky top-0 z-50 bg-background-light/95 dark:bg-background-dark/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 pt-12 pb-3 flex items-center justify-between">
+<div class="w-10"></div> <!-- Spacer for centering -->
+<h1 class="text-base font-bold text-center flex-1">Private Leagues</h1>
+<button class="w-10 h-10 flex items-center justify-center text-primary hover:bg-primary/10 rounded-full transition-colors">
+<span class="material-symbols-outlined text-[28px]">add</span>
+</button>
+</header>
+<!-- Main Content -->
+<main class="flex-1 px-4 py-6 flex flex-col gap-6">
+<!-- Action Cards -->
+<section class="grid grid-cols-2 gap-3">
+<button class="group flex flex-col items-center justify-center gap-3 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-primary/50 transition-colors">
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[28px]">add_circle</span>
+</div>
+<span class="text-sm font-bold text-slate-900 dark:text-white">Create League</span>
+</button>
+<button class="group flex flex-col items-center justify-center gap-3 p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl hover:border-primary/50 transition-colors">
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[28px]">group_add</span>
+</div>
+<span class="text-sm font-bold text-slate-900 dark:text-white">Join League</span>
+</button>
+</section>
+<!-- Your Leagues -->
+<section class="flex flex-col gap-3">
+<div class="flex items-center justify-between px-1">
+<h2 class="text-lg font-bold">Your Leagues</h2>
+<a class="text-xs font-medium text-primary hover:underline" href="#">See All</a>
+</div>
+<div class="flex flex-col gap-3">
+<!-- League Item 1 -->
+<div class="flex items-center justify-between p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl h-[72px]">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex-shrink-0 bg-cover bg-center" data-alt="Moroccan soccer ball graphic" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCyQe2yS4OGvAEZzzIuIiCfT1RQpLi5-cmHti0xlbFQjD6HMkn99AnA5DkaBGtJArAhwtQMmxpU2LhwzNfcSbKUNAitbhxxUKgyCHl8Bkw07DnUQg6jBuYD2rjH-3fDjEJzSmqVZqdp8fsv79OTwy7UXA2812hpl4yESq_IuH6V_ox4m1kKMmZiS2RBg1dY-vwL5Doj5I9P0bfLsInm5jGh0O2p2oe-pGmo5Wn5jE-xxSYUvpw-qKIeQ5ujmBJY80fPDSUInA1ECjis');"></div>
+<div class="flex flex-col justify-center">
+<p class="text-sm font-bold text-slate-900 dark:text-white line-clamp-1">Casablanca Champions</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">3rd of 12 members</p>
+</div>
+</div>
+<button class="h-8 px-4 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg transition-colors">
+                        View
+                    </button>
+</div>
+<!-- League Item 2 -->
+<div class="flex items-center justify-between p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl h-[72px]">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-slate-100 dark:bg-slate-800 flex-shrink-0 bg-cover bg-center" data-alt="Dark abstract soccer pattern" style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuBUQeWfVVvQvn-G35opFq2CgJ0Fu_PI12GVRLA9M0lJJS4D0O2iMhQLpijzJxx5LtGfRlD9SmqOa6XRm36OnWD34xmn-Z7ZY7ncEC_N0eJ4cwPatqv_gPXcZwTXgstSa1N_ILxj0zO7Ni9POuocC0AP0-AoOO9CXL5k5Y_u1aehEiBZho6ZRF0Yf1HABuU4WkEXBjBATIff-dMVkaaN9L97xbzus_XhDlYTKsLSsC8kJcKF2873FXqpTk08xp3zbYclhT70FWz6d0wN');"></div>
+<div class="flex flex-col justify-center">
+<p class="text-sm font-bold text-slate-900 dark:text-white line-clamp-1">Office Rivals 24/25</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">1st of 8 members</p>
+</div>
+</div>
+<button class="h-8 px-4 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg transition-colors">
+                        View
+                    </button>
+</div>
+<!-- League Item 3 -->
+<div class="flex items-center justify-between p-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl h-[72px]">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-600 to-green-800 flex items-center justify-center text-white font-bold text-lg" data-alt="Initials BG gradient">
+                            RR
+                        </div>
+<div class="flex flex-col justify-center">
+<p class="text-sm font-bold text-slate-900 dark:text-white line-clamp-1">Rabat Regulars</p>
+<p class="text-xs text-slate-500 dark:text-slate-400">7th of 20 members</p>
+</div>
+</div>
+<button class="h-8 px-4 bg-primary/10 hover:bg-primary/20 text-primary text-xs font-bold rounded-lg transition-colors">
+                        View
+                    </button>
+</div>
+</div>
+</section>
+<!-- Invitations -->
+<section class="flex flex-col gap-3 pb-20">
+<div class="flex items-center gap-2 px-1">
+<h2 class="text-lg font-bold">Invitations</h2>
+<span class="flex items-center justify-center h-5 min-w-[20px] px-1.5 rounded-full bg-red-500 text-white text-[10px] font-bold">1</span>
+</div>
+<div class="flex flex-col gap-3">
+<div class="p-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+<div class="flex items-start gap-3 mb-4">
+<div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden shrink-0">
+<img alt="User avatar" class="w-full h-full object-cover" data-alt="Portrait of inviting user" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeynPLC1Y-RPtgXQ2JKTFlG_GJiz439t9H62TpFheNPj2Dsrrw6sBk-CrhFgCF2Qzm-Zx1sfkprfhu7F8F7axJqaGT8OPsqU6hbkxvp0t7b7TiQ8YgnwsAIGz0GRqd9dnmaRi3WbzrInaehJBHhVXYpS7SPxJ-b7JX9FSVmF6P8jIryzI760856OHuQQsqnRnBd36AdPKBaCfvMHhjIL5fqim_GRfmFFjdu2WorHyTg5ptzvaIHdHihNx6ZiELop5C37aPmCAscnhw"/>
+</div>
+<div class="flex flex-col">
+<p class="text-sm text-slate-900 dark:text-white">
+<span class="font-bold">Karim Ben</span> invited you to join <span class="font-bold">Atlas Lions Fantasy</span>
+</p>
+<p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Private League • 15 Members</p>
+</div>
+</div>
+<div class="flex gap-3">
+<button class="flex-1 h-9 bg-primary hover:bg-blue-600 text-white text-sm font-bold rounded-lg transition-colors">
+                            Accept
+                        </button>
+<button class="flex-1 h-9 bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-sm font-bold rounded-lg transition-colors">
+                            Decline
+                        </button>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation -->
+<nav class="sticky bottom-0 z-50 bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 pb-safe pt-2 px-6 pb-4">
+<div class="flex justify-between items-end">
+<a class="flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] group-hover:-translate-y-0.5 transition-transform">home</span>
+<span class="text-[10px] font-medium">Home</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] font-variation-settings-fill">trophy</span>
+<span class="text-[10px] font-medium">Leagues</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] group-hover:-translate-y-0.5 transition-transform">groups</span>
+<span class="text-[10px] font-medium">Team</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-slate-400 hover:text-primary transition-colors group" href="#">
+<span class="material-symbols-outlined text-[24px] group-hover:-translate-y-0.5 transition-transform">person</span>
+<span class="text-[10px] font-medium">Profile</span>
+</a>
+</div>
+</nav>
+<style>
+        .font-variation-settings-fill {
+            font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Safe area support for notched phones */
+        .pb-safe {
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+    </style>
+</body></html>

@@ -1,38 +1,45 @@
 /**
  * Botola Go Design System
- * Brand colors: #003399 (primary dark), #0066FF (accent CTA)
+ * Brand colors: #0055FF (primary), #0044CC (dark), #3B82F6 (light)
  */
 
 export const colors = {
   // Brand
-  primaryDark: '#003399',
-  primaryAccent: '#0066FF',
-  primaryGradient: ['#003399', '#0066FF'] as const,
+  primary: '#0055FF',
+  primaryDark: '#0044CC',
+  primaryLight: '#3B82F6',
+  primaryAccent: '#0055FF',
+  primaryGradient: ['#0044CC', '#0055FF'] as const,
+  accent: '#FFD700',
 
   // Surfaces & text
-  textPrimary: '#003399',
+  textPrimary: '#1A1A2E',
+  textSecondary: '#6B7280',
   textWhite: '#FFFFFF',
   surfaceWhite: '#FFFFFF',
-  surfaceLight: '#F5F5F5',
+  surfaceLight: '#F8FAFC',
 
   // UI
-  scoreBadge: '#003399',
-  border: '#E0E0E0',
-  borderLight: '#EEEEEE',
+  scoreBadge: '#0055FF',
+  border: '#E5E7EB',
+  borderLight: '#F1F5F9',
 
   // Onboarding / CTA (pink from reference)
   accentPink: '#FF2882',
 
   // Semantic
-  success: '#00C853',
-  error: '#D32F2F',
-  warning: '#FF9800',
+  success: '#10B981',
+  error: '#EF4444',
+  warning: '#F59E0B',
 
   // Player ratings
-  ratingLow: '#D32F2F',        // 0-40
-  ratingMedium: '#FF9800',     // 41-60
-  ratingGood: '#43A047',       // 61-80
-  ratingExcellent: '#1565C0',  // 81-100
+  ratingLow: '#EF4444',        // 0-40
+  ratingMedium: '#F59E0B',     // 41-60
+  ratingGood: '#10B981',       // 61-80
+  ratingExcellent: '#0055FF',  // 81-100
+
+  // Tab
+  tabInactive: '#9CA3AF',
 } as const;
 
 export const typography = {
@@ -96,9 +103,9 @@ export const spacing = {
 } as const;
 
 export const borderRadius = {
-  sm: 6,
-  md: 10,
-  lg: 14,
+  sm: 8,
+  md: 12,
+  lg: 16,
   full: 9999,
 } as const;
 

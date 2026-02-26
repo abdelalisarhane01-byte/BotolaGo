@@ -7,6 +7,8 @@
 
 import { fetchMatchDetail } from './footballService';
 import { supabase } from './supabase';
+import { BOTOLA_SEASON_ID } from '../config/env';
+import { getTeamEnrichment } from './teamLookup';
 import {
   calculateMatchRating,
   calculateSeasonRating,
@@ -28,8 +30,11 @@ function positionNameFromId(positionId: number): string {
 /**
  * Process ratings for a single finished match.
  * Returns the number of players rated.
+ *
+ * @param fixtureId - SportMonks fixture ID
+ * @param gameweek  - Optional gameweek number (stored alongside the rating)
  */
-export async function processMatchRatings(fixtureId: number): Promise<number> {
+export async function processMatchRatings(fixtureId: number, gameweek?: number): Promise<number> {
   // 1. Fetch fixture with lineups
   const match = await fetchMatchDetail(fixtureId);
   if (!match) throw new Error(`Match ${fixtureId} not found`);
@@ -48,6 +53,20 @@ export async function processMatchRatings(fixtureId: number): Promise<number> {
   const awayScoreEntry = scores.find((s: any) => s.description === 'CURRENT' && s.score?.participant === 'away');
   const homeGoals = homeScoreEntry?.score?.goals ?? 0;
   const awayGoals = awayScoreEntry?.score?.goals ?? 0;
+
+  // 2b. Cache fixture context for MOTM screen
+  const homeEnrich = getTeamEnrichment(homeParticipant.id);
+  const awayEnrich = getTeamEnrichment(awayParticipant.id);
+  await supabase.from('cached_fixtures').upsert({
+    fixture_id: fixtureId,
+    home_team: homeEnrich.shortName || homeParticipant.name || 'Home',
+    away_team: awayEnrich.shortName || awayParticipant.name || 'Away',
+    home_score: homeGoals,
+    away_score: awayGoals,
+    round: gameweek ?? null,
+    season_id: BOTOLA_SEASON_ID,
+    starting_at: match.starting_at || null,
+  }, { onConflict: 'fixture_id' });
 
   // 3. Rate each player in lineups
   const lineups = match.lineups || [];
@@ -71,6 +90,9 @@ export async function processMatchRatings(fixtureId: number): Promise<number> {
     const { error } = await supabase.from('player_ratings').upsert({
       player_id: lineup.player_id,
       match_id: fixtureId,
+      fixture_id: fixtureId,
+      gameweek: gameweek ?? null,
+      season_id: BOTOLA_SEASON_ID,
       rating: breakdown.total,
       components: {
         attacking: Math.round(breakdown.attacking * 10) / 10,

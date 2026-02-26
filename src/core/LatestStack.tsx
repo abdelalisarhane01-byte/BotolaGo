@@ -5,7 +5,7 @@ import { ArticleDetailScreen } from '../screens/latest/ArticleDetailScreen';
 
 export type LatestStackParamList = {
   LatestHome: undefined;
-  ArticleDetail: { articleId: string };
+  ArticleDetail: { articleId: number };
 };
 
 const Stack = createNativeStackNavigator<LatestStackParamList>();

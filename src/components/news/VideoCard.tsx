@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing, borderRadius } from '../../core/theme';
 import type { Video } from '../../data/mockData';
 
 interface Props {
@@ -10,19 +11,27 @@ interface Props {
 }
 
 export function VideoCard({ video, onPress }: Props) {
+  const { colors } = useAppTheme();
+
   return (
-    <TouchableOpacity activeOpacity={0.9} onPress={onPress} style={styles.container}>
+    <TouchableOpacity
+      activeOpacity={0.7}
+      onPress={onPress}
+      style={styles.container}
+      accessibilityRole="button"
+      accessibilityLabel={`Video: ${video.title}`}
+    >
       <View style={[styles.thumbnail, { backgroundColor: video.thumbnailColor }]}>
         <View style={styles.playCircle}>
-          <Ionicons name="play" size={20} color={colors.textWhite} />
+          <Ionicons name="play" size={20} color="#FFFFFF" />
         </View>
         <View style={styles.durationBadge}>
           <Text style={styles.durationText}>{video.duration}</Text>
         </View>
       </View>
       <View style={styles.body}>
-        <Text style={styles.category}>{video.category}</Text>
-        <Text style={styles.title} numberOfLines={2}>
+        <Text style={[styles.category, { color: colors.primaryAccent }]}>{video.category}</Text>
+        <Text style={[styles.title, { color: colors.text }]} numberOfLines={2}>
           {video.title}
         </Text>
       </View>
@@ -34,6 +43,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     marginBottom: spacing.md,
+    minHeight: 48,
   },
   thumbnail: {
     width: 130,
@@ -61,7 +71,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   durationText: {
-    color: colors.textWhite,
+    color: '#FFFFFF',
     fontSize: 10,
     fontWeight: '600',
   },
@@ -71,13 +81,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   category: {
-    ...typography.labelSmall,
-    color: colors.primaryAccent,
     fontSize: 10,
+    fontWeight: '600',
+    textTransform: 'uppercase',
     marginBottom: spacing.xs,
   },
   title: {
-    ...typography.label,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '600',
   },
 });

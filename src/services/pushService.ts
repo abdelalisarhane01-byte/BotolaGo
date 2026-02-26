@@ -109,7 +109,7 @@ export async function registerForPushNotifications(
       name: 'Default',
       importance: Notifications.AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#003399',
+      lightColor: '#0055FF',
     });
 
     // Additional channel for match events
@@ -118,7 +118,7 @@ export async function registerForPushNotifications(
       description: 'Goals, match starts, and match results',
       importance: Notifications.AndroidImportance.HIGH,
       vibrationPattern: [0, 250, 250, 250],
-      lightColor: '#003399',
+      lightColor: '#0055FF',
     });
 
     // Channel for fantasy/gameweek results

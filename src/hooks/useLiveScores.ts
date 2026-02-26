@@ -15,6 +15,7 @@ const PREMIUM_INTERVAL_MS = 30_000;
 export function useLiveScores(isPremium = false, enabled = true) {
   const [liveMatches, setLiveMatches] = useState<Fixture[]>([]);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const pollInterval = isPremium ? PREMIUM_INTERVAL_MS : FREE_INTERVAL_MS;
@@ -22,11 +23,12 @@ export function useLiveScores(isPremium = false, enabled = true) {
   const fetchLive = useCallback(async () => {
     try {
       setLoading(true);
+      setError(null);
       const raw = await fetchInplayMatches();
       const mapped = (raw || []).map(mapFixture);
       setLiveMatches(mapped);
-    } catch {
-      // Silently fail — keep last known state
+    } catch (err: any) {
+      setError(err?.message || 'Failed to fetch live scores');
     } finally {
       setLoading(false);
     }
@@ -60,5 +62,5 @@ export function useLiveScores(isPremium = false, enabled = true) {
     return () => sub.remove();
   }, [enabled, fetchLive]);
 
-  return { liveMatches, loading, refresh: fetchLive, hasLive: liveMatches.length > 0 };
+  return { liveMatches, loading, error, refresh: fetchLive, hasLive: liveMatches.length > 0 };
 }

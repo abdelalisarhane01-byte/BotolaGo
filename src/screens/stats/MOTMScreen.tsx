@@ -15,34 +15,12 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { Header, AnimatedListItem, RatingBadge } from '../../components/common';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import { supabase } from '../../services/supabase';
-import { BOTOLA_SEASON_ID } from '../../config/env';
+import { BOTOLA_TEAMS } from '../../data/teams';
 import type { StatsStackParamList } from '../../core/StatsStack';
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 type Props = NativeStackScreenProps<StatsStackParamList, 'MOTM'>;
-
-interface PlayerRatingRow {
-  id: string;
-  player_id: number;
-  fixture_id: number;
-  player_name: string | null;
-  team_id: number | null;
-  team_name: string | null;
-  position: string | null;
-  rating: number;
-  season_id: number;
-  created_at: string;
-}
-
-interface FixtureInfo {
-  fixture_id: number;
-  home_team: string;
-  away_team: string;
-  home_score: number;
-  away_score: number;
-  round: number;
-}
 
 interface MOTMAward {
   id: string;
@@ -66,14 +44,13 @@ interface GameweekGroup {
 /**
  * Fetch all player ratings from Supabase, grouped by fixture.
  * For each fixture, find the highest-rated player (MOTM).
- * Then enrich with fixture data to get match context.
+ * Then enrich with fixture and player data for match context.
  */
 async function fetchMOTMData(): Promise<GameweekGroup[]> {
-  // Step 1: Get all ratings for the current season, ordered by fixture and rating
+  // Step 1: Get all ratings with player info via join, ordered by rating
   const { data: ratings, error: ratingsError } = await supabase
     .from('player_ratings')
-    .select('*')
-    .eq('season_id', BOTOLA_SEASON_ID)
+    .select('id, player_id, match_id, fixture_id, gameweek, rating, players!inner(name, firstname, lastname, team_id)')
     .order('rating', { ascending: false });
 
   if (ratingsError || !ratings || ratings.length === 0) {
@@ -81,42 +58,45 @@ async function fetchMOTMData(): Promise<GameweekGroup[]> {
   }
 
   // Step 2: Find the highest-rated player per fixture (MOTM)
-  const motmByFixture = new Map<number, PlayerRatingRow>();
-  for (const row of ratings as PlayerRatingRow[]) {
-    if (!motmByFixture.has(row.fixture_id)) {
-      motmByFixture.set(row.fixture_id, row);
+  const motmByFixture = new Map<number, any>();
+  for (const row of ratings as any[]) {
+    const fid = row.fixture_id || row.match_id;
+    if (fid && !motmByFixture.has(fid)) {
+      motmByFixture.set(fid, row);
     }
-    // Already ordered desc by rating, so first occurrence per fixture is the highest
   }
 
   const fixtureIds = Array.from(motmByFixture.keys());
   if (fixtureIds.length === 0) return [];
 
   // Step 3: Fetch fixture data for match context (home/away teams, scores, round)
-  // We query our cached fixtures from Supabase if available, otherwise use the ratings' own data
-  const { data: fixtures, error: fixturesError } = await supabase
+  const { data: fixtures } = await supabase
     .from('cached_fixtures')
     .select('fixture_id, home_team, away_team, home_score, away_score, round')
     .in('fixture_id', fixtureIds);
 
-  // Build a fixture lookup map
-  const fixtureMap = new Map<number, FixtureInfo>();
-  if (!fixturesError && fixtures) {
-    for (const f of fixtures as FixtureInfo[]) {
+  const fixtureMap = new Map<number, any>();
+  if (fixtures) {
+    for (const f of fixtures) {
       fixtureMap.set(f.fixture_id, f);
     }
   }
 
   // Step 4: Build MOTM awards with match context
   const awards: MOTMAward[] = [];
-  for (const [fixtureId, player] of motmByFixture) {
+  for (const [fixtureId, row] of motmByFixture) {
+    const p = row.players;
+    const playerName = p.firstname && p.lastname ? `${p.firstname} ${p.lastname}` : p.name;
+    const team = BOTOLA_TEAMS.find((t) => String(t.id) === String(p.team_id));
+    const teamName = team?.shortName || 'Unknown Team';
     const fixture = fixtureMap.get(fixtureId);
+
     awards.push({
-      id: player.id,
-      playerName: player.player_name || 'Unknown Player',
-      teamName: player.team_name || 'Unknown Team',
-      rating: player.rating,
-      homeTeam: fixture?.home_team || player.team_name || '?',
+      id: String(row.id),
+      playerName,
+      teamName,
+      rating: Math.round(row.rating),
+      homeTeam: fixture?.home_team || teamName,
       awayTeam: fixture?.away_team || '?',
       homeScore: fixture?.home_score ?? 0,
       awayScore: fixture?.away_score ?? 0,
@@ -124,15 +104,16 @@ async function fetchMOTMData(): Promise<GameweekGroup[]> {
     });
   }
 
-  // Step 5: Group by gameweek (round)
-  // If we have fixture round data, group by it. Otherwise, group by created_at date.
+  // Step 5: Group by gameweek
+  // Use gameweek from player_ratings first, fallback to cached_fixtures round
   const roundMap = new Map<number, MOTMAward[]>();
   for (const award of awards) {
+    const row = motmByFixture.get(award.fixtureId);
     const fixture = fixtureMap.get(award.fixtureId);
-    const round = fixture?.round || 0;
-    const existing = roundMap.get(round) || [];
+    const gw = row?.gameweek || fixture?.round || 0;
+    const existing = roundMap.get(gw) || [];
     existing.push(award);
-    roundMap.set(round, existing);
+    roundMap.set(gw, existing);
   }
 
   // Convert to sorted array of groups (most recent first)

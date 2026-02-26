@@ -32,7 +32,10 @@ export function MainTabNavigator() {
         tabBarInactiveTintColor: colors.tabInactive,
         tabBarStyle: {
           backgroundColor: colors.tabBar,
-          borderTopColor: colors.borderLight,
+          borderTopColor: colors.border,
+          borderTopWidth: 1,
+          height: 49,
+          paddingBottom: 0,
         },
         tabBarLabelStyle: {
           ...typography.labelSmall,
@@ -45,8 +48,8 @@ export function MainTabNavigator() {
         component={LatestStack}
         options={{
           tabBarLabel: t('tabs.latest'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="newspaper-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'newspaper' : 'newspaper-outline'} size={size} color={color} />
           ),
         }}
       />
@@ -55,8 +58,8 @@ export function MainTabNavigator() {
         component={BotolaStack}
         options={{
           tabBarLabel: t('tabs.botola'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="football-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'football' : 'football-outline'} size={size} color={color} />
           ),
         }}
       />
@@ -65,8 +68,8 @@ export function MainTabNavigator() {
         component={FantasyStack}
         options={{
           tabBarLabel: t('tabs.fantasy'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="trophy-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'trophy' : 'trophy-outline'} size={size} color={color} />
           ),
         }}
       />
@@ -75,8 +78,8 @@ export function MainTabNavigator() {
         component={StatsStack}
         options={{
           tabBarLabel: t('tabs.stats'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="stats-chart-outline" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'stats-chart' : 'stats-chart-outline'} size={size} color={color} />
           ),
         }}
       />
@@ -85,8 +88,8 @@ export function MainTabNavigator() {
         component={MoreStack}
         options={{
           tabBarLabel: t('tabs.more'),
-          tabBarIcon: ({ color, size }) => (
-            <Ionicons name="ellipsis-horizontal" size={size} color={color} />
+          tabBarIcon: ({ color, size, focused }) => (
+            <Ionicons name={focused ? 'ellipsis-horizontal-circle' : 'ellipsis-horizontal'} size={size} color={color} />
           ),
         }}
       />

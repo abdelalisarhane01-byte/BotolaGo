@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { colors, typography, spacing } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { typography, spacing } from '../../core/theme';
 
 export interface HeaderProps {
   title: string;
@@ -20,26 +21,31 @@ export function Header({
   rightAction,
   style,
 }: HeaderProps) {
+  const { colors } = useAppTheme();
+
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
       <View style={styles.row}>
         {showBack ? (
           <TouchableOpacity
             onPress={onBack}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             style={styles.backButton}
+            activeOpacity={0.7}
+            accessibilityLabel="Go back"
+            accessibilityRole="button"
           >
-            <Ionicons name="chevron-back" size={28} color={colors.textPrimary} />
+            <Ionicons name="chevron-back" size={28} color={colors.text} />
           </TouchableOpacity>
         ) : (
           <View style={styles.backPlaceholder} />
         )}
         <View style={styles.titleWrap}>
-          <Text style={styles.title} numberOfLines={1}>
+          <Text style={[styles.title, { color: colors.text }]} numberOfLines={1}>
             {title}
           </Text>
           {subtitle ? (
-            <Text style={styles.subtitle} numberOfLines={1}>
+            <Text style={[styles.subtitle, { color: colors.textSecondary }]} numberOfLines={1}>
               {subtitle}
             </Text>
           ) : null}
@@ -56,12 +62,10 @@ export function Header({
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: colors.surfaceWhite,
     paddingTop: spacing.sm,
     paddingBottom: spacing.md,
     paddingHorizontal: spacing.md,
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
   },
   row: {
     flexDirection: 'row',
@@ -71,6 +75,9 @@ const styles = StyleSheet.create({
   backButton: {
     padding: spacing.xs,
     marginLeft: -spacing.xs,
+    minWidth: 44,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   backPlaceholder: {
     width: 36,
@@ -81,14 +88,15 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   title: {
-    ...typography.headlineSmall,
-    color: colors.textPrimary,
+    fontSize: 18,
+    fontWeight: '700',
+    lineHeight: 24,
   },
   subtitle: {
-    ...typography.bodySmall,
-    color: colors.textPrimary,
+    fontSize: 14,
+    fontWeight: '400',
+    lineHeight: 20,
     marginTop: 2,
-    opacity: 0.8,
   },
   right: {
     minWidth: 36,

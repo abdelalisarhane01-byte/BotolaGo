@@ -10,21 +10,23 @@ import {
   TextInput,
   Alert,
   Platform,
+  Dimensions,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { Header } from '../../components/common';
 import { SkeletonLoader } from '../../components/common/SkeletonLoader';
 import { PitchView } from '../../components/fantasy/PitchView';
 import { RatingBadge } from '../../components/common/RatingBadge';
+import { PlayerPhoto } from '../../components/player/PlayerPhoto';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import { useFantasyPlayers } from '../../hooks/useFantasyPlayers';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
-import { getCurrentGameweek, getTransferDeadline } from '../../services/gameweekProcessor';
+import { getCurrentGameweek, getTransferDeadline } from '../../services/gameweekManager';
 import { BOTOLA_TEAMS } from '../../data/teams';
 import type { FantasyPlayer, FantasyPosition } from '../../data/mockFantasyData';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
@@ -35,6 +37,7 @@ const POSITION_LIMITS: Record<FantasyPosition, number> = { GKP: 2, DEF: 5, MID: 
 const POSITION_TABS: (FantasyPosition | 'ALL')[] = ['ALL', 'GKP', 'DEF', 'MID', 'FWD'];
 const MAX_BUDGET = 100;
 const MAX_PER_TEAM = 3;
+const PRIMARY = '#0055FF';
 
 type SortOption = 'price_desc' | 'price_asc' | 'rating' | 'points';
 
@@ -76,12 +79,13 @@ export function CreateTeamScreen({ navigation }: Props) {
         if (teamData?.captain_id) setCaptainId(String(teamData.captain_id));
         if (teamData?.vice_captain_id) setViceCaptainId(String(teamData.vice_captain_id));
 
-        const gw = teamData?.current_gameweek || (await getCurrentGameweek()) || 1;
+        const gwInfo = await getCurrentGameweek();
+        const gw = teamData?.current_gameweek || gwInfo.current || 1;
         setGameweek(gw);
 
         const dl = await getTransferDeadline(gw + 1) || await getTransferDeadline(gw);
         if (dl) {
-          const dateStr = dl.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+          const dateStr = dl.toLocaleDateString('en-US', { day: 'numeric', month: 'short', year: 'numeric' });
           const timeStr = dl.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
           setDeadlineText(`${dateStr} ${t('fantasy.at')} ${timeStr}`);
         }
@@ -284,7 +288,14 @@ export function CreateTeamScreen({ navigation }: Props) {
   if (loading) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <Header title={t('fantasy.createTeamTitle')} showBack onBack={() => navigation.goBack()} />
+        {/* Sticky Header */}
+        <View style={[styles.stickyHeader, { borderBottomColor: colors.borderLight }]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.stickyHeaderTitle, { color: colors.text }]}>{t('fantasy.createTeamTitle')}</Text>
+          <View style={{ width: 44 }} />
+        </View>
         <View style={styles.loadingContainer}>
           <SkeletonLoader width="100%" height={40} />
           <SkeletonLoader width="100%" height={300} style={{ marginTop: spacing.md }} />
@@ -296,7 +307,13 @@ export function CreateTeamScreen({ navigation }: Props) {
   if (error) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <Header title={t('fantasy.createTeamTitle')} showBack onBack={() => navigation.goBack()} />
+        <View style={[styles.stickyHeader, { borderBottomColor: colors.borderLight }]}>
+          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+            <Ionicons name="chevron-back" size={24} color={colors.text} />
+          </TouchableOpacity>
+          <Text style={[styles.stickyHeaderTitle, { color: colors.text }]}>{t('fantasy.createTeamTitle')}</Text>
+          <View style={{ width: 44 }} />
+        </View>
         <View style={styles.loadingContainer}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
           <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
@@ -313,45 +330,54 @@ export function CreateTeamScreen({ navigation }: Props) {
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-      {/* TOP BAR */}
-      <Header title={t('fantasy.createTeamTitle')} showBack onBack={() => navigation.goBack()} />
-
-      {/* Deadline subtitle */}
-      <View style={[styles.deadlineBar, { backgroundColor: colors.surface }]}>
-        <Text style={[styles.deadlineText, { color: colors.textSecondary || colors.text }]}>
-          {t('fantasy.gameweek')} {gameweek} {deadlineText ? `${t('fantasy.deadline')}: ${deadlineText}` : ''}
-        </Text>
+      {/* 1. Sticky Header */}
+      <View style={[styles.stickyHeader, { borderBottomColor: colors.borderLight }]}>
+        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Ionicons name="chevron-back" size={24} color={colors.text} />
+        </TouchableOpacity>
+        <Text style={[styles.stickyHeaderTitle, { color: colors.text }]}>{t('fantasy.createTeamTitle')}</Text>
+        <View style={{ width: 44 }} />
       </View>
 
-      {/* Status bar */}
-      <View style={[styles.statusBar, { backgroundColor: isComplete ? '#4CAF50' + '20' : '#FFC107' + '20' }]}>
-        <Text style={[styles.statusText, { color: isComplete ? '#4CAF50' : '#FF8F00' }]}>
-          {isComplete
-            ? `${t('fantasy.squadComplete')} \u2713`
-            : `${playersNeeded} ${t('fantasy.morePlayersNeeded')}`}
-        </Text>
+      {/* 2. Deadline */}
+      <Text style={[styles.deadlineCenter, { color: colors.textSecondary }]}>
+        {t('fantasy.gameweek')} {gameweek} {deadlineText ? `${t('fantasy.deadline')}: ${deadlineText}` : ''}
+      </Text>
+
+      {/* 3. Status pill */}
+      <View style={styles.statusPillWrap}>
+        <View style={[styles.statusPill, { backgroundColor: isComplete ? '#16a34a20' : '#f59e0b20' }]}>
+          {isComplete && <Ionicons name="checkmark-circle" size={14} color="#16a34a" />}
+          <Text style={[styles.statusPillText, { color: isComplete ? '#16a34a' : '#f59e0b' }]}>
+            {isComplete
+              ? t('fantasy.squadIsComplete')
+              : `${playersNeeded} ${t('fantasy.moreNeeded')}`}
+          </Text>
+        </View>
       </View>
 
-      {/* Info row */}
-      <View style={[styles.infoRow, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
-        <Text style={[styles.infoText, { color: colors.text }]} numberOfLines={1}>
+      {/* 4. Stats bar */}
+      <View style={[styles.statsBar, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
+        <Text style={[styles.statsBarText, { color: colors.text }]} numberOfLines={1}>
           {teamName || t('fantasy.teamName')}
         </Text>
-        <Text style={[styles.infoText, { color: bank < 0 ? colors.error : colors.text }]}>
+        <View style={[styles.statsBarDivider, { backgroundColor: colors.borderLight }]} />
+        <Text style={[styles.statsBarText, { color: bank < 0 ? colors.error : colors.text }]}>
           {t('fantasy.bank')}: {bank.toFixed(1)}M
         </Text>
+        <View style={[styles.statsBarDivider, { backgroundColor: colors.borderLight }]} />
         <TouchableOpacity
           onPress={handleUndo}
           disabled={undoStack.length === 0}
-          style={[styles.undoBtn, undoStack.length === 0 && { opacity: 0.3 }]}
+          style={[styles.undoCircle, undoStack.length === 0 && { opacity: 0.3 }]}
           accessibilityLabel={t('fantasy.undo')}
         >
-          <Ionicons name="arrow-undo" size={20} color="#E91E63" />
+          <Ionicons name="arrow-undo" size={18} color="#E91E63" />
         </TouchableOpacity>
       </View>
 
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 80 }}>
-        {/* Pitch View */}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 90 }}>
+        {/* 5. Pitch */}
         <PitchView
           goalkeepers={gk}
           defenders={def}
@@ -361,7 +387,7 @@ export function CreateTeamScreen({ navigation }: Props) {
           onEmptySlotPress={openPicker}
         />
 
-        {/* Player Action Buttons (when a filled player is tapped) */}
+        {/* Player Action Buttons */}
         {selectedPlayerId && (
           <View style={[styles.playerActions, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
             <TouchableOpacity
@@ -389,12 +415,19 @@ export function CreateTeamScreen({ navigation }: Props) {
         )}
       </ScrollView>
 
-      {/* BOTTOM BAR (fixed) */}
+      {/* 7. Bottom bar */}
       <View style={[styles.bottomBar, { backgroundColor: colors.surface, borderTopColor: colors.borderLight }]}>
+        <TouchableOpacity
+          style={[styles.addPlayerBtn, { borderColor: PRIMARY }]}
+          onPress={() => { setPickerPosition(null); setFilterTab('ALL'); setPickerVisible(true); setSearchQuery(''); }}
+          activeOpacity={0.7}
+        >
+          <Text style={[styles.addPlayerText, { color: PRIMARY }]}>{t('fantasy.addPlayer')}</Text>
+        </TouchableOpacity>
         <TouchableOpacity
           style={[
             styles.confirmBtn,
-            { backgroundColor: isComplete ? '#4CAF50' : '#9E9E9E' },
+            { backgroundColor: isComplete ? PRIMARY : '#9E9E9E' },
             !isComplete && { opacity: 0.5 },
           ]}
           onPress={handleSaveSquad}
@@ -402,9 +435,7 @@ export function CreateTeamScreen({ navigation }: Props) {
           activeOpacity={0.8}
         >
           <Text style={styles.confirmBtnText}>
-            {isComplete
-              ? `${t('fantasy.confirmSquad')} (15/15)`
-              : `${t('fantasy.selectMorePlayers', { count: playersNeeded, current: squadIds.length })}`}
+            {t('fantasy.confirmTeam')} {'\u2192'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -444,7 +475,6 @@ export function CreateTeamScreen({ navigation }: Props) {
 
           {/* Filter row */}
           <View style={styles.filterContainer}>
-            {/* Position filter */}
             {!pickerPosition && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow}>
                 {POSITION_TABS.map((tab) => (
@@ -461,7 +491,6 @@ export function CreateTeamScreen({ navigation }: Props) {
               </ScrollView>
             )}
 
-            {/* Team + Sort row */}
             <View style={styles.sortFilterRow}>
               <TouchableOpacity
                 style={[styles.dropdownBtn, { borderColor: colors.borderLight }]}
@@ -488,7 +517,6 @@ export function CreateTeamScreen({ navigation }: Props) {
               </TouchableOpacity>
             </View>
 
-            {/* Team Filter Dropdown */}
             {showTeamFilter && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.teamFilterDropdown}>
                 <TouchableOpacity
@@ -526,9 +554,12 @@ export function CreateTeamScreen({ navigation }: Props) {
                   onPress={() => check.ok && handleAddPlayer(item)}
                   activeOpacity={check.ok ? 0.7 : 1}
                 >
-                  <View style={[styles.playerPhoto, { backgroundColor: item.team?.color || '#999' }]}>
-                    <Text style={styles.playerPhotoText}>{item.lastName[0]}</Text>
-                  </View>
+                  <PlayerPhoto
+                    imageUrl={item.imagePath}
+                    playerName={`${item.firstName} ${item.lastName}`}
+                    size={36}
+                    teamColor={item.team?.color}
+                  />
                   <View style={styles.pickerPlayerInfo}>
                     <Text style={[styles.pickerPlayerName, { color: colors.text }, !check.ok && { opacity: 0.4 }]}>
                       {item.firstName} {item.lastName}
@@ -567,11 +598,11 @@ export function CreateTeamScreen({ navigation }: Props) {
 
 function posColor(pos: string): string {
   switch (pos) {
-    case 'GKP': return '#FFB300';
-    case 'DEF': return '#43A047';
-    case 'MID': return '#1E88E5';
-    case 'FWD': return '#E53935';
-    default: return '#9E9E9E';
+    case 'GKP': return '#F59E0B';
+    case 'DEF': return '#10B981';
+    case 'MID': return '#0055FF';
+    case 'FWD': return '#EF4444';
+    default: return '#9CA3AF';
   }
 }
 
@@ -589,91 +620,132 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
 
-  /* Deadline Bar */
-  deadlineBar: {
-    paddingVertical: spacing.xs,
-    paddingHorizontal: spacing.md,
-    alignItems: 'center',
-  },
-  deadlineText: {
-    ...typography.bodySmall,
-    fontSize: 12,
-  },
-
-  /* Status Bar */
-  statusBar: {
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
-    alignItems: 'center',
-  },
-  statusText: {
-    ...typography.label,
-    fontSize: 13,
-  },
-
-  /* Info Row */
-  infoRow: {
+  /* 1. Sticky Header */
+  stickyHeader: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+    height: 48,
+    paddingHorizontal: 4,
     borderBottomWidth: 1,
-    gap: spacing.md,
   },
-  infoText: {
-    ...typography.body,
-    fontSize: 13,
+  backBtn: { width: 44, height: 44, justifyContent: 'center', alignItems: 'center' },
+  stickyHeaderTitle: {
+    fontSize: 18,
+    fontWeight: '700',
     flex: 1,
+    textAlign: 'center',
   },
-  undoBtn: {
-    padding: spacing.xs,
-    minWidth: 44,
-    minHeight: 44,
-    justifyContent: 'center',
+
+  /* 2. Deadline */
+  deadlineCenter: {
+    fontSize: 12,
+    textAlign: 'center',
+    paddingVertical: 6,
+  },
+
+  /* 3. Status pill */
+  statusPillWrap: {
     alignItems: 'center',
+    paddingBottom: 6,
+  },
+  statusPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingHorizontal: 14,
+    paddingVertical: 5,
+    borderRadius: 9999,
+    gap: 6,
+  },
+  statusPillText: {
+    fontSize: 13,
+    fontWeight: '600',
+  },
+
+  /* 4. Stats bar */
+  statsBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderBottomWidth: 1,
+    gap: 8,
+  },
+  statsBarText: {
+    fontSize: 13,
+    fontWeight: '500',
+    flex: 1,
+    textAlign: 'center',
+  },
+  statsBarDivider: {
+    width: 1,
+    height: 20,
+  },
+  undoCircle: {
+    width: 36,
+    height: 36,
+    borderRadius: 18,
+    backgroundColor: '#FFE0E6',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 
   /* Player Actions */
   playerActions: {
     flexDirection: 'row',
-    gap: spacing.sm,
-    margin: spacing.md,
-    padding: spacing.sm,
-    borderRadius: borderRadius.md,
+    gap: 6,
+    marginHorizontal: 12,
+    marginVertical: 6,
+    padding: 6,
+    borderRadius: 8,
     borderWidth: 1,
     justifyContent: 'center',
   },
   playerActionBtn: {
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderRadius: borderRadius.md,
-    minHeight: 44,
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 6,
+    minHeight: 36,
     justifyContent: 'center',
   },
   playerActionText: {
-    ...typography.label,
-    fontSize: 12,
+    fontSize: 11,
+    fontWeight: '600',
     color: '#000000',
   },
 
-  /* Bottom Bar */
+  /* 7. Bottom Bar */
   bottomBar: {
     position: 'absolute',
     bottom: 0,
     left: 0,
     right: 0,
-    padding: spacing.md,
+    padding: 12,
     borderTopWidth: 1,
+    flexDirection: 'row',
+    gap: 10,
+  },
+  addPlayerBtn: {
+    height: 46,
+    borderRadius: 10,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 16,
+  },
+  addPlayerText: {
+    fontSize: 14,
+    fontWeight: '600',
   },
   confirmBtn: {
-    height: 48,
-    borderRadius: borderRadius.md,
+    flex: 1,
+    height: 46,
+    borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   confirmBtnText: {
-    ...typography.label,
-    fontSize: 16,
+    fontSize: 14,
+    fontWeight: '600',
     color: '#FFFFFF',
   },
 
@@ -690,12 +762,12 @@ const styles = StyleSheet.create({
   searchBar: {
     flexDirection: 'row',
     alignItems: 'center',
-    marginHorizontal: spacing.md,
-    marginTop: spacing.sm,
-    borderRadius: borderRadius.md,
-    paddingHorizontal: spacing.sm,
-    height: 40,
-    gap: spacing.xs,
+    marginHorizontal: 10,
+    marginTop: 6,
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    height: 48,
+    gap: 8,
   },
   searchInput: {
     flex: 1,
@@ -746,32 +818,20 @@ const styles = StyleSheet.create({
   pickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+    height: 52,
+    paddingHorizontal: 10,
     borderBottomWidth: 1,
-    gap: spacing.sm,
+    gap: 6,
   },
   pickerRowDisabled: { opacity: 0.4 },
-  playerPhoto: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  playerPhotoText: {
-    color: '#FFFFFF',
-    fontWeight: '700',
-    fontSize: 16,
-  },
   pickerPlayerInfo: { flex: 1, gap: 1 },
-  pickerPlayerName: { ...typography.label, fontSize: 14 },
-  pickerPlayerTeam: { ...typography.bodySmall, opacity: 0.5, fontSize: 12 },
-  posBadge: { paddingHorizontal: 5, paddingVertical: 2, borderRadius: 3 },
-  posText: { ...typography.labelSmall, fontSize: 9, textTransform: 'none', color: '#FFFFFF' },
-  pickerPrice: { ...typography.label, fontSize: 13, width: 48, textAlign: 'center' },
-  ratingCell: { width: 40, alignItems: 'center' },
-  maxTeamText: { ...typography.bodySmall, fontSize: 9, position: 'absolute', right: spacing.md, bottom: 2 },
-  emptyPicker: { padding: spacing.xxl, alignItems: 'center' },
-  emptyPickerText: { ...typography.body, opacity: 0.5 },
+  pickerPlayerName: { fontSize: 13, fontWeight: '600' },
+  pickerPlayerTeam: { fontSize: 10, opacity: 0.5 },
+  posBadge: { paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3 },
+  posText: { fontSize: 9, fontWeight: '600', color: '#FFFFFF' },
+  pickerPrice: { fontSize: 12, fontWeight: '600', width: 44, textAlign: 'center' },
+  ratingCell: { width: 36, alignItems: 'center' },
+  maxTeamText: { fontSize: 9, position: 'absolute', right: 10, bottom: 2 },
+  emptyPicker: { padding: 32, alignItems: 'center' },
+  emptyPickerText: { fontSize: 14, opacity: 0.5 },
 });

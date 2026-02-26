@@ -291,6 +291,7 @@ function mapPlayerLineup(apiLineup: any): PlayerLineup {
     position: positionFromId(apiLineup.position_id),
     nationality: '',
     rating: 0,
+    imagePath: apiLineup.player?.image_path || undefined,
   };
 }
 
@@ -406,6 +407,7 @@ export function mapTopScorer(apiScorer: any): StatLeader {
     playerName: player?.display_name || player?.common_name || 'Unknown',
     team,
     value: apiScorer.total ?? 0,
+    imagePath: player?.image_path || undefined,
   };
 }
 

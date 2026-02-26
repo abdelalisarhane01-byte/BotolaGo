@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
-import { colors, typography, spacing } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing } from '../../core/theme';
 
 export interface TabItem<T extends string = string> {
   key: T;
@@ -20,18 +21,22 @@ export function TabBar<T extends string = string>({
   onSelect,
   style,
 }: TabBarProps<T>) {
+  const { colors } = useAppTheme();
+
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, { borderBottomColor: colors.border, backgroundColor: colors.surface }]}>
       {tabs.map((tab) => {
         const isActive = activeKey === tab.key;
         return (
           <TouchableOpacity
             key={tab.key}
-            style={[styles.tab, isActive && styles.tabActive]}
+            style={[styles.tab, isActive && { borderBottomWidth: 3, borderBottomColor: colors.primaryAccent }]}
             onPress={() => onSelect(tab.key)}
-            activeOpacity={0.8}
+            activeOpacity={0.7}
+            accessibilityRole="tab"
+            accessibilityLabel={tab.label}
           >
-            <Text style={[styles.label, isActive && styles.labelActive]}>
+            <Text style={[styles.label, { color: isActive ? colors.primaryAccent : colors.textSecondary }]}>
               {tab.label}
             </Text>
           </TouchableOpacity>
@@ -45,8 +50,6 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     borderBottomWidth: 1,
-    borderBottomColor: colors.borderLight,
-    backgroundColor: colors.surfaceWhite,
   },
   tab: {
     flex: 1,
@@ -54,18 +57,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  tabActive: {
-    borderBottomWidth: 3,
-    borderBottomColor: colors.primaryAccent,
-  },
   label: {
-    ...typography.label,
-    color: colors.textPrimary,
-    opacity: 0.7,
-  },
-  labelActive: {
-    opacity: 1,
-    color: colors.primaryAccent,
-    fontWeight: '700',
+    fontSize: 14,
+    fontWeight: '600',
   },
 });
