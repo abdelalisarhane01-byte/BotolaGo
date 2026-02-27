@@ -5,7 +5,7 @@ import {
   StyleSheet,
   ScrollView,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
@@ -105,7 +105,7 @@ export function CreatePasswordScreen({ navigation }: Props) {
           showsVerticalScrollIndicator={false}
         >
           <View style={styles.socialRow}>
-            <TouchableOpacity
+            <Pressable
               style={[styles.socialBtn, { borderColor: colors.border }]}
               onPress={handleGoogleSignUp}
               disabled={!!socialLoading}
@@ -115,8 +115,8 @@ export function CreatePasswordScreen({ navigation }: Props) {
               ) : (
                 <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.google')}</Text>
               )}
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               style={[styles.socialBtn, { borderColor: colors.border }]}
               onPress={handleAppleSignUp}
               disabled={!!socialLoading}
@@ -126,15 +126,15 @@ export function CreatePasswordScreen({ navigation }: Props) {
               ) : (
                 <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.apple')}</Text>
               )}
-            </TouchableOpacity>
+            </Pressable>
           </View>
           <View style={styles.socialRow}>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.facebook') }))}>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.facebook') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.x') }))}>
+            </Pressable>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.x') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.x')}</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
           <Text style={[styles.or, { color: colors.text }]}>{t('common.or')}</Text>
 
@@ -161,7 +161,7 @@ export function CreatePasswordScreen({ navigation }: Props) {
               secureTextEntry={!showPassword}
               autoCapitalize="none"
             />
-            <TouchableOpacity
+            <Pressable
               onPress={() => setShowPassword(!showPassword)}
               style={styles.eyeBtn}
             >
@@ -170,7 +170,7 @@ export function CreatePasswordScreen({ navigation }: Props) {
                 size={22}
                 color={colors.text}
               />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           <RequirementRow met={lenOk} label={t('auth.passwordRequirements.length')} colors={colors} />

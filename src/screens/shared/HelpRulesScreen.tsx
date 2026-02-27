@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useNavigation } from '@react-navigation/native';
@@ -56,10 +56,9 @@ export function HelpRulesScreen() {
               const isOpen = expanded.has(id);
               return (
                 <View key={id}>
-                  <TouchableOpacity
+                  <Pressable
                     style={[styles.questionRow, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}
                     onPress={() => toggle(id)}
-                    activeOpacity={0.7}
                   >
                     <Text style={[styles.questionText, { color: colors.text }]}>{t(`help.q_${key}`)}</Text>
                     <Ionicons
@@ -67,7 +66,7 @@ export function HelpRulesScreen() {
                       size={18}
                       color={colors.border}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
                   {isOpen && (
                     <View style={[styles.answerBox, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
                       <Text style={[styles.answerText, { color: colors.text }]}>{t(`help.a_${key}`)}</Text>

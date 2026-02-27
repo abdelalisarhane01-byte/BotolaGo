@@ -5,7 +5,7 @@ import {
   ScrollView,
   FlatList,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -26,17 +26,16 @@ type Props = NativeStackScreenProps<BotolaStackParamList, 'BotolaHub'>;
 
 function SectionLink({ icon, label, onPress, colors }: { icon: string; label: string; onPress: () => void; colors: any }) {
   return (
-    <TouchableOpacity
+    <Pressable
       style={[styles.sectionLink, { borderBottomColor: colors.border }]}
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={label}
     >
       <Ionicons name={icon as any} size={22} color={colors.primaryAccent} />
       <Text style={[styles.sectionLinkLabel, { color: colors.text }]}>{label}</Text>
       <Ionicons name="chevron-forward" size={20} color={colors.textSecondary} />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -139,10 +138,9 @@ export function BotolaScreen({ navigation }: Props) {
             <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('botola.recentResult')}</Text>
             {recentResults.map((r, i) => (
               <AnimatedListItem key={r.id} index={i}>
-                <TouchableOpacity
+                <Pressable
                   style={[styles.resultPreview, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
                   onPress={() => navigation.navigate('MatchDetail', { matchId: r.id })}
-                  activeOpacity={0.7}
                   accessibilityRole="button"
                   accessibilityLabel={`${r.homeTeam.shortName} ${r.homeScore} - ${r.awayScore} ${r.awayTeam.shortName}`}
                 >
@@ -158,7 +156,7 @@ export function BotolaScreen({ navigation }: Props) {
                     <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>{r.awayTeam.shortName}</Text>
                   </View>
                   <Ionicons name="chevron-forward" size={16} color={colors.textSecondary} />
-                </TouchableOpacity>
+                </Pressable>
               </AnimatedListItem>
             ))}
           </>

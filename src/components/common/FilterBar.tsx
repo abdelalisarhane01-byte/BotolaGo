@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing } from '../../core/theme';
@@ -33,18 +33,17 @@ export function FilterBar<T extends string = string>({
         {options.map((opt) => {
           const isActive = value === opt.key;
           return (
-            <TouchableOpacity
+            <Pressable
               key={opt.key}
               style={[styles.option, { backgroundColor: isActive ? colors.primaryAccent : colors.background }]}
               onPress={() => onValueChange(opt.key)}
-              activeOpacity={0.7}
               accessibilityRole="button"
               accessibilityLabel={opt.label}
             >
               <Text style={[styles.optionText, { color: isActive ? colors.textWhite : colors.text }]}>
                 {opt.label}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           );
         })}
       </View>
@@ -65,16 +64,15 @@ export function FilterBarRow({ children, onReset, style }: FilterBarRowProps) {
     <View style={[styles.row, { borderBottomColor: colors.border }]}>
       <View style={styles.rowContent}>{children}</View>
       {onReset && (
-        <TouchableOpacity
+        <Pressable
           onPress={onReset}
           style={styles.resetBtn}
-          activeOpacity={0.7}
           accessibilityLabel="Reset filters"
           accessibilityRole="button"
         >
           <Ionicons name="refresh-outline" size={20} color={colors.primaryAccent} />
           <Text style={[styles.resetText, { color: colors.primaryAccent }]}>Reset</Text>
-        </TouchableOpacity>
+        </Pressable>
       )}
     </View>
   );

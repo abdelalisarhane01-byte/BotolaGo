@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -65,11 +65,10 @@ export function FavouriteTeamScreen({ navigation }: Props) {
           {ALL_TEAMS_FOR_PICKER.map((team) => {
             const isSelected = selectedId === team.id;
             return (
-              <TouchableOpacity
+              <Pressable
                 key={team.id}
                 style={[styles.card, isSelected && { borderColor: colors.primaryAccent, backgroundColor: colors.background }]}
                 onPress={() => setSelectedId(team.id)}
-                activeOpacity={0.8}
               >
                 <TeamLogo team={team} size={44} />
                 <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={2}>
@@ -80,7 +79,7 @@ export function FavouriteTeamScreen({ navigation }: Props) {
                     <Ionicons name="checkmark-circle" size={24} color={colors.success} />
                   </View>
                 )}
-              </TouchableOpacity>
+              </Pressable>
             );
           })}
         </View>

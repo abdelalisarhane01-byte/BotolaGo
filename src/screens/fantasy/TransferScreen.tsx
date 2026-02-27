@@ -5,7 +5,7 @@ import {
   ScrollView,
   FlatList,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   Modal,
   Alert,
   RefreshControl,
@@ -312,14 +312,14 @@ export function TransferScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.primaryDark }]} edges={['top']}>
         <View style={[styles.header, { backgroundColor: 'transparent' }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={styles.headerBtn}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={24} color={colors.textWhite} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.textWhite }]}>
             {t('fantasy.transfersHub')}
           </Text>
@@ -339,14 +339,14 @@ export function TransferScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight, borderBottomWidth: 1 }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={styles.headerBtn}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
             {t('fantasy.transfersHub')}
           </Text>
@@ -355,14 +355,14 @@ export function TransferScreen({ navigation }: Props) {
         <View style={styles.errorWrap}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
           <Text style={[styles.errorText, { color: colors.error }]}>{error || playersError}</Text>
-          <TouchableOpacity
+          <Pressable
             style={[styles.retryBtn, { backgroundColor: colors.primary }]}
             onPress={onRefresh}
             accessibilityLabel={t('common.retry')}
             accessibilityRole="button"
           >
             <Text style={[styles.retryBtnText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -373,14 +373,14 @@ export function TransferScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.header, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight, borderBottomWidth: 1 }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={styles.headerBtn}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
             {t('fantasy.transfersHub')}
           </Text>
@@ -414,24 +414,24 @@ export function TransferScreen({ navigation }: Props) {
       >
         {/* 1. Header */}
         <View style={styles.header}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={[styles.headerBtn, styles.headerBtnGlass]}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={24} color={colors.textWhite} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.textWhite }]}>
             {t('fantasy.transfersHub')}
           </Text>
-          <TouchableOpacity
+          <Pressable
             style={[styles.headerBtn, styles.headerBtnGlass]}
             accessibilityLabel={t('fantasy.helpRules')}
             accessibilityRole="button"
           >
             <Ionicons name="help-circle-outline" size={22} color={colors.primary} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* 2. Frosted glass info bar */}
@@ -485,13 +485,13 @@ export function TransferScreen({ navigation }: Props) {
                 {t('fantasy.scout')}
               </Text>
             </View>
-            <TouchableOpacity
+            <Pressable
               style={[styles.filterBtn, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
               accessibilityLabel={t('common.search')}
               accessibilityRole="button"
             >
               <Ionicons name="options-outline" size={20} color={colors.textSecondary} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* Scout search */}
@@ -506,20 +506,20 @@ export function TransferScreen({ navigation }: Props) {
               autoCorrect={false}
             />
             {scoutSearch.length > 0 && (
-              <TouchableOpacity
+              <Pressable
                 onPress={() => setScoutSearch('')}
                 accessibilityLabel={t('common.reset')}
                 accessibilityRole="button"
               >
                 <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
 
           {/* Scout tabs */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scoutTabsScroll}>
             {(['all', 'watchlist', 'history'] as ScoutTabType[]).map((tab) => (
-              <TouchableOpacity
+              <Pressable
                 key={tab}
                 style={[
                   styles.scoutTabBtn,
@@ -545,7 +545,7 @@ export function TransferScreen({ navigation }: Props) {
                     : tab === 'watchlist' ? t('fantasy.watchlist')
                     : t('fantasy.history')}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </ScrollView>
 
@@ -554,7 +554,7 @@ export function TransferScreen({ navigation }: Props) {
             {scoutPlayers.map((player) => {
               const isWatched = watchlistIds.has(player.id);
               return (
-                <TouchableOpacity
+                <Pressable
                   key={player.id}
                   style={[styles.scoutCard, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
                   onPress={() => {
@@ -563,12 +563,11 @@ export function TransferScreen({ navigation }: Props) {
                       handleConfirmTransfer(player);
                     }
                   }}
-                  activeOpacity={0.7}
                   accessibilityLabel={`${player.lastName}, ${player.position}, ${player.price.toFixed(1)}M`}
                   accessibilityRole="button"
                 >
                   {/* Watchlist star */}
-                  <TouchableOpacity
+                  <Pressable
                     style={styles.watchlistBtn}
                     onPress={() => toggleWatchlist(player.id)}
                     hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
@@ -580,7 +579,7 @@ export function TransferScreen({ navigation }: Props) {
                       size={16}
                       color={isWatched ? '#F59E0B' : colors.textSecondary}
                     />
-                  </TouchableOpacity>
+                  </Pressable>
 
                   {/* Player photo */}
                   <PlayerPhoto
@@ -622,16 +621,15 @@ export function TransferScreen({ navigation }: Props) {
                       </Text>
                     </View>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>
 
           {/* Transfer History (collapsible) */}
-          <TouchableOpacity
+          <Pressable
             style={[styles.historyHeader, { borderColor: colors.borderLight }]}
             onPress={() => setShowHistory(!showHistory)}
-            activeOpacity={0.7}
             accessibilityLabel={t('transfer.transferHistory')}
             accessibilityRole="button"
           >
@@ -643,7 +641,7 @@ export function TransferScreen({ navigation }: Props) {
               size={20}
               color={colors.text}
             />
-          </TouchableOpacity>
+          </Pressable>
           {showHistory && (
             <View style={[styles.historyList, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
               {transferHistory.length === 0 ? (
@@ -681,16 +679,15 @@ export function TransferScreen({ navigation }: Props) {
           },
         ]}
       >
-        <TouchableOpacity
+        <Pressable
           style={[styles.resetBtn, { backgroundColor: colors.background, borderColor: colors.borderLight }]}
           onPress={handleReset}
-          activeOpacity={0.7}
           accessibilityLabel={t('transfer.resetTransfers')}
           accessibilityRole="button"
         >
           <Ionicons name="refresh" size={22} color={colors.text} />
-        </TouchableOpacity>
-        <TouchableOpacity
+        </Pressable>
+        <Pressable
           style={[
             styles.confirmBtn,
             { backgroundColor: pendingTransfers.length > 0 ? colors.primary : colors.textSecondary },
@@ -705,7 +702,6 @@ export function TransferScreen({ navigation }: Props) {
                 : `${t('common.confirm')} (${t('transfer.free')})`,
             );
           }}
-          activeOpacity={0.8}
           accessibilityLabel={t('fantasy.confirmTeam')}
           accessibilityRole="button"
         >
@@ -719,7 +715,7 @@ export function TransferScreen({ navigation }: Props) {
               </Text>
             </View>
           )}
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* 7. Replacement Player Modal */}
@@ -735,23 +731,22 @@ export function TransferScreen({ navigation }: Props) {
                   {selectedOut?.position} - {selectedOut?.team.shortName} - {selectedOut?.price.toFixed(1)}M
                 </Text>
               </View>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => { setShowReplacementModal(false); setSelectedOut(null); }}
                 accessibilityLabel={t('common.close')}
                 accessibilityRole="button"
               >
                 <Ionicons name="close" size={24} color={colors.text} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             <FlatList
               data={replacementPlayers}
               keyExtractor={(item) => item.id}
               renderItem={({ item }) => (
-                <TouchableOpacity
+                <Pressable
                   style={[styles.pickerRow, { borderBottomColor: colors.borderLight }]}
                   onPress={() => handleConfirmTransfer(item)}
-                  activeOpacity={0.7}
                   accessibilityLabel={`${item.firstName} ${item.lastName}, ${item.price.toFixed(1)}M`}
                   accessibilityRole="button"
                 >
@@ -776,7 +771,7 @@ export function TransferScreen({ navigation }: Props) {
                   <View style={[styles.addCircle, { backgroundColor: colors.primary }]}>
                     <Ionicons name="add" size={18} color={colors.textWhite} />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               )}
               ListEmptyComponent={
                 <View style={styles.emptyPicker}>

@@ -4,7 +4,7 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   RefreshControl,
   Image,
 } from 'react-native';
@@ -207,14 +207,14 @@ export function PointsScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <TouchableOpacity
+          <Pressable
             style={styles.headerIconBtn}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={20} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
             {t('fantasy.gameweek')} {currentGameweek} {t('fantasy.points')}
           </Text>
@@ -235,14 +235,14 @@ export function PointsScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <TouchableOpacity
+          <Pressable
             style={styles.headerIconBtn}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={20} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
             {t('fantasy.gameweek')} {currentGameweek} {t('fantasy.points')}
           </Text>
@@ -251,15 +251,14 @@ export function PointsScreen({ navigation }: Props) {
         <View style={styles.errorContainer}>
           <Ionicons name="cloud-offline-outline" size={48} color={colors.textSecondary} />
           <Text style={[styles.errorText, { color: colors.textSecondary }]}>{t('common.error')}</Text>
-          <TouchableOpacity
+          <Pressable
             style={[styles.retryButton, { backgroundColor: colors.primary }]}
             onPress={onRefresh}
-            activeOpacity={0.8}
             accessibilityLabel={t('common.retry')}
             accessibilityRole="button"
           >
             <Text style={[styles.retryButtonText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -303,14 +302,14 @@ export function PointsScreen({ navigation }: Props) {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity
+        <Pressable
           style={styles.headerIconBtn}
           onPress={() => navigation.goBack()}
           accessibilityLabel={t('common.back')}
           accessibilityRole="button"
         >
           <Ionicons name="chevron-back" size={20} color={colors.text} />
-        </TouchableOpacity>
+        </Pressable>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
           {t('fantasy.gameweek')} {currentGameweek} {t('fantasy.points')}
         </Text>
@@ -424,13 +423,12 @@ export function PointsScreen({ navigation }: Props) {
             {breakdownSorted.map((player, idx) => {
               const barColor = getBarColor(player.gwPoints, player.isCaptain, colors);
               return (
-                <TouchableOpacity
+                <Pressable
                   key={player.id}
                   style={[
                     styles.breakdownRow,
                     idx < breakdownSorted.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.borderLight },
                   ]}
-                  activeOpacity={0.7}
                   accessibilityLabel={`${player.lastName} ${player.displayPts} ${t('common.pts')}`}
                   accessibilityRole="button"
                 >
@@ -464,7 +462,7 @@ export function PointsScreen({ navigation }: Props) {
                     </View>
                     <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               );
             })}
           </View>
@@ -476,13 +474,12 @@ export function PointsScreen({ navigation }: Props) {
             <Text style={[styles.sectionTitle, { color: colors.textSecondary, opacity: 0.75 }]}>{t('fantasy.bench')}</Text>
             <View style={[styles.breakdownCard, { backgroundColor: colors.surface, borderColor: colors.border, opacity: 0.6 }]}>
               {bench.map((player, idx) => (
-                <TouchableOpacity
+                <Pressable
                   key={player.id}
                   style={[
                     styles.breakdownRow,
                     idx < bench.length - 1 && { borderBottomWidth: 1, borderBottomColor: colors.borderLight },
                   ]}
-                  activeOpacity={0.7}
                   accessibilityLabel={`${player.lastName} ${player.gwPoints} ${t('common.pts')} ${t('fantasy.bench')}`}
                   accessibilityRole="button"
                 >
@@ -499,7 +496,7 @@ export function PointsScreen({ navigation }: Props) {
                     <Text style={[styles.breakdownPts, { color: colors.textSecondary }]}>{player.gwPoints}</Text>
                     <Ionicons name="chevron-forward" size={18} color={colors.borderLight} />
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ))}
             </View>
           </View>

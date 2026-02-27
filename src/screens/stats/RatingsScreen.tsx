@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   FlatList,
-  TouchableOpacity,
+  Pressable,
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -128,7 +128,7 @@ export function RatingsScreen({ navigation }: Props) {
           player_name: p.firstname && p.lastname ? `${p.firstname} ${p.lastname}` : p.name,
           team_id: p.team_id,
           team_short: team?.shortName || '???',
-          team_color: team?.color || '#999',
+          team_color: team?.color || colors.textSecondary,
           position: p.position || '?',
           photo_url: p.photo_url,
           rating: Math.round(row.rating),
@@ -172,10 +172,9 @@ export function RatingsScreen({ navigation }: Props) {
   function renderPlayer({ item, index }: { item: RatedPlayer; index: number }) {
     const expanded = expandedId === item.player_id;
     return (
-      <TouchableOpacity
+      <Pressable
         style={[styles.playerRow, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
-        activeOpacity={0.7}
-        onPress={() => setExpandedId(expanded ? null : item.player_id)}
+                onPress={() => setExpandedId(expanded ? null : item.player_id)}
         accessibilityLabel={`${item.player_name}, ${item.team_short}, rating ${item.rating}, ranked ${index + 1}`}
         accessibilityRole="button"
         accessibilityHint={expanded ? 'Collapse rating breakdown' : 'Expand to see rating breakdown'}
@@ -214,7 +213,7 @@ export function RatingsScreen({ navigation }: Props) {
             <ComponentBar label={t('stats.discipline')} value={Math.round(item.components.discipline)} colors={colors} />
           </View>
         )}
-      </TouchableOpacity>
+      </Pressable>
     );
   }
 
@@ -227,7 +226,7 @@ export function RatingsScreen({ navigation }: Props) {
         style={[styles.gwSelector, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}
         accessibilityLabel={gameweek ? `Matchweek ${gameweek}` : 'Loading matchweek'}
       >
-        <TouchableOpacity
+        <Pressable
           onPress={() => changeGameweek(-1)}
           disabled={!gameweek || gameweek <= 1}
           style={styles.gwArrow}
@@ -240,11 +239,11 @@ export function RatingsScreen({ navigation }: Props) {
             size={22}
             color={!gameweek || gameweek <= 1 ? colors.border : colors.primaryAccent}
           />
-        </TouchableOpacity>
+        </Pressable>
         <Text style={[styles.gwText, { color: colors.text }]}>
           {gameweek ? t('stats.matchweek', { week: gameweek }) : t('common.loading')}
         </Text>
-        <TouchableOpacity
+        <Pressable
           onPress={() => changeGameweek(1)}
           disabled={!gameweek || !maxGameweek || gameweek >= maxGameweek}
           style={styles.gwArrow}
@@ -257,7 +256,7 @@ export function RatingsScreen({ navigation }: Props) {
             size={22}
             color={!gameweek || !maxGameweek || gameweek >= maxGameweek ? colors.border : colors.primaryAccent}
           />
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {loading ? (
@@ -266,16 +265,15 @@ export function RatingsScreen({ navigation }: Props) {
         <View style={styles.centered} accessibilityLabel="Error loading ratings">
           <Ionicons name="alert-circle-outline" size={40} color={colors.error} />
           <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
-          <TouchableOpacity
+          <Pressable
             style={[styles.retryButton, { borderColor: colors.error }]}
             onPress={handleRetry}
-            activeOpacity={0.7}
-            accessibilityLabel="Retry loading ratings"
+                        accessibilityLabel="Retry loading ratings"
             accessibilityRole="button"
           >
             <Ionicons name="refresh-outline" size={16} color={colors.error} />
-            <Text style={[styles.retryText, { color: colors.error }]}>Retry</Text>
-          </TouchableOpacity>
+            <Text style={[styles.retryText, { color: colors.error }]}>{t('common.retry')}</Text>
+          </Pressable>
         </View>
       ) : players.length === 0 ? (
         <EmptyState

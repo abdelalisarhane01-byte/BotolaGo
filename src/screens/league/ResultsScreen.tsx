@@ -1,15 +1,26 @@
+/**
+ * ResultsScreen — FPL Results style.
+ * SectionList grouped by date with score badges.
+ * Architecture-rules compliant.
+ */
 import React, { useState, useCallback } from 'react';
-import { View, Text, SectionList, StyleSheet, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  View,
+  Text,
+  SectionList,
+  StyleSheet,
+  Pressable,
+  RefreshControl,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { Header } from '../../components/common';
 import { ResultRow } from '../../components/league/ResultRow';
 import { SkeletonFixtureRow } from '../../components/common/SkeletonLoader';
-import { EmptyState } from '../../components/common/EmptyState';
-import { AnimatedListItem } from '../../components/common/AnimatedListItem';
-import { typography, spacing } from '../../core/theme';
+import { spacing, borderRadius } from '../../core/theme';
 import { useResults } from '../../hooks/useFootballData';
 import type { Fixture } from '../../data/mockData';
 import type { BotolaStackParamList } from '../../core/BotolaStack';
@@ -34,113 +45,96 @@ function groupByDate(results: Fixture[]): Section[] {
 export function ResultsScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
-
   const { results, loading, error, refresh } = useResults();
   const sections = groupByDate(results);
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    try {
-      await refresh();
-    } finally {
-      setRefreshing(false);
-    }
+    try { await refresh(); } finally { setRefreshing(false); }
   }, [refresh]);
 
-  // ── Loading skeleton state ──────────────────────────────────────────────
-  if (loading && !refreshing) {
-    return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <Header title={t('botola.results')} showBack onBack={() => navigation.goBack()} />
-        <View style={styles.skeletonContainer} accessibilityLabel="Loading results">
-          <SkeletonFixtureRow />
-          <SkeletonFixtureRow />
-          <SkeletonFixtureRow />
-        </View>
-      </SafeAreaView>
-    );
-  }
-
-  // ── Error state ─────────────────────────────────────────────────────────
-  if (error && !refreshing) {
-    return (
-      <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
-        <Header title={t('botola.results')} showBack onBack={() => navigation.goBack()} />
-        <EmptyState
-          icon="wifi-off"
-          title="Something went wrong"
-          message={error}
-          actionLabel="Try Again"
-          onAction={refresh}
-        />
-      </SafeAreaView>
-    );
-  }
-
-  // ── Data state ──────────────────────────────────────────────────────────
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
+    <SafeAreaView style={[$.root, { backgroundColor: colors.background }]} edges={['top']}>
       <Header title={t('botola.results')} showBack onBack={() => navigation.goBack()} />
 
-      <SectionList
-        sections={sections}
-        keyExtractor={(item) => item.id}
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        windowSize={5}
-        removeClippedSubviews
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={onRefresh}
-            tintColor={colors.primaryAccent}
-            colors={[colors.primaryAccent]}
-          />
-        }
-        renderSectionHeader={({ section }) => (
-          <View style={[styles.dateHeader, { backgroundColor: colors.background }]}>
-            <Text style={[styles.dateText, { color: colors.text }]}>{section.title}</Text>
-          </View>
-        )}
-        renderItem={({ item, index }) => (
-          <AnimatedListItem index={index}>
+      {loading && !refreshing ? (
+        <View style={$.skeletonWrap} accessibilityLabel={t('common.loading')}>
+          {[1, 2, 3, 4, 5].map((i) => <SkeletonFixtureRow key={i} />)}
+        </View>
+      ) : error && !refreshing ? (
+        <View style={$.stateWrap} accessibilityLabel={t('common.error')}>
+          <Ionicons name="cloud-offline-outline" size={48} color={colors.error} />
+          <Text style={[$.stateTitle, { color: colors.text }]}>{t('common.error')}</Text>
+          <Text style={[$.stateDesc, { color: colors.textSecondary }]}>{error}</Text>
+          <Pressable
+            style={[$.retryBtn, { backgroundColor: colors.primary }]}
+            onPress={refresh}
+            accessibilityLabel={t('common.retry')}
+            accessibilityRole="button"
+          >
+            <Text style={[$.retryText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
+          </Pressable>
+        </View>
+      ) : (
+        <SectionList
+          sections={sections}
+          keyExtractor={(item) => item.id}
+          initialNumToRender={12}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.primary} colors={[colors.primary]} />
+          }
+          renderSectionHeader={({ section }) => (
+            <View style={[$.dateRow, { backgroundColor: colors.background }]}>
+              <Text style={[$.dateText, { color: colors.text }]}>{section.title}</Text>
+            </View>
+          )}
+          renderItem={({ item }) => (
             <ResultRow
               result={item}
               onPress={() => navigation.navigate('MatchDetail', { matchId: item.id })}
             />
-          </AnimatedListItem>
-        )}
-        contentContainerStyle={styles.listContent}
-        showsVerticalScrollIndicator={false}
-        stickySectionHeadersEnabled={false}
-        ListEmptyComponent={
-          <EmptyState
-            icon="football-outline"
-            title="No results yet this season"
-            message={t('botola.noResults')}
-          />
-        }
-      />
+          )}
+          contentContainerStyle={{ paddingBottom: insets.bottom + spacing.lg, flexGrow: 1 }}
+          stickySectionHeadersEnabled={false}
+          ListEmptyComponent={
+            <View style={$.stateWrap}>
+              <Ionicons name="football-outline" size={48} color={colors.textSecondary} />
+              <Text style={[$.stateTitle, { color: colors.text }]}>{t('botola.noResults')}</Text>
+            </View>
+          }
+        />
+      )}
     </SafeAreaView>
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  skeletonContainer: {
-    paddingTop: spacing.md,
+const $ = StyleSheet.create({
+  root: { flex: 1 },
+  skeletonWrap: { paddingTop: spacing.sm },
+
+  dateRow: { paddingVertical: 10, paddingHorizontal: 16 },
+  dateText: { fontSize: 16, fontWeight: '800' },
+
+  stateWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xl,
+    gap: spacing.sm,
+    marginTop: spacing.xxl,
   },
-  dateHeader: {
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.md,
+  stateTitle: { fontSize: 18, fontWeight: '700', marginTop: spacing.sm },
+  stateDesc: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  retryBtn: {
+    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    borderRadius: borderRadius.sm,
+    marginTop: spacing.md,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  dateText: {
-    ...typography.label,
-    opacity: 0.6,
-  },
-  listContent: {
-    paddingBottom: spacing.xxl,
-    flexGrow: 1,
-  },
+  retryText: { fontSize: 15, fontWeight: '700' },
 });

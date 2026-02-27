@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { PlayerPhoto } from '../player/PlayerPhoto';
 import { useAppTheme } from '../../context/ThemeContext';
@@ -17,10 +17,9 @@ export function StatLeaderRow({ rank, leader, label, onPress }: Props) {
   const { colors } = useAppTheme();
 
   return (
-    <TouchableOpacity
+    <Pressable
       style={[styles.row, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}
       onPress={onPress}
-      activeOpacity={onPress ? 0.7 : 1}
       disabled={!onPress}
     >
       <Text style={[styles.rank, { color: colors.text }]}>{rank}</Text>
@@ -39,7 +38,7 @@ export function StatLeaderRow({ rank, leader, label, onPress }: Props) {
       </View>
       {label && <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>}
       <Ionicons name="chevron-forward" size={16} color={colors.border} />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

@@ -4,7 +4,7 @@ import {
   Text,
   FlatList,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   RefreshControl,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -180,7 +180,7 @@ export function LeaderboardScreen({ navigation }: Props) {
               {item.team_name}
             </Text>
             <Text style={[styles.rowManager, { color: colors.textSecondary }]} numberOfLines={1}>
-              {isUser ? 'You' : item.manager_name}
+              {isUser ? t('leaderboard.you') : item.manager_name}
             </Text>
           </View>
 
@@ -213,14 +213,14 @@ export function LeaderboardScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={styles.backBtn}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>{t('leaderboard.globalLeague')}</Text>
           <View style={styles.backBtn} />
         </View>
@@ -240,29 +240,28 @@ export function LeaderboardScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={styles.backBtn}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>{t('leaderboard.globalLeague')}</Text>
           <View style={styles.backBtn} />
         </View>
         <View style={styles.errorContainer}>
           <Ionicons name="cloud-offline-outline" size={48} color={colors.textSecondary} />
           <Text style={[styles.errorText, { color: colors.textSecondary }]}>{t('common.error')}</Text>
-          <TouchableOpacity
+          <Pressable
             style={[styles.retryButton, { backgroundColor: colors.primary }]}
             onPress={onRefresh}
-            activeOpacity={0.8}
             accessibilityLabel={t('common.retry')}
             accessibilityRole="button"
           >
             <Text style={[styles.retryButtonText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -274,14 +273,14 @@ export function LeaderboardScreen({ navigation }: Props) {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Header */}
       <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => navigation.goBack()}
           style={styles.backBtn}
           accessibilityLabel={t('common.back')}
           accessibilityRole="button"
         >
           <Ionicons name="chevron-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        </Pressable>
         <Text style={[styles.headerTitle, { color: colors.text }]}>{t('leaderboard.globalLeague')}</Text>
         <View style={styles.backBtn} />
       </View>
@@ -334,21 +333,21 @@ export function LeaderboardScreen({ navigation }: Props) {
       {/* Leaderboard section header */}
       <View style={styles.sectionHeader}>
         <Text style={[styles.sectionTitle, { color: colors.text }]}>{t('fantasy.standings')}</Text>
-        <TouchableOpacity
+        <Pressable
           style={styles.searchBtn}
           accessibilityLabel={t('common.search')}
           accessibilityRole="button"
         >
           <Ionicons name="search" size={20} color={colors.primary} />
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* Table Header */}
       <View style={[styles.tableHeader, { backgroundColor: colors.background, borderBottomColor: colors.border }]}>
-        <Text style={[styles.thText, styles.thRank, { color: colors.textSecondary }]}>Pos</Text>
-        <Text style={[styles.thText, styles.thTeam, { color: colors.textSecondary }]}>{t('standings.team')} & Manager</Text>
-        <Text style={[styles.thText, styles.thGW, { color: colors.textSecondary }]}>GW</Text>
-        <Text style={[styles.thText, styles.thTot, { color: colors.textSecondary }]}>TOT</Text>
+        <Text style={[styles.thText, styles.thRank, { color: colors.textSecondary }]}>{t('leaderboard.pos')}</Text>
+        <Text style={[styles.thText, styles.thTeam, { color: colors.textSecondary }]}>{t('standings.team')}</Text>
+        <Text style={[styles.thText, styles.thGW, { color: colors.textSecondary }]}>{t('leaderboard.gw')}</Text>
+        <Text style={[styles.thText, styles.thTot, { color: colors.textSecondary }]}>{t('leaderboard.total')}</Text>
       </View>
 
       {/* Table */}

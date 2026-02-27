@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing } from '../../core/theme';
@@ -18,14 +18,14 @@ export function PlayerSlot({ player, onPress }: Props) {
 
   if (!player) {
     return (
-      <TouchableOpacity style={styles.emptySlot} onPress={onPress} activeOpacity={0.7}>
+      <Pressable onPress={onPress} style={styles.emptySlot} accessibilityLabel="Add player" accessibilityRole="button">
         <View style={[styles.emptyJersey, { borderColor: colors.primaryAccent }]}>
           <Ionicons name="add" size={20} color={colors.primaryAccent} />
         </View>
         <View style={styles.emptyNameBadge}>
           <Text style={[styles.emptyText, { color: colors.primaryAccent }]}>Add</Text>
         </View>
-      </TouchableOpacity>
+      </Pressable>
     );
   }
 
@@ -33,7 +33,7 @@ export function PlayerSlot({ player, onPress }: Props) {
   const jerseyUrl = TEAM_JERSEYS[teamId];
 
   return (
-    <TouchableOpacity style={styles.slot} onPress={onPress} activeOpacity={0.7}>
+    <Pressable onPress={onPress} style={styles.slot} accessibilityLabel={player.lastName} accessibilityRole="button">
       <JerseyImage
         jerseyUrl={jerseyUrl}
         teamName={player.team.shortName || player.team.name}
@@ -41,12 +41,12 @@ export function PlayerSlot({ player, onPress }: Props) {
         size={48}
       />
       <View style={styles.nameBadge}>
-        <Text style={styles.nameText} numberOfLines={1}>{player.lastName}</Text>
+        <Text style={[styles.nameText, { color: colors.text }]} numberOfLines={1}>{player.lastName}</Text>
       </View>
       <View style={[styles.priceBadge, { backgroundColor: colors.primaryDark }]}>
-        <Text style={styles.priceText}>{player.price.toFixed(1)}</Text>
+        <Text style={[styles.priceText, { color: colors.textWhite }]}>{player.price.toFixed(1)}</Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.5)',
   },
   nameBadge: {
-    backgroundColor: '#FFFFFF',
+    backgroundColor: 'rgba(255,255,255,0.9)',
     paddingHorizontal: 4,
     paddingVertical: 1,
     borderRadius: 3,
@@ -81,7 +81,6 @@ const styles = StyleSheet.create({
   nameText: {
     fontSize: 9,
     fontWeight: '600',
-    color: '#1A1A2E',
   },
   emptyNameBadge: {
     backgroundColor: 'rgba(255,255,255,0.5)',
@@ -102,6 +101,5 @@ const styles = StyleSheet.create({
   priceText: {
     fontSize: 9,
     fontWeight: '600',
-    color: '#FFFFFF',
   },
 });

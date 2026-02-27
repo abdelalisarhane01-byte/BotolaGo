@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   Alert,
@@ -76,9 +76,9 @@ export function TeamNameScreen({ navigation }: Props) {
       >
         {/* Header with close button */}
         <View style={styles.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.closeBtn}>
+          <Pressable onPress={() => navigation.goBack()} style={styles.closeBtn}>
             <Ionicons name="close" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={styles.content}>
@@ -129,11 +129,10 @@ export function TeamNameScreen({ navigation }: Props) {
 
         {/* Save Button */}
         <View style={styles.footer}>
-          <TouchableOpacity
+          <Pressable
             style={[styles.saveButton, { backgroundColor: colors.primaryAccent }, !isValid && { backgroundColor: colors.border }]}
             onPress={handleSave}
             disabled={!isValid || saving}
-            activeOpacity={0.8}
           >
             {saving ? (
               <ActivityIndicator size="small" color={colors.textWhite} />
@@ -143,7 +142,7 @@ export function TeamNameScreen({ navigation }: Props) {
                 <Ionicons name="arrow-forward" size={20} color={colors.textWhite} />
               </>
             )}
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </KeyboardAvoidingView>
     </SafeAreaView>

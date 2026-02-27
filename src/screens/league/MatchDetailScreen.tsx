@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, ScrollView, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, ScrollView, Text, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -286,28 +286,28 @@ function LineupsTab({ match }: { match: MatchDetail }) {
       {/* Formation Toggle */}
       <View style={lu.fmWrap}>
         <View style={[lu.fmPill, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-          <TouchableOpacity
-            style={[lu.fmBtn, showHome && lu.fmBtnOn]}
+          <Pressable
+            style={[lu.fmBtn, showHome && { backgroundColor: colors.primary }]}
             onPress={() => setShowHome(true)}
-            activeOpacity={0.7}
             accessibilityRole="tab"
             accessibilityState={{ selected: showHome }}
+            accessibilityLabel={`${t('match.home')} (${homeFmt})`}
           >
-            <Text style={[lu.fmTxt, showHome && lu.fmTxtOn]}>
+            <Text style={[lu.fmTxt, { color: colors.textSecondary }, showHome && { color: colors.textWhite, fontWeight: '700' }]}>
               {t('match.home')} ({homeFmt})
             </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[lu.fmBtn, !showHome && lu.fmBtnOn]}
+          </Pressable>
+          <Pressable
+            style={[lu.fmBtn, !showHome && { backgroundColor: colors.primary }]}
             onPress={() => setShowHome(false)}
-            activeOpacity={0.7}
             accessibilityRole="tab"
             accessibilityState={{ selected: !showHome }}
+            accessibilityLabel={`${t('match.away')} (${awayFmt})`}
           >
-            <Text style={[lu.fmTxt, !showHome && lu.fmTxtOn]}>
+            <Text style={[lu.fmTxt, { color: colors.textSecondary }, !showHome && { color: colors.textWhite, fontWeight: '700' }]}>
               {t('match.away')} ({awayFmt})
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
 
@@ -531,9 +531,9 @@ export function MatchDetailScreen({ navigation, route }: Props) {
         <Header title={t('match.matchCentre')} showBack onBack={() => navigation.goBack()} />
         <EmptyState
           icon="alert-circle-outline"
-          title={t('common.error') || 'Something went wrong'}
+          title={t('common.error')}
           message={error}
-          actionLabel={t('common.retry') || 'Retry'}
+          actionLabel={t('common.retry')}
           onAction={handleRetry}
         />
       </SafeAreaView>
@@ -547,9 +547,9 @@ export function MatchDetailScreen({ navigation, route }: Props) {
         <Header title={t('match.matchCentre')} showBack onBack={() => navigation.goBack()} />
         <EmptyState
           icon="football-outline"
-          title={t('match.notFound') || 'Match not found'}
-          message={t('match.notFoundMessage') || 'This match could not be loaded.'}
-          actionLabel={t('common.goBack') || 'Go Back'}
+          title={t('common.noData')}
+          message={t('common.noData')}
+          actionLabel={t('common.back')}
           onAction={() => navigation.goBack()}
         />
       </SafeAreaView>
@@ -695,15 +695,7 @@ const lu = StyleSheet.create({
     elevation: 1,
   },
   fmBtn: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.full },
-  fmBtnOn: {
-    backgroundColor: '#0055FF',
-    shadowColor: '#0055FF',
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    elevation: 2,
-  },
-  fmTxt: { fontSize: 12, fontWeight: '500', color: '#94a3b8' },
-  fmTxtOn: { color: '#fff', fontWeight: '700' },
+  fmTxt: { fontSize: 12, fontWeight: '500' },
 
   /* Pitch */
   pitchOuter: { marginHorizontal: spacing.md, marginBottom: spacing.lg },

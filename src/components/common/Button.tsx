@@ -1,6 +1,6 @@
 import React from 'react';
 import {
-  TouchableOpacity,
+  Pressable,
   Text,
   StyleSheet,
   StyleProp,
@@ -58,10 +58,9 @@ export function Button({
   const { container: variantContainer, text: variantText } = variantStyles[variant];
 
   return (
-    <TouchableOpacity
+    <Pressable
       onPress={onPress}
       disabled={disabled || loading}
-      activeOpacity={0.7}
       accessibilityRole="button"
       accessibilityLabel={title}
       style={[
@@ -79,7 +78,7 @@ export function Button({
       ) : (
         <Text style={[styles.text, variantText, textStyle]}>{title}</Text>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

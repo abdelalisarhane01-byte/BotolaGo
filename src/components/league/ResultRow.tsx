@@ -1,8 +1,11 @@
+/**
+ * ResultRow — FPL Results style.
+ * TeamName Logo | Score Badge | Logo TeamName →
+ */
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
 import { TeamLogo } from './TeamLogo';
 import type { Fixture } from '../../data/mockData';
 
@@ -15,77 +18,42 @@ export function ResultRow({ result, onPress }: Props) {
   const { colors } = useAppTheme();
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <Pressable
       onPress={onPress}
-      style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
+      style={[$.row, { borderBottomColor: colors.borderLight }]}
       accessibilityRole="button"
       accessibilityLabel={`${result.homeTeam.shortName} ${result.homeScore} - ${result.awayScore} ${result.awayTeam.shortName}`}
     >
-      <View style={styles.teamSide}>
-        <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={1}>{result.homeTeam.shortName}</Text>
-        <TeamLogo team={result.homeTeam} size={28} />
+      <Text style={[$.name, { color: colors.text }]} numberOfLines={1}>{result.homeTeam.shortName}</Text>
+      <TeamLogo team={result.homeTeam} size={28} />
+      <View style={[$.scoreBadge, { backgroundColor: colors.scoreBadge }]}>
+        <Text style={[$.scoreText, { color: colors.textWhite }]}>
+          {result.homeScore} - {result.awayScore}
+        </Text>
       </View>
-
-      <View style={styles.center}>
-        <View style={[styles.scoreBadge, { backgroundColor: colors.scoreBadge }]}>
-          <Text style={styles.scoreText}>
-            {result.homeScore} - {result.awayScore}
-          </Text>
-        </View>
-      </View>
-
-      <View style={[styles.teamSide, styles.awaySide]}>
-        <TeamLogo team={result.awayTeam} size={28} />
-        <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={1}>{result.awayTeam.shortName}</Text>
-      </View>
-
-      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} style={styles.chevron} />
-    </TouchableOpacity>
+      <TeamLogo team={result.awayTeam} size={28} />
+      <Text style={[$.name, { color: colors.text, textAlign: 'right' }]} numberOfLines={1}>{result.awayTeam.shortName}</Text>
+      <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
+    </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
+const $ = StyleSheet.create({
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
-    borderBottomWidth: 1,
-    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    gap: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  teamSide: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: spacing.sm,
-  },
-  awaySide: {
-    justifyContent: 'flex-start',
-  },
-  teamName: {
-    fontSize: 14,
-    fontWeight: '700',
-    flexShrink: 1,
-  },
-  center: {
-    marginHorizontal: spacing.sm,
-  },
+  name: { flex: 1, fontSize: 14, fontWeight: '600' },
   scoreBadge: {
-    paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xs,
-    borderRadius: borderRadius.sm,
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 6,
     minWidth: 52,
     alignItems: 'center',
   },
-  scoreText: {
-    fontSize: 14,
-    fontWeight: '700',
-    color: '#FFFFFF',
-  },
-  chevron: {
-    marginLeft: spacing.xs,
-  },
+  scoreText: { fontSize: 13, fontWeight: '700' },
 });

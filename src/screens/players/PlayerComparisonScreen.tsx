@@ -5,7 +5,7 @@ import {
   TextInput,
   FlatList,
   ScrollView,
-  TouchableOpacity,
+  Pressable,
   Modal,
   StyleSheet,
   ActivityIndicator,
@@ -125,9 +125,9 @@ function PlayerPickerModal({
       <SafeAreaView style={[styles.modalContainer, { backgroundColor: colors.surface }]} edges={['top']}>
         <View style={[styles.modalHeader, { borderBottomColor: colors.borderLight }]}>
           <Text style={[styles.modalTitle, { color: colors.text }]}>{t('players.selectPlayer')}</Text>
-          <TouchableOpacity onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
+          <Pressable onPress={onClose} hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}>
             <Ionicons name="close" size={28} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <View style={styles.modalSearchWrap}>
@@ -152,13 +152,12 @@ function PlayerPickerModal({
             data={filtered}
             keyExtractor={(item) => item.id}
             renderItem={({ item }) => (
-              <TouchableOpacity
+              <Pressable
                 style={[styles.pickerItem, { borderBottomColor: colors.borderLight }]}
                 onPress={() => {
                   onSelect(item);
                   setSearch('');
                 }}
-                activeOpacity={0.7}
               >
                 <PlayerPhoto
                   imageUrl={item.imagePath}
@@ -175,7 +174,7 @@ function PlayerPickerModal({
                     {item.team.shortName} · {item.position}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
             )}
             showsVerticalScrollIndicator={false}
             contentContainerStyle={styles.pickerListContent}
@@ -220,10 +219,9 @@ export function PlayerComparisonScreen({ navigation }: Props) {
 
       {/* Player selector slots */}
       <View style={[styles.selectorRow, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
-        <TouchableOpacity
+        <Pressable
           style={styles.selectorSlot}
           onPress={() => setPickerTarget('a')}
-          activeOpacity={0.7}
         >
           {playerA ? (
             <>
@@ -248,16 +246,15 @@ export function PlayerComparisonScreen({ navigation }: Props) {
               <Text style={[styles.selectorHint, { color: colors.primaryAccent }]}>{t('players.selectPlayer')}</Text>
             </>
           )}
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={styles.vsContainer}>
           <Text style={[styles.vsText, { color: colors.text }]}>VS</Text>
         </View>
 
-        <TouchableOpacity
+        <Pressable
           style={styles.selectorSlot}
           onPress={() => setPickerTarget('b')}
-          activeOpacity={0.7}
         >
           {playerB ? (
             <>
@@ -282,7 +279,7 @@ export function PlayerComparisonScreen({ navigation }: Props) {
               <Text style={[styles.selectorHint, { color: colors.primaryAccent }]}>{t('players.selectPlayer')}</Text>
             </>
           )}
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* Comparison body */}

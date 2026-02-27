@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, ViewStyle, Pressable } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
 import { borderRadius } from '../../core/theme';
 
@@ -30,14 +30,13 @@ export function Card({
 
   if (onPress) {
     return (
-      <TouchableOpacity
-        activeOpacity={0.7}
+      <Pressable
         onPress={onPress}
         style={cardStyle}
         accessibilityRole="button"
       >
         {children}
-      </TouchableOpacity>
+      </Pressable>
     );
   }
 

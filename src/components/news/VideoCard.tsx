@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing, borderRadius } from '../../core/theme';
@@ -14,8 +14,7 @@ export function VideoCard({ video, onPress }: Props) {
   const { colors } = useAppTheme();
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <Pressable
       onPress={onPress}
       style={styles.container}
       accessibilityRole="button"
@@ -35,7 +34,7 @@ export function VideoCard({ video, onPress }: Props) {
           {video.title}
         </Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing, borderRadius } from '../../core/theme';
 import { TeamLogo } from './TeamLogo';
@@ -14,8 +14,7 @@ export function FixtureCard({ fixture, onPress }: Props) {
   const { colors } = useAppTheme();
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <Pressable
       onPress={onPress}
       style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}
       accessibilityRole="button"
@@ -44,7 +43,7 @@ export function FixtureCard({ fixture, onPress }: Props) {
           <Text style={[styles.teamAbbr, { color: colors.text }]} numberOfLines={1}>{fixture.awayTeam.shortName}</Text>
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

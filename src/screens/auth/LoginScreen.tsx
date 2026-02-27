@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   TextInput,
-  TouchableOpacity,
+  Pressable,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -114,7 +114,7 @@ export function LoginScreen({ navigation }: Props) {
         >
           {/* Social buttons at top — visible without scrolling */}
           <View style={styles.socialRow}>
-            <TouchableOpacity
+            <Pressable
               style={[styles.socialBtn, { borderColor: colors.border }]}
               onPress={handleGoogleLogin}
               disabled={!!socialLoading}
@@ -124,8 +124,8 @@ export function LoginScreen({ navigation }: Props) {
               ) : (
                 <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.google')}</Text>
               )}
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               style={[styles.socialBtn, { borderColor: colors.border }]}
               onPress={handleAppleLogin}
               disabled={!!socialLoading}
@@ -135,15 +135,15 @@ export function LoginScreen({ navigation }: Props) {
               ) : (
                 <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.apple')}</Text>
               )}
-            </TouchableOpacity>
+            </Pressable>
           </View>
           <View style={styles.socialRow}>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.facebook') }))}>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.facebook') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.x') }))}>
+            </Pressable>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.x') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.x')}</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
           <Text style={[styles.or, { color: colors.text }]}>{t('common.or')}</Text>
 
@@ -168,7 +168,7 @@ export function LoginScreen({ navigation }: Props) {
             secureTextEntry
             autoCapitalize="none"
           />
-          <TouchableOpacity
+          <Pressable
             onPress={() => {
               if (!email.trim()) {
                 Alert.alert(t('auth.resetPassword'), t('auth.enterEmailFirst'));
@@ -197,7 +197,7 @@ export function LoginScreen({ navigation }: Props) {
             style={styles.forgotWrap}
           >
             <Text style={[styles.forgot, { color: colors.primaryAccent }]}>{t('auth.forgotPassword')}</Text>
-          </TouchableOpacity>
+          </Pressable>
 
           {error ? <Text style={[styles.error, { color: colors.error }]}>{error}</Text> : null}
 

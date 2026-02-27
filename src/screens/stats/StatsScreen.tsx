@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useMemo } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, RefreshControl } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable, RefreshControl } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -28,17 +28,17 @@ function SectionLink({
   colors: any;
 }) {
   return (
-    <TouchableOpacity
+    <Pressable
       style={[styles.sectionLink, { borderBottomColor: colors.borderLight }]}
       onPress={onPress}
-      activeOpacity={0.7}
+
       accessibilityLabel={label}
       accessibilityRole="button"
     >
       <Ionicons name={icon as any} size={22} color={colors.primaryAccent} />
       <Text style={[styles.sectionLinkLabel, { color: colors.text }]}>{label}</Text>
       <Ionicons name="chevron-forward" size={20} color={colors.border} />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -61,6 +61,7 @@ function StatSection({
   noDataText: string;
   onRetry?: () => void;
 }) {
+  const { t } = useTranslation();
   return (
     <>
       <View style={styles.sectionTitleRow}>
@@ -91,16 +92,16 @@ function StatSection({
             <Ionicons name="alert-circle-outline" size={28} color={colors.error} />
             <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
             {onRetry ? (
-              <TouchableOpacity
+              <Pressable
                 style={[styles.retryButton, { borderColor: colors.error }]}
                 onPress={onRetry}
-                activeOpacity={0.7}
+          
                 accessibilityLabel={`Retry loading ${title}`}
                 accessibilityRole="button"
               >
                 <Ionicons name="refresh-outline" size={16} color={colors.error} />
-                <Text style={[styles.retryText, { color: colors.error }]}>Retry</Text>
-              </TouchableOpacity>
+                <Text style={[styles.retryText, { color: colors.error }]}>{t('common.retry')}</Text>
+              </Pressable>
             ) : null}
           </View>
         ) : data.length > 0 ? (

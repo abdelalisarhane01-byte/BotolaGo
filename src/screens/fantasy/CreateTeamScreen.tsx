@@ -5,7 +5,7 @@ import {
   ScrollView,
   FlatList,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   Modal,
   TextInput,
   Alert,
@@ -301,14 +301,14 @@ export function CreateTeamScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.header, { borderBottomColor: colors.borderLight }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={styles.backBtn}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
             {t('fantasy.createTeamTitle')}
           </Text>
@@ -330,14 +330,14 @@ export function CreateTeamScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.header, { borderBottomColor: colors.borderLight }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={styles.backBtn}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>
             {t('fantasy.createTeamTitle')}
           </Text>
@@ -346,7 +346,7 @@ export function CreateTeamScreen({ navigation }: Props) {
         <View style={styles.errorWrap}>
           <Ionicons name="alert-circle-outline" size={48} color={colors.error} />
           <Text style={[styles.errorText, { color: colors.error }]}>{error}</Text>
-          <TouchableOpacity
+          <Pressable
             style={[styles.retryBtn, { backgroundColor: colors.primary }]}
             onPress={refresh}
             accessibilityLabel={t('common.retry')}
@@ -355,7 +355,7 @@ export function CreateTeamScreen({ navigation }: Props) {
             <Text style={[styles.retryBtnText, { color: colors.textWhite }]}>
               {t('common.retry')}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -372,14 +372,14 @@ export function CreateTeamScreen({ navigation }: Props) {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* 1. Header */}
       <View style={[styles.header, { borderBottomColor: colors.borderLight }]}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => navigation.goBack()}
           style={styles.backBtn}
           accessibilityLabel={t('common.back')}
           accessibilityRole="button"
         >
           <Ionicons name="chevron-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        </Pressable>
         <Text style={[styles.headerTitle, { color: colors.text }]}>
           {t('fantasy.createTeamTitle')}
         </Text>
@@ -432,7 +432,7 @@ export function CreateTeamScreen({ navigation }: Props) {
         </View>
         <View style={[styles.statsBarDivider, { backgroundColor: colors.border }]} />
         <View style={styles.statsBarColSmall}>
-          <TouchableOpacity
+          <Pressable
             onPress={handleUndo}
             disabled={undoStack.length === 0}
             style={[
@@ -444,7 +444,7 @@ export function CreateTeamScreen({ navigation }: Props) {
             accessibilityRole="button"
           >
             <Ionicons name="arrow-undo" size={18} color={colors.textSecondary} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
 
@@ -474,23 +474,23 @@ export function CreateTeamScreen({ navigation }: Props) {
         {/* 5b. Player action buttons */}
         {selectedPlayerId && (
           <View style={[styles.playerActions, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-            <TouchableOpacity
+            <Pressable
               style={[styles.actionBtn, { backgroundColor: colors.warning }]}
               onPress={() => handleSetCaptain(selectedPlayerId)}
               accessibilityLabel={t('fantasy.captain')}
               accessibilityRole="button"
             >
               <Text style={[styles.actionBtnText, { color: colors.text }]}>{t('fantasy.captain')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               style={[styles.actionBtn, { backgroundColor: colors.primary + '40' }]}
               onPress={() => handleSetViceCaptain(selectedPlayerId)}
               accessibilityLabel={t('fantasy.viceCaptain')}
               accessibilityRole="button"
             >
               <Text style={[styles.actionBtnText, { color: colors.text }]}>{t('fantasy.viceCaptain')}</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               style={[styles.actionBtn, { backgroundColor: colors.error }]}
               onPress={() => {
                 const p = squad.find((pl) => pl.id === selectedPlayerId);
@@ -500,7 +500,7 @@ export function CreateTeamScreen({ navigation }: Props) {
               accessibilityRole="button"
             >
               <Text style={[styles.actionBtnText, { color: colors.textWhite }]}>{t('fantasy.remove')}</Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
         )}
 
@@ -511,7 +511,7 @@ export function CreateTeamScreen({ navigation }: Props) {
           </Text>
           <View style={styles.benchRow}>
             {benchSlots.map((slot, idx) => (
-              <TouchableOpacity
+              <Pressable
                 key={slot.player?.id ?? `bench-${slot.position}-${idx}`}
                 style={styles.benchSlot}
                 onPress={() =>
@@ -519,7 +519,6 @@ export function CreateTeamScreen({ navigation }: Props) {
                     ? setSelectedPlayerId(slot.player.id)
                     : openPicker(slot.position)
                 }
-                activeOpacity={0.7}
                 accessibilityLabel={
                   slot.player
                     ? `${slot.player.lastName}, ${slot.position}`
@@ -563,7 +562,7 @@ export function CreateTeamScreen({ navigation }: Props) {
                     </View>
                   </>
                 )}
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -580,7 +579,7 @@ export function CreateTeamScreen({ navigation }: Props) {
           },
         ]}
       >
-        <TouchableOpacity
+        <Pressable
           style={[styles.addPlayerBtn, { borderColor: colors.border }]}
           onPress={() => {
             setPickerPosition(null);
@@ -588,7 +587,6 @@ export function CreateTeamScreen({ navigation }: Props) {
             setPickerVisible(true);
             setSearchQuery('');
           }}
-          activeOpacity={0.7}
           accessibilityLabel={t('fantasy.addPlayer', { defaultValue: 'Add Player' })}
           accessibilityRole="button"
         >
@@ -596,8 +594,8 @@ export function CreateTeamScreen({ navigation }: Props) {
           <Text style={[styles.addPlayerText, { color: colors.text }]}>
             {t('fantasy.addPlayer', { defaultValue: 'Add Player' })}
           </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
+        </Pressable>
+        <Pressable
           style={[
             styles.confirmBtn,
             { backgroundColor: isComplete ? colors.primary : colors.textSecondary },
@@ -605,7 +603,6 @@ export function CreateTeamScreen({ navigation }: Props) {
           ]}
           onPress={handleSaveSquad}
           disabled={!isComplete || saving}
-          activeOpacity={0.8}
           accessibilityLabel={t('fantasy.confirmTeam', { defaultValue: 'Confirm Team' })}
           accessibilityRole="button"
         >
@@ -619,7 +616,7 @@ export function CreateTeamScreen({ navigation }: Props) {
               <Ionicons name="arrow-forward" size={16} color={colors.textWhite} />
             </>
           )}
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {/* 7. Player Picker Modal */}
@@ -632,13 +629,13 @@ export function CreateTeamScreen({ navigation }: Props) {
                 ? `${t('fantasy.add')} ${pickerPosition}`
                 : t('players.searchPlayers')}
             </Text>
-            <TouchableOpacity
+            <Pressable
               onPress={() => setPickerVisible(false)}
               accessibilityLabel={t('common.close')}
               accessibilityRole="button"
             >
               <Ionicons name="close" size={24} color={colors.text} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* Search */}
@@ -653,13 +650,13 @@ export function CreateTeamScreen({ navigation }: Props) {
               autoCorrect={false}
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity
+              <Pressable
                 onPress={() => setSearchQuery('')}
                 accessibilityLabel={t('common.reset')}
                 accessibilityRole="button"
               >
                 <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
 
@@ -668,7 +665,7 @@ export function CreateTeamScreen({ navigation }: Props) {
             {!pickerPosition && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.filterRow}>
                 {POSITION_TABS.map((tab) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={tab}
                     style={[
                       styles.filterTab,
@@ -688,13 +685,13 @@ export function CreateTeamScreen({ navigation }: Props) {
                     >
                       {tab === 'ALL' ? t('players.all') : tab}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
               </ScrollView>
             )}
 
             <View style={styles.sortFilterRow}>
-              <TouchableOpacity
+              <Pressable
                 style={[styles.dropdownBtn, { borderColor: colors.borderLight }]}
                 onPress={() => setShowTeamFilter(!showTeamFilter)}
                 accessibilityLabel={t('fantasy.allTeams')}
@@ -706,9 +703,9 @@ export function CreateTeamScreen({ navigation }: Props) {
                     : t('fantasy.allTeams')}
                 </Text>
                 <Ionicons name="chevron-down" size={14} color={colors.primaryAccent} />
-              </TouchableOpacity>
+              </Pressable>
 
-              <TouchableOpacity
+              <Pressable
                 style={[styles.dropdownBtn, { borderColor: colors.borderLight }]}
                 onPress={() => {
                   const opts: SortOption[] = ['price_desc', 'price_asc', 'rating', 'points'];
@@ -720,12 +717,12 @@ export function CreateTeamScreen({ navigation }: Props) {
               >
                 <Ionicons name="swap-vertical" size={14} color={colors.primaryAccent} />
                 <Text style={[styles.dropdownBtnText, { color: colors.primaryAccent }]}>{sortLabel}</Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
 
             {showTeamFilter && (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.teamFilterScroll}>
-                <TouchableOpacity
+                <Pressable
                   style={[
                     styles.teamChip,
                     { backgroundColor: colors.background },
@@ -744,9 +741,9 @@ export function CreateTeamScreen({ navigation }: Props) {
                   >
                     {t('players.all')}
                   </Text>
-                </TouchableOpacity>
+                </Pressable>
                 {BOTOLA_TEAMS.map((tm) => (
-                  <TouchableOpacity
+                  <Pressable
                     key={tm.id}
                     style={[
                       styles.teamChip,
@@ -766,7 +763,7 @@ export function CreateTeamScreen({ navigation }: Props) {
                     >
                       {tm.shortName}
                     </Text>
-                  </TouchableOpacity>
+                  </Pressable>
                 ))}
               </ScrollView>
             )}
@@ -779,14 +776,13 @@ export function CreateTeamScreen({ navigation }: Props) {
             renderItem={({ item }) => {
               const check = canAddPlayer(item);
               return (
-                <TouchableOpacity
+                <Pressable
                   style={[
                     styles.pickerRow,
                     { borderBottomColor: colors.borderLight },
                     !check.ok && styles.pickerRowDisabled,
                   ]}
                   onPress={() => check.ok && handleAddPlayer(item)}
-                  activeOpacity={check.ok ? 0.7 : 1}
                   accessibilityLabel={`${item.firstName} ${item.lastName}, ${item.position}, ${item.price.toFixed(1)}M`}
                   accessibilityRole="button"
                 >
@@ -818,7 +814,7 @@ export function CreateTeamScreen({ navigation }: Props) {
                   {!check.ok && check.reason && (
                     <Text style={[styles.maxTeamHint, { color: colors.error }]}>{check.reason}</Text>
                   )}
-                </TouchableOpacity>
+                </Pressable>
               );
             }}
             ListEmptyComponent={

@@ -4,7 +4,7 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TouchableOpacity,
+  Pressable,
   ActivityIndicator,
   RefreshControl,
 } from 'react-native';
@@ -130,7 +130,7 @@ export function TeamOfTheWeekScreen({ navigation }: Props) {
           player_id: row.player_id,
           player_name: p.firstname && p.lastname ? `${p.firstname} ${p.lastname}` : p.name,
           team_short: team?.shortName || '???',
-          team_color: team?.color || '#999',
+          team_color: team?.color || colors.textSecondary,
           position: mapPosition(p.position || ''),
           photo_url: p.photo_url,
           rating: Math.round(row.rating),
@@ -202,17 +202,17 @@ export function TeamOfTheWeekScreen({ navigation }: Props) {
 
       {/* Gameweek selector */}
       <View style={[styles.gwSelector, { backgroundColor: colors.surface, borderBottomColor: colors.borderLight }]}>
-        <TouchableOpacity
+        <Pressable
           onPress={() => changeGameweek(-1)}
           disabled={!gameweek || gameweek <= 1}
           style={styles.gwArrow}
         >
           <Ionicons name="chevron-back" size={22} color={!gameweek || gameweek <= 1 ? colors.border : colors.primaryAccent} />
-        </TouchableOpacity>
+        </Pressable>
         <Text style={[styles.gwText, { color: colors.text }]}>
           {gameweek ? t('stats.matchweek', { week: gameweek }) : t('common.loading')}
         </Text>
-        <TouchableOpacity
+        <Pressable
           onPress={() => changeGameweek(1)}
           disabled={!gameweek || !maxGameweek || gameweek >= maxGameweek}
           style={styles.gwArrow}
@@ -222,7 +222,7 @@ export function TeamOfTheWeekScreen({ navigation }: Props) {
             size={22}
             color={!gameweek || !maxGameweek || gameweek >= maxGameweek ? colors.border : colors.primaryAccent}
           />
-        </TouchableOpacity>
+        </Pressable>
       </View>
 
       {loading ? (

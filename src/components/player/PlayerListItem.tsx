@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing } from '../../core/theme';
@@ -17,8 +17,7 @@ export function PlayerListItem({ player, onPress }: Props) {
   const { colors } = useAppTheme();
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <Pressable
       onPress={onPress}
       style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
       accessibilityRole="button"
@@ -45,7 +44,7 @@ export function PlayerListItem({ player, onPress }: Props) {
 
       <RatingBadge rating={player.rating} size="sm" />
       <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} style={{ marginLeft: 6 }} />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

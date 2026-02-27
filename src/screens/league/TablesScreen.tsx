@@ -1,6 +1,19 @@
+/**
+ * TablesScreen — "League Table"
+ * Redesigned to match FPL app's "Tables" (91350) density.
+ * Pos ▲▼• | Logo + Short | PL | W | D | L | GD | Pts
+ * Zone dividers for champions/relegation. Architecture-rules compliant.
+ */
 import React, { useState, useMemo, useCallback } from 'react';
-import { View, Text, FlatList, StyleSheet, RefreshControl } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import {
+  View,
+  Text,
+  FlatList,
+  StyleSheet,
+  Pressable,
+  RefreshControl,
+} from 'react-native';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -8,55 +21,47 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { Header, FilterBar, FilterBarRow } from '../../components/common';
 import { TeamLogo } from '../../components/league/TeamLogo';
 import { SkeletonStandingsRow } from '../../components/common/SkeletonLoader';
-import { EmptyState } from '../../components/common/EmptyState';
-import { AnimatedListItem } from '../../components/common/AnimatedListItem';
-import { typography, spacing } from '../../core/theme';
+import { spacing, borderRadius } from '../../core/theme';
 import { useStandings } from '../../hooks/useFootballData';
 import type { FullStanding } from '../../data/mockTableData';
 import type { BotolaStackParamList } from '../../core/BotolaStack';
 
 type Props = NativeStackScreenProps<BotolaStackParamList, 'Tables'>;
-
 type SortKey = 'pts' | 'gd' | 'won';
 
-/** Subtle positional highlight colors */
-const POSITION_COLORS = {
-  topGreen: 'rgba(34, 197, 94, 0.08)',
-  midBlue: 'rgba(59, 130, 246, 0.08)',
-  bottomRed: 'rgba(239, 68, 68, 0.08)',
-} as const;
-
-function MovementIcon({ m }: { m: FullStanding['movement'] }) {
-  const { colors } = useAppTheme();
-  if (m === 'up') return <Ionicons name="caret-up" size={11} color={colors.success} />;
-  if (m === 'down') return <Ionicons name="caret-down" size={11} color={colors.error} />;
-  return <Ionicons name="remove" size={11} color={colors.border} />;
+interface StandingRow extends FullStanding {
+  position: number;
 }
 
-/** Return a subtle positional background color for league standings */
-function getPositionBackground(
-  position: number,
-  totalTeams: number,
-): string | undefined {
-  if (position === 1) return POSITION_COLORS.topGreen;
-  if (position === 2 || position === 3) return POSITION_COLORS.midBlue;
-  if (totalTeams >= 6 && position > totalTeams - 3) return POSITION_COLORS.bottomRed;
+/* Zone thresholds for Botola Pro (16 teams):
+   1     → CAF Champions League (group stage)
+   2-3   → CAF Champions League (qualifying)
+   14-16 → Relegation */
+const ZONE_CHAMPION = 1;
+const ZONE_CONTINENTAL = 3;
+
+function getZoneColor(pos: number, total: number, colors: any): string | undefined {
+  if (pos <= ZONE_CHAMPION) return colors.success;
+  if (pos <= ZONE_CONTINENTAL) return colors.primary;
+  if (total >= 6 && pos > total - 3) return colors.error;
   return undefined;
 }
 
-interface StandingWithPosition extends FullStanding {
-  position: number;
+function isZoneBoundary(pos: number, total: number): boolean {
+  return pos === ZONE_CHAMPION || pos === ZONE_CONTINENTAL || (total >= 6 && pos === total - 3);
 }
+
+/* ══════════════════════════════════════════════════════════════════════════════ */
 
 export function TablesScreen({ navigation }: Props) {
   const { t } = useTranslation();
   const { colors } = useAppTheme();
+  const insets = useSafeAreaInsets();
   const [refreshing, setRefreshing] = useState(false);
-
   const [sortBy, setSortBy] = useState<SortKey>('pts');
   const { standings, loading, error, refresh } = useStandings();
 
-  const sorted: StandingWithPosition[] = useMemo(() => {
+  const sorted: StandingRow[] = useMemo(() => {
     const copy = [...standings];
     copy.sort((a, b) => {
       if (sortBy === 'gd') return b.goalDifference - a.goalDifference;
@@ -68,88 +73,71 @@ export function TablesScreen({ navigation }: Props) {
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
-    try {
-      await refresh();
-    } finally {
-      setRefreshing(false);
-    }
+    try { await refresh(); } finally { setRefreshing(false); }
   }, [refresh]);
 
-  // ── Table header row (rendered as FlatList header) ──────────────────────
-  const renderTableHeader = useCallback(
-    () => (
+  /* ── Table header ── */
+  const renderHeader = useCallback(() => (
+    <View
+      style={[$.thead, { borderBottomColor: colors.border, backgroundColor: colors.background }]}
+      accessibilityRole="header"
+      accessibilityLabel={t('standings.title')}
+    >
+      <Text style={[$.th, $.thPos, { color: colors.textSecondary }]}>{t('standings.pos')}</Text>
+      <View style={$.thMv} />
+      <Text style={[$.th, $.thClub, { color: colors.textSecondary }]}>{t('standings.team')}</Text>
+      <Text style={[$.th, $.thNum, { color: colors.textSecondary }]}>{t('standings.played')}</Text>
+      <Text style={[$.th, $.thNum, { color: colors.textSecondary }]}>{t('standings.won')}</Text>
+      <Text style={[$.th, $.thNum, { color: colors.textSecondary }]}>{t('standings.drawn')}</Text>
+      <Text style={[$.th, $.thNum, { color: colors.textSecondary }]}>{t('standings.lost')}</Text>
+      <Text style={[$.th, $.thNum, { color: colors.textSecondary }]}>{t('standings.goalDifference')}</Text>
+      <Text style={[$.th, $.thPts, { color: colors.text }]}>{t('standings.points')}</Text>
+    </View>
+  ), [colors, t]);
+
+  /* ── Single row ── */
+  const renderRow = useCallback(({ item: s, index: i }: { item: StandingRow; index: number }) => {
+    const total = sorted.length;
+    const zone = getZoneColor(s.position, total, colors);
+    const showBoundary = isZoneBoundary(s.position, total);
+
+    return (
       <View
         style={[
-          styles.tableRow,
-          styles.tableHeaderRow,
-          { borderBottomColor: colors.border, backgroundColor: colors.background },
+          $.row,
+          { borderBottomColor: colors.borderLight },
+          zone ? { borderLeftColor: zone, borderLeftWidth: 3 } : { borderLeftWidth: 3, borderLeftColor: 'transparent' },
+          showBoundary && { borderBottomColor: zone || colors.borderLight, borderBottomWidth: 2 },
         ]}
-        accessibilityRole="header"
-        accessibilityLabel="Standings table header"
+        accessibilityLabel={`${s.position}, ${s.team.shortName}, ${s.points} ${t('standings.points')}`}
       >
-        <Text style={[styles.pos, styles.hdr, { color: colors.text }]}>{t('standings.pos')}</Text>
-        <View style={styles.mvCol} />
-        <Text style={[styles.club, styles.hdr, { color: colors.text }]}>{t('standings.team')}</Text>
-        <Text style={[styles.stat, styles.hdr, { color: colors.text }]}>{t('standings.played')}</Text>
-        <Text style={[styles.stat, styles.hdr, { color: colors.text }]}>{t('standings.won')}</Text>
-        <Text style={[styles.stat, styles.hdr, { color: colors.text }]}>{t('standings.drawn')}</Text>
-        <Text style={[styles.stat, styles.hdr, { color: colors.text }]}>{t('standings.lost')}</Text>
-        <Text style={[styles.stat, styles.hdr, { color: colors.text }]}>{t('standings.goalDifference')}</Text>
-        <Text style={[styles.stat, styles.hdr, styles.ptsBold, { color: colors.text }]}>
-          {t('standings.points')}
+        <Text style={[$.pos, { color: colors.text }]}>{s.position}</Text>
+        <View style={$.mvCell}>
+          {s.movement === 'up' && <Text style={[$.mvArrow, { color: colors.success }]}>▲</Text>}
+          {s.movement === 'down' && <Text style={[$.mvArrow, { color: colors.error }]}>▼</Text>}
+          {s.movement === 'same' && <Text style={[$.mvDot, { color: colors.textSecondary }]}>•</Text>}
+        </View>
+        <View style={$.clubCell}>
+          <TeamLogo team={s.team} size={22} />
+          <Text style={[$.clubName, { color: colors.text }]} numberOfLines={1}>{s.team.shortName}</Text>
+        </View>
+        <Text style={[$.num, { color: colors.text }]}>{s.played}</Text>
+        <Text style={[$.num, { color: colors.text }]}>{s.won}</Text>
+        <Text style={[$.num, { color: colors.text }]}>{s.drawn}</Text>
+        <Text style={[$.num, { color: colors.text }]}>{s.lost}</Text>
+        <Text style={[$.num, { color: colors.text }]}>
+          {s.goalDifference > 0 ? `+${s.goalDifference}` : s.goalDifference}
         </Text>
+        <Text style={[$.pts, { color: colors.text }]}>{s.points}</Text>
       </View>
-    ),
-    [colors, t],
-  );
+    );
+  }, [colors, sorted.length, t]);
 
-  // ── Render a single standings row ───────────────────────────────────────
-  const renderStandingRow = useCallback(
-    ({ item: s, index: i }: { item: StandingWithPosition; index: number }) => {
-      const positionBg = getPositionBackground(s.position, sorted.length);
-      const stripeBg = i % 2 === 1 ? colors.background : undefined;
-      const rowBg = positionBg ?? stripeBg;
-
-      return (
-        <AnimatedListItem index={i}>
-          <View
-            style={[
-              styles.tableRow,
-              { borderBottomColor: colors.borderLight },
-              rowBg ? { backgroundColor: rowBg } : undefined,
-            ]}
-            accessibilityLabel={`Position ${s.position}, ${s.team.shortName}, ${s.points} points`}
-          >
-            <Text style={[styles.pos, { color: colors.text }]}>{s.position}</Text>
-            <View style={styles.mvCol}>
-              <MovementIcon m={s.movement} />
-            </View>
-            <View style={styles.clubWrap}>
-              <TeamLogo team={s.team} size={22} />
-              <Text style={[styles.clubName, { color: colors.text }]} numberOfLines={1}>
-                {s.team.shortName}
-              </Text>
-            </View>
-            <Text style={[styles.stat, { color: colors.text }]}>{s.played}</Text>
-            <Text style={[styles.stat, { color: colors.text }]}>{s.won}</Text>
-            <Text style={[styles.stat, { color: colors.text }]}>{s.drawn}</Text>
-            <Text style={[styles.stat, { color: colors.text }]}>{s.lost}</Text>
-            <Text style={[styles.stat, { color: colors.text }]}>
-              {s.goalDifference > 0 ? `+${s.goalDifference}` : s.goalDifference}
-            </Text>
-            <Text style={[styles.stat, styles.ptsBold, { color: colors.text }]}>{s.points}</Text>
-          </View>
-        </AnimatedListItem>
-      );
-    },
-    [colors, sorted.length],
-  );
-
-  // ── Loading skeleton state ──────────────────────────────────────────────
+  /* ── Content states ── */
   const renderContent = () => {
     if (loading && !refreshing) {
       return (
-        <View style={styles.skeletonContainer} accessibilityLabel="Loading standings">
+        <View style={$.skeletonWrap} accessibilityLabel={t('common.loading')}>
           {Array.from({ length: 10 }).map((_, i) => (
             <SkeletonStandingsRow key={i} />
           ))}
@@ -157,49 +145,49 @@ export function TablesScreen({ navigation }: Props) {
       );
     }
 
-    // ── Error state ─────────────────────────────────────────────────────
     if (error && !refreshing) {
       return (
-        <EmptyState
-          icon="wifi-off"
-          title="Something went wrong"
-          message={error}
-          actionLabel="Try Again"
-          onAction={refresh}
-        />
+        <View style={$.errorWrap} accessibilityLabel={t('common.error')}>
+          <Ionicons name="cloud-offline-outline" size={48} color={colors.error} />
+          <Text style={[$.errorTitle, { color: colors.text }]}>{t('common.error')}</Text>
+          <Text style={[$.errorDesc, { color: colors.textSecondary }]}>{error}</Text>
+          <Pressable
+            style={[$.retryBtn, { backgroundColor: colors.primary }]}
+            onPress={refresh}
+            accessibilityLabel={t('common.retry')}
+            accessibilityRole="button"
+          >
+            <Text style={[$.retryText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
+          </Pressable>
+        </View>
       );
     }
 
-    // ── Empty state ─────────────────────────────────────────────────────
     if (sorted.length === 0) {
       return (
-        <EmptyState
-          icon="trophy-outline"
-          title="No standings available"
-          message="Standings data will appear once the season begins"
-        />
+        <View style={$.emptyWrap}>
+          <Ionicons name="trophy-outline" size={48} color={colors.textSecondary} />
+          <Text style={[$.emptyTitle, { color: colors.text }]}>{t('standings.noStandings')}</Text>
+          <Text style={[$.emptyDesc, { color: colors.textSecondary }]}>{t('standings.noStandingsDesc')}</Text>
+        </View>
       );
     }
 
-    // ── Data state ──────────────────────────────────────────────────────
     return (
       <FlatList
         data={sorted}
         keyExtractor={(item) => item.team.id}
-        renderItem={renderStandingRow}
-        ListHeaderComponent={renderTableHeader}
-        ListFooterComponent={<View style={styles.bottomSpacer} />}
-        initialNumToRender={10}
-        maxToRenderPerBatch={10}
-        windowSize={5}
-        removeClippedSubviews
+        renderItem={renderRow}
+        ListHeaderComponent={renderHeader}
+        ListFooterComponent={<View style={{ height: insets.bottom + spacing.lg }} />}
+        initialNumToRender={16}
         showsVerticalScrollIndicator={false}
         refreshControl={
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            tintColor={colors.primaryAccent}
-            colors={[colors.primaryAccent]}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
           />
         }
       />
@@ -207,12 +195,12 @@ export function TablesScreen({ navigation }: Props) {
   };
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.surface }]} edges={['top']}>
+    <SafeAreaView style={[$.root, { backgroundColor: colors.surface }]} edges={['top']}>
       <Header title={t('botola.tables')} showBack onBack={() => navigation.goBack()} />
 
-      <FilterBarRow style={styles.filterRow}>
+      <FilterBarRow style={$.filterRow}>
         <FilterBar
-          label="Sort by"
+          label={t('standings.sortBy')}
           options={[
             { key: 'pts' as SortKey, label: t('standings.points') },
             { key: 'gd' as SortKey, label: t('standings.goalDifference') },
@@ -228,55 +216,79 @@ export function TablesScreen({ navigation }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  container: { flex: 1 },
+/* ══════════════════════════════════════════════════════════════════════════════
+   STYLES — FPL-density table, no hardcoded colors
+   ══════════════════════════════════════════════════════════════════════════════ */
+const $ = StyleSheet.create({
+  root: { flex: 1 },
   filterRow: { paddingHorizontal: spacing.md },
-  skeletonContainer: {
-    paddingTop: spacing.sm,
-  },
-  tableRow: {
+
+  /* ── Table header ── */
+  thead: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm,
-    paddingHorizontal: spacing.sm,
+    paddingVertical: 8,
+    paddingHorizontal: 4,
     borderBottomWidth: 1,
   },
-  tableHeaderRow: {},
-  hdr: {
-    ...typography.labelSmall,
-    opacity: 0.6,
-    fontSize: 10,
-    textTransform: 'none',
-  },
-  pos: {
-    width: 26,
-    ...typography.label,
-    textAlign: 'center',
-    fontSize: 12,
-  },
-  mvCol: {
-    width: 16,
+  th: { fontSize: 11, fontWeight: '600' },
+  thPos: { width: 30, textAlign: 'center' },
+  thMv: { width: 16 },
+  thClub: { flex: 1, paddingLeft: 4 },
+  thNum: { width: 28, textAlign: 'center' },
+  thPts: { width: 32, textAlign: 'center', fontWeight: '700' },
+
+  /* ── Table row ── */
+  row: {
+    flexDirection: 'row',
     alignItems: 'center',
+    paddingVertical: 10,
+    paddingRight: 4,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  club: { flex: 1 },
-  clubWrap: {
+  pos: { width: 30, textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  mvCell: { width: 16, alignItems: 'center', justifyContent: 'center' },
+  mvArrow: { fontSize: 9 },
+  mvDot: { fontSize: 10 },
+  clubCell: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.xs,
+    gap: 6,
+    paddingLeft: 4,
   },
-  clubName: {
-    ...typography.label,
-    fontSize: 12,
+  clubName: { fontSize: 13, fontWeight: '600' },
+  num: { width: 28, textAlign: 'center', fontSize: 13 },
+  pts: { width: 32, textAlign: 'center', fontSize: 13, fontWeight: '800' },
+
+  /* ── States ── */
+  skeletonWrap: { paddingTop: spacing.sm },
+  errorWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xl,
+    gap: spacing.sm,
+    marginTop: spacing.xxl,
   },
-  stat: {
-    width: 28,
-    ...typography.bodySmall,
-    textAlign: 'center',
-    fontSize: 12,
+  errorTitle: { fontSize: 18, fontWeight: '700', marginTop: spacing.sm },
+  errorDesc: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  retryBtn: {
+    paddingVertical: 12,
+    paddingHorizontal: spacing.lg,
+    borderRadius: borderRadius.sm,
+    marginTop: spacing.md,
+    minHeight: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
-  ptsBold: {
-    fontWeight: '700',
+  retryText: { fontSize: 15, fontWeight: '700' },
+  emptyWrap: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: spacing.xl,
+    gap: spacing.sm,
+    marginTop: spacing.xxl,
   },
-  bottomSpacer: { height: spacing.xxl },
+  emptyTitle: { fontSize: 18, fontWeight: '700', marginTop: spacing.sm },
+  emptyDesc: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
 });

@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable, Alert, ActivityIndicator } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -27,17 +27,16 @@ interface MenuItemProps {
 
 function MenuItem({ icon, label, onPress, color, colors }: MenuItemProps) {
   return (
-    <TouchableOpacity
+    <Pressable
       style={[styles.menuItem, { borderBottomColor: colors.borderLight }]}
       onPress={onPress}
-      activeOpacity={0.7}
       accessibilityLabel={label}
       accessibilityRole="button"
     >
       <Ionicons name={icon as any} size={22} color={color || colors.primaryAccent} />
       <Text style={[styles.menuLabel, { color: colors.text }]}>{label}</Text>
       <Ionicons name="chevron-forward" size={20} color={colors.border} />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
@@ -279,10 +278,9 @@ export function MoreScreen({ navigation }: Props) {
               {t('more.developer').toUpperCase()}
             </Text>
             <View style={[styles.menuSection, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
-              <TouchableOpacity
+              <Pressable
                 style={[styles.menuItem, { borderBottomColor: colors.borderLight }]}
                 onPress={handleRunRatings}
-                activeOpacity={0.7}
                 disabled={ratingLoading}
                 accessibilityLabel={t('more.runRatingPipeline')}
                 accessibilityRole="button"
@@ -295,11 +293,10 @@ export function MoreScreen({ navigation }: Props) {
                   <Text style={[styles.menuLabel, { color: colors.text }]}>{t('more.runRatingPipeline')}</Text>
                 )}
                 <Ionicons name="chevron-forward" size={20} color={colors.border} />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 style={[styles.menuItem, { borderBottomColor: colors.borderLight }]}
                 onPress={handleProcessGameweek}
-                activeOpacity={0.7}
                 disabled={gwProcessing}
                 accessibilityLabel={t('more.processGameweek', { defaultValue: 'Process Gameweek' })}
                 accessibilityRole="button"
@@ -314,11 +311,10 @@ export function MoreScreen({ navigation }: Props) {
                   </Text>
                 )}
                 <Ionicons name="chevron-forward" size={20} color={colors.border} />
-              </TouchableOpacity>
-              <TouchableOpacity
+              </Pressable>
+              <Pressable
                 style={[styles.menuItem, { borderBottomColor: colors.borderLight }]}
                 onPress={handleRefreshArticles}
-                activeOpacity={0.7}
                 disabled={articlesLoading}
                 accessibilityLabel={t('more.refreshArticles', { defaultValue: 'Refresh Articles' })}
                 accessibilityRole="button"
@@ -333,21 +329,20 @@ export function MoreScreen({ navigation }: Props) {
                   </Text>
                 )}
                 <Ionicons name="chevron-forward" size={20} color={colors.border} />
-              </TouchableOpacity>
+              </Pressable>
             </View>
           </>
         )}
 
         {/* App Info -- tap 7 times to toggle dev mode */}
         <View style={styles.appInfo}>
-          <TouchableOpacity
+          <Pressable
             onPress={handleVersionTap}
-            activeOpacity={0.7}
             accessibilityLabel="App version"
             accessibilityRole="button"
           >
             <Text style={[styles.appInfoText, { color: colors.textSecondary }]}>{t('more.appVersion')}</Text>
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.appInfoSubtext, { color: colors.textSecondary }]}>{t('more.madeInMorocco')}</Text>
         </View>
 

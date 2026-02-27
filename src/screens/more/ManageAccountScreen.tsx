@@ -4,7 +4,7 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   Alert,
   TextInput,
   ActivityIndicator,
@@ -53,10 +53,9 @@ function AccountSection({
         <Text style={[styles.sectionTitle, { color: colors.text }]}>{title}</Text>
       </View>
       <Text style={[styles.sectionDesc, { color: colors.text }]}>{description}</Text>
-      <TouchableOpacity
+      <Pressable
         style={[styles.sectionButton, { borderColor: danger ? colors.error : colors.primaryAccent }]}
         onPress={onPress}
-        activeOpacity={0.7}
       >
         <Text style={[styles.sectionButtonText, { color: danger ? colors.error : colors.primaryAccent }]}>
           {buttonLabel}
@@ -66,7 +65,7 @@ function AccountSection({
           size={16}
           color={danger ? colors.error : colors.primaryAccent}
         />
-      </TouchableOpacity>
+      </Pressable>
       {expanded && children && (
         <View style={styles.expandedContent}>{children}</View>
       )}
@@ -205,18 +204,17 @@ export function ManageAccountScreen({ navigation }: Props) {
             autoCapitalize="words"
             autoCorrect={false}
           />
-          <TouchableOpacity
+          <Pressable
             style={[styles.saveButton, { backgroundColor: colors.primaryAccent }]}
             onPress={handleSaveName}
             disabled={savingName}
-            activeOpacity={0.7}
           >
             {savingName ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <Text style={styles.saveButtonText}>{t('common.save')}</Text>
             )}
-          </TouchableOpacity>
+          </Pressable>
         </AccountSection>
 
         {/* Update Email */}
@@ -249,18 +247,17 @@ export function ManageAccountScreen({ navigation }: Props) {
             autoCapitalize="none"
             autoCorrect={false}
           />
-          <TouchableOpacity
+          <Pressable
             style={[styles.saveButton, { backgroundColor: colors.primaryAccent }]}
             onPress={handleSaveEmail}
             disabled={savingEmail}
-            activeOpacity={0.7}
           >
             {savingEmail ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <Text style={styles.saveButtonText}>{t('common.save')}</Text>
             )}
-          </TouchableOpacity>
+          </Pressable>
         </AccountSection>
 
         {/* Preferences (unchanged) */}
@@ -328,18 +325,17 @@ export function ManageAccountScreen({ navigation }: Props) {
               {t('account.passwordMinLength')}
             </Text>
           )}
-          <TouchableOpacity
+          <Pressable
             style={[styles.saveButton, { backgroundColor: colors.primaryAccent }]}
             onPress={handleSavePassword}
             disabled={savingPassword}
-            activeOpacity={0.7}
           >
             {savingPassword ? (
               <ActivityIndicator size="small" color="#FFFFFF" />
             ) : (
               <Text style={styles.saveButtonText}>{t('common.save')}</Text>
             )}
-          </TouchableOpacity>
+          </Pressable>
         </AccountSection>
 
         {/* Delete Account (unchanged) */}

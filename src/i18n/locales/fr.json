@@ -109,7 +109,10 @@
     "goalsFor": "BP",
     "goalsAgainst": "BC",
     "goalDifference": "DB",
-    "points": "Pts"
+    "points": "Pts",
+    "sortBy": "Trier par",
+    "noStandings": "Classement non disponible",
+    "noStandingsDesc": "Les données apparaîtront une fois la saison commencée"
   },
   "fantasy": {
     "title": "Fantasy Botola Go",
@@ -278,7 +281,11 @@
   "leaderboard": {
     "overall": "Général",
     "gameweek": "Journée",
-    "globalLeague": "Ligue Mondiale Botola Go"
+    "globalLeague": "Ligue Mondiale Botola Go",
+    "pos": "Pos",
+    "gw": "J",
+    "total": "TOT",
+    "you": "Vous"
   },
   "leagues": {
     "title": "Ligues",

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { spacing, borderRadius } from '../../core/theme';
 import type { Article } from '../../data/mockData';
@@ -42,8 +42,7 @@ export function FeaturedArticle({ article, onPress }: Props) {
   const hasImage = !!article.imageUrl;
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <Pressable
       onPress={onPress}
       style={styles.container}
       accessibilityRole="button"
@@ -79,7 +78,7 @@ export function FeaturedArticle({ article, onPress }: Props) {
           ) : null}
         </View>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

@@ -109,7 +109,10 @@
     "goalsFor": "GF",
     "goalsAgainst": "GA",
     "goalDifference": "GD",
-    "points": "Pts"
+    "points": "Pts",
+    "sortBy": "Sort by",
+    "noStandings": "No standings available",
+    "noStandingsDesc": "Standings data will appear once the season begins"
   },
   "fantasy": {
     "title": "Fantasy Botola Go",
@@ -278,7 +281,11 @@
   "leaderboard": {
     "overall": "Overall",
     "gameweek": "Gameweek",
-    "globalLeague": "Botola Go Global League"
+    "globalLeague": "Botola Go Global League",
+    "pos": "Pos",
+    "gw": "GW",
+    "total": "TOT",
+    "you": "You"
   },
   "leagues": {
     "title": "Leagues",

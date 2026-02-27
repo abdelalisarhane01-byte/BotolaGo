@@ -4,7 +4,7 @@ import {
   Text,
   FlatList,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   TextInput,
   Image,
   RefreshControl,
@@ -100,13 +100,12 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
       const jerseyUrl = TEAM_JERSEYS[teamId];
 
       return (
-        <TouchableOpacity
+        <Pressable
           style={[
             styles.playerRow,
             { borderBottomColor: colors.borderLight },
             isSelected && { backgroundColor: colors.primary + '08' },
           ]}
-          activeOpacity={0.7}
           onPress={() => {
             if (!isSelected) {
               navigation.navigate('CreateTeam', { addPlayerId: item.id } as any);
@@ -154,7 +153,7 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
               <Ionicons name="checkmark-circle" size={24} color={colors.success} />
             </View>
           ) : (
-            <TouchableOpacity
+            <Pressable
               style={[styles.addButton, { backgroundColor: colors.primary }]}
               onPress={() => {
                 navigation.navigate('CreateTeam', { addPlayerId: item.id } as any);
@@ -163,9 +162,9 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
               accessibilityRole="button"
             >
               <Ionicons name="add" size={18} color={colors.textWhite} />
-            </TouchableOpacity>
+            </Pressable>
           )}
-        </TouchableOpacity>
+        </Pressable>
       );
     },
     [colors, selectedIds, navigation, t],
@@ -185,14 +184,14 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.headerBar, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
-          <TouchableOpacity
+          <Pressable
             style={styles.headerBackBtn}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="arrow-back" size={22} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>{t('players.selectPlayer')}</Text>
           <View style={styles.headerSpacer} />
         </View>
@@ -211,14 +210,14 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
       <View style={[styles.headerSection, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
         {/* Top bar */}
         <View style={styles.headerBar}>
-          <TouchableOpacity
+          <Pressable
             style={styles.headerBackBtn}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="arrow-back" size={22} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>{t('players.selectPlayer')}</Text>
           <View style={styles.headerSpacer} />
         </View>
@@ -237,23 +236,23 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
               returnKeyType="search"
             />
             {searchQuery.length > 0 && (
-              <TouchableOpacity
+              <Pressable
                 onPress={() => setSearchQuery('')}
                 accessibilityLabel={t('common.close')}
                 accessibilityRole="button"
               >
                 <Ionicons name="close-circle" size={18} color={colors.textSecondary} />
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
-          <TouchableOpacity
+          <Pressable
             style={[styles.filterBtn, { backgroundColor: colors.primary + '15' }]}
             onPress={() => setSortMenuOpen(!sortMenuOpen)}
-            accessibilityLabel="Filter"
+            accessibilityLabel={t('common.search')}
             accessibilityRole="button"
           >
             <Ionicons name="options-outline" size={20} color={colors.primary} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* Position filter pills */}
@@ -261,7 +260,7 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
           {POSITION_TABS.map((tab) => {
             const active = posFilter === tab;
             return (
-              <TouchableOpacity
+              <Pressable
                 key={tab}
                 style={[
                   styles.posPill,
@@ -281,7 +280,7 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
                 ]}>
                   {tab === 'ALL' ? t('fantasy.allPlayers').split(' ')[0] : tab}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             );
           })}
         </View>
@@ -289,7 +288,7 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
         {/* Sort bar */}
         <View style={[styles.sortBar, { backgroundColor: colors.background, borderTopColor: colors.borderLight }]}>
           <Text style={[styles.sortLabel, { color: colors.textSecondary }]}>Sorted by:</Text>
-          <TouchableOpacity
+          <Pressable
             style={styles.sortValueBtn}
             onPress={() => setSortMenuOpen(!sortMenuOpen)}
             accessibilityLabel="Change sort order"
@@ -297,14 +296,14 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
           >
             <Text style={[styles.sortValue, { color: colors.primary }]}>{t(currentSortLabel)}</Text>
             <Ionicons name="chevron-down" size={14} color={colors.primary} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* Sort dropdown */}
         {sortMenuOpen && (
           <View style={[styles.sortDropdown, { backgroundColor: colors.surface, borderColor: colors.border }]}>
             {SORT_OPTIONS.map((opt) => (
-              <TouchableOpacity
+              <Pressable
                 key={opt.key}
                 style={[
                   styles.sortOption,
@@ -322,7 +321,7 @@ export function PlayerPickerScreen({ navigation, route }: Props) {
                   {t(opt.labelKey)}
                 </Text>
                 {sortOption === opt.key && <Ionicons name="checkmark" size={16} color={colors.primary} />}
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         )}

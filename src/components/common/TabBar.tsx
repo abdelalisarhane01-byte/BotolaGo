@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
+import { View, Text, Pressable, StyleSheet, ViewStyle } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing } from '../../core/theme';
 
@@ -28,18 +28,17 @@ export function TabBar<T extends string = string>({
       {tabs.map((tab) => {
         const isActive = activeKey === tab.key;
         return (
-          <TouchableOpacity
+          <Pressable
             key={tab.key}
             style={[styles.tab, isActive && { borderBottomWidth: 3, borderBottomColor: colors.primaryAccent }]}
             onPress={() => onSelect(tab.key)}
-            activeOpacity={0.7}
             accessibilityRole="tab"
             accessibilityLabel={tab.label}
           >
             <Text style={[styles.label, { color: isActive ? colors.primaryAccent : colors.textSecondary }]}>
               {tab.label}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         );
       })}
     </View>

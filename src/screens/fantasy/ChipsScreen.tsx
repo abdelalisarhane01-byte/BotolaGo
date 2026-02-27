@@ -4,7 +4,7 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   Alert,
   RefreshControl,
 } from 'react-native';
@@ -206,9 +206,9 @@ export function ChipsScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Pressable onPress={() => navigation.goBack()} style={styles.backBtn}>
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.chips')}</Text>
           <View style={styles.backBtn} />
         </View>
@@ -224,9 +224,9 @@ export function ChipsScreen({ navigation }: Props) {
     return (
       <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
         <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+          <Pressable onPress={() => navigation.goBack()} style={styles.backBtn}>
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.chips')}</Text>
           <View style={styles.backBtn} />
         </View>
@@ -244,9 +244,9 @@ export function ChipsScreen({ navigation }: Props) {
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]} edges={['top']}>
       {/* Flat header */}
       <View style={[styles.headerBar, { borderBottomColor: colors.borderLight }]}>
-        <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backBtn}>
+        <Pressable onPress={() => navigation.goBack()} style={styles.backBtn}>
           <Ionicons name="chevron-back" size={24} color={colors.text} />
-        </TouchableOpacity>
+        </Pressable>
         <Text style={[styles.headerTitle, { color: colors.text }]}>{t('fantasy.chips')}</Text>
         <View style={styles.backBtn} />
       </View>
@@ -315,7 +315,7 @@ export function ChipsScreen({ navigation }: Props) {
                           />
                         ))}
                       </View>
-                      <TouchableOpacity
+                      <Pressable
                         style={[
                           styles.chipActionBtn,
                           isActive
@@ -326,7 +326,6 @@ export function ChipsScreen({ navigation }: Props) {
                         ]}
                         onPress={() => handleChipAction(chip.type)}
                         disabled={isExhausted && !isActive}
-                        activeOpacity={0.7}
                       >
                         <Text
                           style={[
@@ -340,7 +339,7 @@ export function ChipsScreen({ navigation }: Props) {
                             ? t('chips.used')
                             : t('chips.activate')}
                         </Text>
-                      </TouchableOpacity>
+                      </Pressable>
                     </View>
                   </View>
                 );

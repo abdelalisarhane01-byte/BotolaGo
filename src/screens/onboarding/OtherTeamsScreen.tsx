@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, ScrollView, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -63,18 +63,17 @@ export function OtherTeamsScreen({ navigation }: Props) {
         {BOTOLA_TEAMS.map((team) => {
           const isSelected = selectedIds.has(team.id);
           return (
-            <TouchableOpacity
+            <Pressable
               key={team.id}
               style={[styles.row, { borderBottomColor: colors.borderLight }]}
               onPress={() => toggle(team.id)}
-              activeOpacity={0.7}
             >
               <TeamLogo team={team} size={40} />
               <Text style={[styles.teamName, { color: colors.text }]}>{team.name}</Text>
               {isSelected && (
                 <Ionicons name="checkmark-circle" size={24} color={colors.primaryAccent} />
               )}
-            </TouchableOpacity>
+            </Pressable>
           );
         })}
       </ScrollView>

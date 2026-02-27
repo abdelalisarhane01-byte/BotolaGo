@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
+import { View, Text, StyleSheet, Pressable, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
 import { typography, spacing } from '../../core/theme';
@@ -27,16 +27,15 @@ export function Header({
     <View style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}>
       <View style={styles.row}>
         {showBack ? (
-          <TouchableOpacity
+          <Pressable
             onPress={onBack}
             hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
             style={styles.backButton}
-            activeOpacity={0.7}
             accessibilityLabel="Go back"
             accessibilityRole="button"
           >
             <Ionicons name="chevron-back" size={28} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
         ) : (
           <View style={styles.backPlaceholder} />
         )}

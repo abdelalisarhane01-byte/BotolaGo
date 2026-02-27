@@ -109,7 +109,10 @@
     "goalsFor": "له",
     "goalsAgainst": "عليه",
     "goalDifference": "الفارق",
-    "points": "النقاط"
+    "points": "النقاط",
+    "sortBy": "ترتيب حسب",
+    "noStandings": "الترتيب غير متوفر",
+    "noStandingsDesc": "ستظهر بيانات الترتيب بمجرد بدء الموسم"
   },
   "fantasy": {
     "title": "Fantasy Botola Go",
@@ -278,7 +281,11 @@
   "leaderboard": {
     "overall": "العام",
     "gameweek": "الجولة",
-    "globalLeague": "الدوري العالمي بطولة Go"
+    "globalLeague": "الدوري العالمي بطولة Go",
+    "pos": "المركز",
+    "gw": "الجولة",
+    "total": "المجموع",
+    "you": "أنت"
   },
   "leagues": {
     "title": "الدوريات",

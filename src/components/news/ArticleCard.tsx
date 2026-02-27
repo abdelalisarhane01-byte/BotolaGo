@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Image, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing, borderRadius } from '../../core/theme';
@@ -44,8 +44,7 @@ export function ArticleCard({ article, onPress }: Props) {
   const hasImage = !!article.imageUrl;
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <Pressable
       onPress={onPress}
       style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}
       accessibilityRole="button"
@@ -74,7 +73,7 @@ export function ArticleCard({ article, onPress }: Props) {
         </Text>
         <Text style={[styles.time, { color: colors.textSecondary }]}>{article.publishedAt}</Text>
       </View>
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

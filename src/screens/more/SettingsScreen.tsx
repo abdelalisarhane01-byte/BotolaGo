@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -80,11 +80,10 @@ export function SettingsScreen({ navigation }: Props) {
         </Text>
         <View style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
           {appearanceOptions.map((option) => (
-            <TouchableOpacity
+            <Pressable
               key={option.key}
               style={[styles.radioRow, { borderBottomColor: colors.borderLight }]}
               onPress={() => setMode(option.key)}
-              activeOpacity={0.7}
               accessibilityLabel={`${option.label} theme`}
               accessibilityRole="button"
               accessibilityState={{ selected: mode === option.key }}
@@ -95,7 +94,7 @@ export function SettingsScreen({ navigation }: Props) {
                 size={22}
                 color={mode === option.key ? colors.primaryAccent : colors.border}
               />
-            </TouchableOpacity>
+            </Pressable>
           ))}
         </View>
 
@@ -105,11 +104,10 @@ export function SettingsScreen({ navigation }: Props) {
         </Text>
         <View style={[styles.section, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}>
           {LANGUAGES.map((lang) => (
-            <TouchableOpacity
+            <Pressable
               key={lang.code}
               style={[styles.radioRow, { borderBottomColor: colors.borderLight }]}
               onPress={() => handleLanguageChange(lang.code)}
-              activeOpacity={0.7}
               accessibilityLabel={`${lang.nativeLabel} language`}
               accessibilityRole="button"
               accessibilityState={{ selected: currentLang === lang.code }}
@@ -120,7 +118,7 @@ export function SettingsScreen({ navigation }: Props) {
                 size={22}
                 color={currentLang === lang.code ? colors.primaryAccent : colors.border}
               />
-            </TouchableOpacity>
+            </Pressable>
           ))}
         </View>
 

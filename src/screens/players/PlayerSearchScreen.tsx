@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
-import { View, Text, TextInput, FlatList, ScrollView, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, FlatList, ScrollView, Pressable, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { Ionicons } from '@expo/vector-icons';
@@ -147,16 +147,15 @@ export function PlayerSearchScreen({ navigation }: Props) {
         showBack
         onBack={() => navigation.goBack()}
         rightAction={
-          <TouchableOpacity
+          <Pressable
             style={styles.compareBtn}
             onPress={() => navigation.navigate('PlayerComparison')}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityLabel={t('players.compare')}
           >
             <Ionicons name="git-compare-outline" size={18} color={colors.primaryAccent} />
             <Text style={[styles.compareBtnText, { color: colors.primaryAccent }]}>{t('players.compare')}</Text>
-          </TouchableOpacity>
+          </Pressable>
         }
       />
 
@@ -170,7 +169,7 @@ export function PlayerSearchScreen({ navigation }: Props) {
         accessibilityLabel="Team selector"
       >
         {ALL_TEAMS.map((team) => (
-          <TouchableOpacity
+          <Pressable
             key={team.id}
             style={[
               styles.teamChip,
@@ -178,7 +177,6 @@ export function PlayerSearchScreen({ navigation }: Props) {
               selectedTeamId === team.id && { backgroundColor: colors.primaryDark },
             ]}
             onPress={() => setSelectedTeamId(team.id)}
-            activeOpacity={0.7}
             accessibilityRole="button"
             accessibilityState={{ selected: selectedTeamId === team.id }}
             accessibilityLabel={`Select team ${team.label}`}
@@ -192,7 +190,7 @@ export function PlayerSearchScreen({ navigation }: Props) {
             >
               {team.label}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         ))}
       </ScrollView>
 
@@ -218,15 +216,14 @@ export function PlayerSearchScreen({ navigation }: Props) {
             accessibilityRole="search"
           />
           {query.length > 0 && (
-            <TouchableOpacity
+            <Pressable
               onPress={handleClearSearch}
-              activeOpacity={0.7}
               hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
               accessibilityRole="button"
               accessibilityLabel="Clear search"
             >
               <Ionicons name="close-circle" size={20} color={colors.textSecondary} />
-            </TouchableOpacity>
+            </Pressable>
           )}
         </View>
       </View>

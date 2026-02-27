@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing } from '../../core/theme';
@@ -14,8 +14,7 @@ export function ArticleListItem({ article, onPress }: Props) {
   const { colors } = useAppTheme();
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <Pressable
       onPress={onPress}
       style={[styles.container, { borderBottomColor: colors.border }]}
       accessibilityRole="button"
@@ -26,7 +25,7 @@ export function ArticleListItem({ article, onPress }: Props) {
         {article.title}
       </Text>
       <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 

@@ -1,7 +1,11 @@
+/**
+ * FixtureRow — FPL Fixtures (91365) style.
+ * TeamName Logo | Time | Logo TeamName →
+ */
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
 import { TeamLogo } from './TeamLogo';
 import type { Fixture } from '../../data/mockData';
 
@@ -11,64 +15,44 @@ interface Props {
 }
 
 export function FixtureRow({ fixture, onPress }: Props) {
-  const { colors } = useAppTheme();
+  const { colors, isDark } = useAppTheme();
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.7}
+    <Pressable
       onPress={onPress}
-      style={[styles.container, { backgroundColor: colors.surface, borderBottomColor: colors.border }]}
+      style={[$.row, { borderBottomColor: colors.borderLight }]}
       accessibilityRole="button"
-      accessibilityLabel={`${fixture.homeTeam.name} vs ${fixture.awayTeam.name}, ${fixture.kickoffTime}`}
+      accessibilityLabel={`${fixture.homeTeam.shortName} vs ${fixture.awayTeam.shortName}, ${fixture.kickoffTime}`}
     >
-      <View style={styles.teamSide}>
-        <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={1}>{fixture.homeTeam.shortName}</Text>
-        <TeamLogo team={fixture.homeTeam} size={28} />
+      <Text style={[$.name, { color: colors.text }]} numberOfLines={1}>{fixture.homeTeam.shortName}</Text>
+      <TeamLogo team={fixture.homeTeam} size={28} />
+      <View style={[$.timeBox, { backgroundColor: isDark ? colors.card : colors.background, borderColor: colors.border }]}>
+        <Text style={[$.time, { color: colors.text }]}>{fixture.kickoffTime}</Text>
       </View>
-
-      <View style={styles.center}>
-        <Text style={[styles.time, { color: colors.primaryAccent }]}>{fixture.kickoffTime}</Text>
-      </View>
-
-      <View style={[styles.teamSide, styles.awaySide]}>
-        <TeamLogo team={fixture.awayTeam} size={28} />
-        <Text style={[styles.teamName, { color: colors.text }]} numberOfLines={1}>{fixture.awayTeam.shortName}</Text>
-      </View>
-    </TouchableOpacity>
+      <TeamLogo team={fixture.awayTeam} size={28} />
+      <Text style={[$.name, { color: colors.text, textAlign: 'right' }]} numberOfLines={1}>{fixture.awayTeam.shortName}</Text>
+      <Ionicons name="chevron-forward" size={14} color={colors.textSecondary} />
+    </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
+const $ = StyleSheet.create({
+  row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.md,
-    paddingHorizontal: spacing.md,
-    borderBottomWidth: 1,
-    minHeight: 48,
+    paddingVertical: 12,
+    paddingHorizontal: 16,
+    gap: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  teamSide: {
-    flex: 1,
-    flexDirection: 'row',
+  name: { flex: 1, fontSize: 14, fontWeight: '600' },
+  timeBox: {
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+    borderRadius: 4,
+    borderWidth: 1,
+    minWidth: 56,
     alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: spacing.sm,
   },
-  awaySide: {
-    justifyContent: 'flex-start',
-  },
-  teamName: {
-    fontSize: 14,
-    fontWeight: '500',
-    flexShrink: 1,
-  },
-  center: {
-    width: 60,
-    alignItems: 'center',
-    marginHorizontal: spacing.sm,
-  },
-  time: {
-    fontSize: 14,
-    fontWeight: '700',
-  },
+  time: { fontSize: 13, fontWeight: '700' },
 });

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
 import { spacing, borderRadius } from '../../core/theme';
@@ -23,15 +23,14 @@ export function EmptyState({ icon = 'search-outline', title, message, actionLabe
       <Text style={[styles.title, { color: colors.text }]}>{title}</Text>
       {message ? <Text style={[styles.message, { color: colors.textSecondary }]}>{message}</Text> : null}
       {actionLabel && onAction ? (
-        <TouchableOpacity
+        <Pressable
           style={[styles.button, { backgroundColor: colors.primaryAccent }]}
           onPress={onAction}
-          activeOpacity={0.7}
           accessibilityLabel={actionLabel}
           accessibilityRole="button"
         >
           <Text style={styles.buttonText}>{actionLabel}</Text>
-        </TouchableOpacity>
+        </Pressable>
       ) : null}
     </View>
   );

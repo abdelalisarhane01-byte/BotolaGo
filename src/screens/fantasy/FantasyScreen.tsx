@@ -4,7 +4,7 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   RefreshControl,
   Animated,
   Image,
@@ -304,15 +304,14 @@ export function FantasyScreen({ navigation }: Props) {
         <View style={styles.errorContainer}>
           <Ionicons name="cloud-offline-outline" size={48} color={colors.textSecondary} />
           <Text style={[styles.errorText, { color: colors.textSecondary }]}>{t('common.error')}</Text>
-          <TouchableOpacity
+          <Pressable
             style={[styles.retryButton, { backgroundColor: colors.primary }]}
             onPress={onRefresh}
-            activeOpacity={0.8}
-            accessibilityLabel={t('common.retry')}
+                        accessibilityLabel={t('common.retry')}
             accessibilityRole="button"
           >
             <Text style={[styles.retryButtonText, { color: colors.textWhite }]}>{t('common.retry')}</Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </SafeAreaView>
     );
@@ -326,13 +325,13 @@ export function FantasyScreen({ navigation }: Props) {
         <View style={[styles.headerBar, { backgroundColor: colors.primary }]}>
           <View style={styles.headerSide} />
           <Text style={[styles.headerTitle, { color: colors.textWhite }]}>{t('fantasy.title')}</Text>
-          <TouchableOpacity
+          <Pressable
             style={styles.headerIconBtn}
             accessibilityLabel={t('fantasy.notifications')}
             accessibilityRole="button"
           >
             <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.textWhite} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         <ScrollView
@@ -354,28 +353,27 @@ export function FantasyScreen({ navigation }: Props) {
             </View>
             <Text style={[styles.ctaTitle, { color: colors.text }]}>{t('fantasy.createTeam')}</Text>
             <Text style={[styles.ctaDesc, { color: colors.textSecondary }]}>{t('fantasy.createTeamDesc')}</Text>
-            <TouchableOpacity
+            <Pressable
               style={[styles.ctaButton, { backgroundColor: colors.primary }]}
               onPress={() => navigation.navigate('TeamName')}
-              activeOpacity={0.8}
-              accessibilityLabel={t('fantasy.getStarted')}
+                            accessibilityLabel={t('fantasy.getStarted')}
               accessibilityRole="button"
             >
               <Text style={[styles.ctaButtonText, { color: colors.textWhite }]}>{t('fantasy.getStarted')}</Text>
               <Ionicons name="arrow-forward" size={18} color={colors.textWhite} />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
-          <TouchableOpacity
+          <Pressable
             style={styles.helpRow}
             onPress={() => navigation.navigate('HelpRules' as any)}
-            activeOpacity={0.7}
+      
             accessibilityLabel={t('fantasy.helpRules')}
             accessibilityRole="button"
           >
             <Text style={[styles.helpText, { color: colors.primary }]}>{t('fantasy.helpRules')}</Text>
             <Ionicons name="chevron-forward" size={16} color={colors.primary} />
-          </TouchableOpacity>
+          </Pressable>
         </ScrollView>
       </SafeAreaView>
     );
@@ -402,29 +400,29 @@ export function FantasyScreen({ navigation }: Props) {
       >
         {/* 1. Header */}
         <View style={[styles.headerBar, { backgroundColor: colors.primary }]}>
-          <TouchableOpacity
+          <Pressable
             style={styles.headerIconBtn}
             onPress={() => navigation.goBack()}
             accessibilityLabel={t('common.back')}
             accessibilityRole="button"
           >
             <Ionicons name="arrow-back" size={20} color={colors.textWhite} />
-          </TouchableOpacity>
+          </Pressable>
           <Text style={[styles.headerTitle, { color: colors.textWhite }]}>{t('fantasy.title')}</Text>
-          <TouchableOpacity
+          <Pressable
             style={styles.headerIconBtn}
             accessibilityLabel={t('fantasy.notifications')}
             accessibilityRole="button"
           >
             <Ionicons name="chatbubble-ellipses-outline" size={20} color={colors.textWhite} />
-          </TouchableOpacity>
+          </Pressable>
         </View>
 
         {/* 2. Team Banner */}
-        <TouchableOpacity
+        <Pressable
           style={[styles.teamBanner, { backgroundColor: colors.surface, borderColor: colors.borderLight }]}
           onPress={() => navigation.navigate('CreateTeam')}
-          activeOpacity={0.7}
+    
           accessibilityLabel={`${teamData?.team_name || t('fantasy.teamName')} - ${t('fantasy.editTeam')}`}
           accessibilityRole="button"
         >
@@ -449,7 +447,7 @@ export function FantasyScreen({ navigation }: Props) {
           <View style={[styles.botolaProBadge, { backgroundColor: colors.primary + '15' }]}>
             <Text style={[styles.botolaProText, { color: colors.primary }]}>BOTOLA PRO</Text>
           </View>
-        </TouchableOpacity>
+        </Pressable>
 
         {/* 3. Gameweek Card */}
         <LinearGradient
@@ -495,37 +493,35 @@ export function FantasyScreen({ navigation }: Props) {
           {/* Row 1: Colored */}
           <View style={styles.actionRow}>
             {actionGridRow1.map((item) => (
-              <TouchableOpacity
+              <Pressable
                 key={item.labelKey}
                 style={[styles.actionCard, { backgroundColor: item.bg }]}
                 onPress={item.onPress}
-                activeOpacity={0.8}
-                accessibilityLabel={t(item.labelKey)}
+                                accessibilityLabel={t(item.labelKey)}
                 accessibilityRole="button"
               >
                 <View style={styles.actionIconCircle}>
                   <Ionicons name={item.icon} size={18} color={item.textColor} />
                 </View>
                 <Text style={[styles.actionLabel, { color: item.textColor }]}>{t(item.labelKey)}</Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
           {/* Row 2: Surface with border */}
           <View style={styles.actionRow}>
             {actionGridRow2.map((item) => (
-              <TouchableOpacity
+              <Pressable
                 key={item.labelKey}
                 style={[styles.actionCard, { backgroundColor: item.bg, borderWidth: 1, borderColor: colors.border }]}
                 onPress={item.onPress}
-                activeOpacity={0.8}
-                accessibilityLabel={t(item.labelKey)}
+                                accessibilityLabel={t(item.labelKey)}
                 accessibilityRole="button"
               >
                 <View style={[styles.actionIconCircleAlt]}>
                   <Ionicons name={item.icon} size={18} color={item.textColor} />
                 </View>
                 <Text style={[styles.actionLabel, { color: item.textColor }]}>{t(item.labelKey)}</Text>
-              </TouchableOpacity>
+              </Pressable>
             ))}
           </View>
         </View>
@@ -534,7 +530,7 @@ export function FantasyScreen({ navigation }: Props) {
         <View style={[styles.leaguesCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
           {/* Tabs */}
           <View style={[styles.leagueTabBar, { borderBottomColor: colors.border }]}>
-            <TouchableOpacity
+            <Pressable
               style={[
                 styles.leagueTab,
                 leagueTab === 'leagues' && { borderBottomColor: colors.primary, backgroundColor: colors.primary + '08' },
@@ -550,8 +546,8 @@ export function FantasyScreen({ navigation }: Props) {
               ]}>
                 {t('leagues.title')}
               </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               style={[
                 styles.leagueTab,
                 leagueTab === 'cups' && { borderBottomColor: colors.primary, backgroundColor: colors.primary + '08' },
@@ -567,16 +563,16 @@ export function FantasyScreen({ navigation }: Props) {
               ]}>
                 {t('fantasy.cups')}
               </Text>
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {leagueTab === 'leagues' ? (
             <>
               {/* Overall League row */}
-              <TouchableOpacity
+              <Pressable
                 style={[styles.leagueRow, { borderBottomColor: colors.borderLight }]}
                 onPress={() => navigation.navigate('Leaderboard')}
-                activeOpacity={0.7}
+          
                 accessibilityLabel={`${t('leagues.overallLeague')} - ${t('fantasy.rank')} ${teamData?.overall_rank || '-'}`}
                 accessibilityRole="button"
               >
@@ -596,16 +592,16 @@ export function FantasyScreen({ navigation }: Props) {
                     {teamData?.overall_rank ? teamData.overall_rank.toLocaleString() : '-'}
                   </Text>
                 </View>
-              </TouchableOpacity>
+              </Pressable>
 
               {generalLeagues.map((league) => {
                 const mv = getMovementIcon(league.movement);
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     key={league.id}
                     style={[styles.leagueRow, { borderBottomColor: colors.borderLight }]}
                     onPress={() => navigation.navigate('Leaderboard')}
-                    activeOpacity={0.7}
+              
                     accessibilityLabel={`${league.name} - ${t('fantasy.rank')} ${league.rank || '-'}`}
                     accessibilityRole="button"
                   >
@@ -630,18 +626,18 @@ export function FantasyScreen({ navigation }: Props) {
                         <Text style={[styles.movementDelta, { color: colors.textSecondary }]}>-</Text>
                       )}
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               })}
 
               {privateLeagues.map((league) => {
                 const mv = getMovementIcon(league.movement);
                 return (
-                  <TouchableOpacity
+                  <Pressable
                     key={league.id}
                     style={[styles.leagueRow, { borderBottomColor: colors.borderLight }]}
                     onPress={() => navigation.navigate('Leaderboard')}
-                    activeOpacity={0.7}
+              
                     accessibilityLabel={`${league.name} - ${t('fantasy.rank')} ${league.rank || '-'}`}
                     accessibilityRole="button"
                   >
@@ -666,22 +662,22 @@ export function FantasyScreen({ navigation }: Props) {
                         <Text style={[styles.movementDelta, { color: colors.textSecondary }]}>-</Text>
                       )}
                     </View>
-                  </TouchableOpacity>
+                  </Pressable>
                 );
               })}
 
               {/* View all leagues link */}
-              <TouchableOpacity
+              <Pressable
                 style={[styles.viewAllLeaguesRow, { borderTopColor: colors.border, backgroundColor: colors.borderLight }]}
                 onPress={() => navigation.navigate('Leagues')}
-                activeOpacity={0.7}
+          
                 accessibilityLabel={t('fantasy.viewAllLeagues')}
                 accessibilityRole="button"
               >
                 <Text style={[styles.viewAllLeaguesText, { color: colors.primary }]}>
                   {t('fantasy.viewAllLeagues')}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </>
           ) : (
             <View style={styles.cupsEmpty}>
@@ -697,7 +693,7 @@ export function FantasyScreen({ navigation }: Props) {
           <View style={styles.newsSection}>
             <View style={styles.newsHeader}>
               <Text style={[styles.newsHeaderTitle, { color: colors.text }]}>{t('fantasy.newsAndTips')}</Text>
-              <TouchableOpacity
+              <Pressable
                 onPress={() => (navigation as any).getParent()?.navigate('Latest')}
                 accessibilityLabel={t('fantasy.seeAll')}
                 accessibilityRole="button"
@@ -705,7 +701,7 @@ export function FantasyScreen({ navigation }: Props) {
                 <Text style={[styles.newsHeaderLink, { color: colors.primary }]}>
                   {t('fantasy.seeAll')}
                 </Text>
-              </TouchableOpacity>
+              </Pressable>
             </View>
             <ScrollView
               horizontal
@@ -713,11 +709,10 @@ export function FantasyScreen({ navigation }: Props) {
               contentContainerStyle={styles.newsScroll}
             >
               {articles.map((article) => (
-                <TouchableOpacity
+                <Pressable
                   key={article.id}
                   style={[styles.newsCard, { backgroundColor: colors.surface, borderColor: colors.border }]}
-                  activeOpacity={0.85}
-                  onPress={() => (navigation as any).getParent()?.navigate('Latest', { screen: 'ArticleDetail', params: { articleId: article.id } })}
+                                    onPress={() => (navigation as any).getParent()?.navigate('Latest', { screen: 'ArticleDetail', params: { articleId: article.id } })}
                   accessibilityLabel={article.title}
                   accessibilityRole="button"
                 >
@@ -739,23 +734,23 @@ export function FantasyScreen({ navigation }: Props) {
                     <Text style={[styles.newsCardTitle, { color: colors.text }]} numberOfLines={2}>{article.title}</Text>
                     <Text style={[styles.newsCardTime, { color: colors.textSecondary }]}>{article.publishedAt}</Text>
                   </View>
-                </TouchableOpacity>
+                </Pressable>
               ))}
             </ScrollView>
           </View>
         )}
 
         {/* 7. Help & Rules */}
-        <TouchableOpacity
+        <Pressable
           style={styles.helpRow}
           onPress={() => navigation.navigate('HelpRules' as any)}
-          activeOpacity={0.7}
+    
           accessibilityLabel={t('fantasy.helpRules')}
           accessibilityRole="button"
         >
           <Text style={[styles.helpText, { color: colors.primary }]}>{t('fantasy.helpRules')}</Text>
           <Ionicons name="chevron-forward" size={16} color={colors.primary} />
-        </TouchableOpacity>
+        </Pressable>
 
         <View style={styles.bottomSpacer} />
       </ScrollView>

@@ -4,7 +4,7 @@ import {
   Text,
   ScrollView,
   StyleSheet,
-  TouchableOpacity,
+  Pressable,
   RefreshControl,
   Alert,
 } from 'react-native';
@@ -192,13 +192,13 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
           style={[st.hero, { paddingTop: headerPadTop }]}
         >
           <View style={st.headerRow}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => navigation.goBack()}
               style={st.headerBtn}
               accessibilityLabel={t('common.back', { defaultValue: 'Go back' })}
             >
               <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
-            </TouchableOpacity>
+            </Pressable>
             <View />
           </View>
           <View style={{ alignItems: 'center', gap: spacing.sm }}>
@@ -222,13 +222,13 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
     return (
       <View style={[st.root, { backgroundColor: colors.background }]}>
         <View style={[st.headerRow, { paddingTop: headerPadTop, paddingHorizontal: spacing.md }]}>
-          <TouchableOpacity
+          <Pressable
             onPress={() => navigation.goBack()}
             style={[st.headerBtn, { backgroundColor: colors.borderLight }]}
             accessibilityLabel={t('common.back', { defaultValue: 'Go back' })}
           >
             <Ionicons name="chevron-back" size={24} color={colors.text} />
-          </TouchableOpacity>
+          </Pressable>
           <View />
         </View>
         <View style={st.centered}>
@@ -236,7 +236,7 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
           <Text style={[st.errorTxt, { color: colors.textSecondary }]}>
             {error || t('player.notFound', { defaultValue: 'Player not found' })}
           </Text>
-          <TouchableOpacity
+          <Pressable
             style={[st.retryBtn, { backgroundColor: colors.primary }]}
             onPress={refresh}
             accessibilityLabel={t('common.retry', { defaultValue: 'Retry' })}
@@ -245,7 +245,7 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
             <Text style={st.retryTxt}>
               {t('common.retry', { defaultValue: 'Retry' })}
             </Text>
-          </TouchableOpacity>
+          </Pressable>
         </View>
       </View>
     );
@@ -274,19 +274,19 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
           style={[st.hero, { paddingTop: headerPadTop }]}
         >
           <View style={st.headerRow}>
-            <TouchableOpacity
+            <Pressable
               onPress={() => navigation.goBack()}
               style={st.headerBtn}
               accessibilityLabel={t('common.back', { defaultValue: 'Go back' })}
             >
               <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
-            </TouchableOpacity>
-            <TouchableOpacity
+            </Pressable>
+            <Pressable
               style={st.headerBtn}
               accessibilityLabel={t('common.share', { defaultValue: 'Share' })}
             >
               <Ionicons name="share-outline" size={22} color="#FFFFFF" />
-            </TouchableOpacity>
+            </Pressable>
           </View>
 
           {/* Photo ring + team badge */}
@@ -420,9 +420,8 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
             </View>
 
             {!isInSquad && (
-              <TouchableOpacity
+              <Pressable
                 style={[st.addBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
-                activeOpacity={0.8}
                 onPress={() => {
                   if (!user) {
                     Alert.alert(
@@ -439,7 +438,7 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
               >
                 <Ionicons name="add-circle" size={20} color="#FFFFFF" />
                 <Text style={st.addBtnTxt}>{t('player.addToSquad')}</Text>
-              </TouchableOpacity>
+              </Pressable>
             )}
           </View>
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Alert } from 'react-native';
+import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { SidelinedEntry } from '../../hooks/useSidelined';
 
@@ -29,9 +29,9 @@ export function InjuryBadge({ entry, size = 14 }: Props) {
   };
 
   return (
-    <TouchableOpacity onPress={handlePress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
+    <Pressable onPress={handlePress} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
       <View style={[styles.badge, { width: size, height: size, borderRadius: size / 2, backgroundColor: config.color }]} />
-    </TouchableOpacity>
+    </Pressable>
   );
 }
 
