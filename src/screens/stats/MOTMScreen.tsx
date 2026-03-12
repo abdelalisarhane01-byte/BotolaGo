@@ -400,7 +400,7 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 80,
     height: 80,
-    borderRadius: 40,
+    borderRadius: borderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: spacing.md,
@@ -489,7 +489,7 @@ const styles = StyleSheet.create({
   starBadge: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: borderRadius.lg,
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -517,9 +517,8 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   matchTeam: {
-    ...typography.bodySmall,
+    ...typography.label,
     fontSize: 12,
-    fontWeight: '600' as const,
     flex: 1,
     textAlign: 'center',
   },

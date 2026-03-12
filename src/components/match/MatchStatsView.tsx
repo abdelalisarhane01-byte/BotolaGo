@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, borderRadius, typography } from '../../core/theme';
 import type { MatchStat } from '../../data/mockMatchData';
 
 interface Props {
@@ -51,8 +51,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   value: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
     width: 36,
     textAlign: 'center',
   },
@@ -62,23 +61,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   label: {
-    fontSize: 12,
-    fontWeight: '400',
+    ...typography.caption,
     marginVertical: spacing.xs,
   },
   barBg: {
     width: '100%',
     height: 6,
-    borderRadius: 3,
+    borderRadius: borderRadius.full,
     overflow: 'hidden',
   },
   barHome: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: borderRadius.full,
     alignSelf: 'flex-end',
   },
   barAway: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: borderRadius.full,
   },
 });

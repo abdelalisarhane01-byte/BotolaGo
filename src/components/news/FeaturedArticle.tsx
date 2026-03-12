@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { spacing, borderRadius } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing, borderRadius, typography } from '../../core/theme';
 import type { Article } from '../../data/mockData';
 
 /** Category badge colors — spec: blue=match report, orange=transfer, green=preview, purple=fantasy */
@@ -37,6 +38,7 @@ interface Props {
 }
 
 export function FeaturedArticle({ article, onPress }: Props) {
+  const { colors } = useAppTheme();
   const gradientColors = getCategoryGradient(article.category);
   const badgeColor = getCategoryBadgeColor(article.category);
   const hasImage = !!article.imageUrl;
@@ -66,13 +68,13 @@ export function FeaturedArticle({ article, onPress }: Props) {
         />
         <View style={styles.content}>
           <View style={[styles.badge, { backgroundColor: badgeColor }]}>
-            <Text style={styles.badgeText}>{article.category}</Text>
+            <Text style={[styles.badgeText, { color: colors.textWhite }]}>{article.category}</Text>
           </View>
-          <Text style={styles.title} numberOfLines={2}>
+          <Text style={[styles.title, { color: colors.textWhite }]} numberOfLines={2}>
             {article.title}
           </Text>
           {article.subtitle ? (
-            <Text style={styles.subtitle} numberOfLines={2}>
+            <Text style={[styles.subtitle, { color: colors.textWhite }]} numberOfLines={2}>
               {article.subtitle}
             </Text>
           ) : null}
@@ -111,21 +113,13 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   badgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#FFFFFF',
-    textTransform: 'uppercase',
+    ...typography.labelSmall,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    lineHeight: 30,
+    ...typography.headline,
   },
   subtitle: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: '#FFFFFF',
+    ...typography.bodySmall,
     opacity: 0.9,
     marginTop: spacing.xs,
   },

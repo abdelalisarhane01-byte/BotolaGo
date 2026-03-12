@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Pressable, StyleSheet, ViewStyle } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, typography } from '../../core/theme';
 
 export interface TabItem<T extends string = string> {
   key: T;
@@ -57,7 +57,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   label: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
 });

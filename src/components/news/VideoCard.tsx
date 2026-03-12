@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import type { Video } from '../../data/mockData';
 
 interface Props {
@@ -22,10 +22,10 @@ export function VideoCard({ video, onPress }: Props) {
     >
       <View style={[styles.thumbnail, { backgroundColor: video.thumbnailColor }]}>
         <View style={styles.playCircle}>
-          <Ionicons name="play" size={20} color="#FFFFFF" />
+          <Ionicons name="play" size={20} color={colors.textWhite} />
         </View>
         <View style={styles.durationBadge}>
-          <Text style={styles.durationText}>{video.duration}</Text>
+          <Text style={[styles.durationText, { color: colors.textWhite }]}>{video.duration}</Text>
         </View>
       </View>
       <View style={styles.body}>
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
   playCircle: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: borderRadius.full,
     backgroundColor: 'rgba(0,0,0,0.5)',
     justifyContent: 'center',
     alignItems: 'center',
@@ -70,9 +70,8 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   durationText: {
-    color: '#FFFFFF',
-    fontSize: 10,
-    fontWeight: '600',
+    ...typography.overline,
+    fontFamily: fontFamily.bodySemiBold,
   },
   body: {
     flex: 1,
@@ -80,13 +79,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   category: {
-    fontSize: 10,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    ...typography.overline,
+    fontFamily: fontFamily.bodySemiBold,
     marginBottom: spacing.xs,
   },
   title: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
 });

@@ -20,7 +20,7 @@ import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { getCurrentGameweek } from '../../services/gameweekManager';
 import { BOTOLA_SEASON_ID } from '../../config/env';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import type { FantasyPlayer } from '../../data/mockFantasyData';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
 
@@ -520,14 +520,15 @@ const styles = StyleSheet.create({
   headerIconBtn: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
     flex: 1,
     textAlign: 'center',
-    fontSize: 18,
+    ...typography.score,
+    fontFamily: fontFamily.displayBold,
     fontWeight: '700',
     letterSpacing: -0.3,
   },
@@ -544,13 +545,13 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     gap: spacing.md,
   },
-  errorText: { fontSize: 16, fontWeight: '600' },
+  errorText: { ...typography.body, fontWeight: '600', fontFamily: fontFamily.bodySemiBold },
   retryButton: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.sm,
   },
-  retryButtonText: { fontSize: 14, fontWeight: '600' },
+  retryButtonText: { ...typography.label },
 
   /* Summary Stats */
   summaryWrap: { paddingHorizontal: spacing.md, paddingTop: spacing.md },
@@ -569,17 +570,16 @@ const styles = StyleSheet.create({
     borderLeftWidth: 1,
   },
   summaryValue: {
-    fontSize: 20,
+    ...typography.headlineSmall,
     fontWeight: '600',
   },
   summaryValuePrimary: {
-    fontSize: 24,
-    fontWeight: '700',
+    ...typography.headline,
   },
   summaryLabel: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '600',
-    textTransform: 'uppercase',
+    fontFamily: fontFamily.bodySemiBold,
     letterSpacing: 0.5,
   },
 
@@ -606,7 +606,7 @@ const styles = StyleSheet.create({
     left: '50%',
     width: 80,
     height: 80,
-    borderRadius: 40,
+    borderRadius: borderRadius.full,
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.2)',
     marginLeft: -40,
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
   pitchAvatar: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: borderRadius.full,
     borderWidth: 2,
     overflow: 'hidden',
     alignItems: 'center',
@@ -672,15 +672,15 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     bottom: 0,
-    borderRadius: 20,
+    borderRadius: borderRadius.full,
     backgroundColor: 'rgba(0,0,0,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
   },
   captainText: {
+    ...typography.labelSmall,
     color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '700',
+    textTransform: 'none',
   },
   viceOverlay: {
     position: 'absolute',
@@ -696,33 +696,40 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 8,
     fontWeight: '700',
+    fontFamily: fontFamily.bodySemiBold,
   },
   pitchPtsBadge: {
     position: 'absolute',
-    top: -4,
-    right: -4,
+    top: -spacing.xs,
+    right: -spacing.xs,
     width: 20,
     height: 20,
-    borderRadius: 10,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
     borderColor: '#FFFFFF',
   },
   pitchPtsText: {
+    ...typography.overline,
     color: '#FFFFFF',
-    fontSize: 10,
     fontWeight: '700',
+    fontFamily: fontFamily.bodySemiBold,
+    textTransform: 'none',
+    letterSpacing: 0,
   },
   pitchNameBadge: {
     marginTop: spacing.xs,
     paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: spacing.xs,
   },
   pitchNameText: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '700',
+    fontFamily: fontFamily.bodySemiBold,
+    textTransform: 'none',
+    letterSpacing: 0,
   },
 
   /* Bonus Section */
@@ -739,8 +746,9 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm + 4,
   },
   bonusTitle: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
   },
   bonusScroll: {
     gap: spacing.md,
@@ -759,7 +767,7 @@ const styles = StyleSheet.create({
   bonusAvatar: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: borderRadius.full,
     borderWidth: 1,
     overflow: 'hidden',
     alignItems: 'center',
@@ -769,33 +777,39 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: -2,
     right: -2,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
+    width: spacing.md,
+    height: spacing.md,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   bpsText: {
+    ...typography.overline,
     color: '#FFFFFF',
-    fontSize: 10,
     fontWeight: '700',
+    fontFamily: fontFamily.bodySemiBold,
+    textTransform: 'none',
+    letterSpacing: 0,
   },
   bonusInfo: {
     flex: 1,
   },
   bonusName: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
+    textTransform: 'none',
   },
   bonusBps: {
-    fontSize: 10,
+    ...typography.overline,
     marginTop: 2,
+    textTransform: 'none',
+    letterSpacing: 0,
   },
 
   /* Breakdown */
   sectionTitle: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs,
   },
@@ -828,30 +842,35 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   breakdownName: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
   captainBadge: {
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 1,
     borderRadius: 2,
   },
   captainBadgeText: {
+    ...typography.overline,
     color: '#FFFFFF',
-    fontSize: 10,
     fontWeight: '700',
+    fontFamily: fontFamily.bodySemiBold,
+    textTransform: 'none',
+    letterSpacing: 0,
   },
   viceBadge: {
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 1,
     borderRadius: 2,
   },
   viceBadgeText: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '700',
+    fontFamily: fontFamily.bodySemiBold,
+    textTransform: 'none',
+    letterSpacing: 0,
   },
   breakdownMeta: {
-    fontSize: 12,
+    ...typography.caption,
     marginTop: 2,
   },
   breakdownRight: {
@@ -863,11 +882,15 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   breakdownPts: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
   },
   breakdownBonus: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '600',
+    fontFamily: fontFamily.bodySemiBold,
+    textTransform: 'none',
+    letterSpacing: 0,
   },
 });

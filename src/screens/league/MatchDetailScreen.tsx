@@ -14,7 +14,7 @@ import { MatchStatsView } from '../../components/match/MatchStatsView';
 import { CommentaryTimeline } from '../../components/match/CommentaryTimeline';
 import { LinearGradient } from 'expo-linear-gradient';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
-import { typography, spacing, borderRadius } from '../../core/theme';
+import { typography, spacing, borderRadius, fontFamily } from '../../core/theme';
 import { useMatchDetail } from '../../hooks/useFootballData';
 import { buildCommentaryFromEvents } from '../../services/dataMappers';
 import type { MatchDetail, MatchEvent, PlayerLineup } from '../../data/mockMatchData';
@@ -686,7 +686,7 @@ const lu = StyleSheet.create({
   fmPill: {
     flexDirection: 'row',
     borderRadius: borderRadius.full,
-    padding: 4,
+    padding: spacing.xs,
     borderWidth: 1,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
@@ -694,8 +694,8 @@ const lu = StyleSheet.create({
     shadowRadius: 2,
     elevation: 1,
   },
-  fmBtn: { paddingHorizontal: spacing.md, paddingVertical: 6, borderRadius: borderRadius.full },
-  fmTxt: { fontSize: 12, fontWeight: '500' },
+  fmBtn: { paddingHorizontal: spacing.md, paddingVertical: spacing.sm, borderRadius: borderRadius.full },
+  fmTxt: { ...typography.caption, fontFamily: fontFamily.bodyMedium, fontWeight: '500' },
 
   /* Pitch */
   pitchOuter: { marginHorizontal: spacing.md, marginBottom: spacing.lg },
@@ -785,7 +785,7 @@ const lu = StyleSheet.create({
     borderColor: '#fff',
   },
   ppCircleGK: { backgroundColor: '#facc15' },
-  ppNum: { fontSize: 12, fontWeight: '700', color: '#0f172a' },
+  ppNum: { ...typography.caption, fontFamily: fontFamily.bodyBold, fontWeight: '700', color: '#0f172a' },
   ppGoal: {
     position: 'absolute',
     top: -3,
@@ -802,20 +802,19 @@ const lu = StyleSheet.create({
   ppPill: {
     marginTop: 3,
     backgroundColor: 'rgba(0,0,0,0.25)',
-    paddingHorizontal: 6,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 1,
-    borderRadius: 4,
+    borderRadius: spacing.xs,
     maxWidth: 68,
   },
-  ppName: { fontSize: 10, fontWeight: '600', color: '#fff', textAlign: 'center' },
+  ppName: { ...typography.overline, fontFamily: fontFamily.bodySemiBold, fontWeight: '600', color: '#fff', textAlign: 'center', textTransform: 'none', letterSpacing: 0 },
 
   /* Section */
   section: { paddingHorizontal: spacing.md, marginBottom: spacing.lg },
   secTitle: {
-    fontSize: 12,
+    ...typography.labelSmall,
+    fontFamily: fontFamily.bodyBold,
     fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
     marginBottom: spacing.sm,
   },
   card: {
@@ -833,37 +832,37 @@ const lu = StyleSheet.create({
   lrRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: spacing.sm + 4,
-    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: spacing.smd,
+    paddingHorizontal: spacing.smd,
   },
-  lrJersey: { width: 32, textAlign: 'center', fontSize: 14, fontWeight: '700' },
-  lrInfo: { flex: 1, marginLeft: spacing.sm + 4 },
+  lrJersey: { width: 32, textAlign: 'center', ...typography.label },
+  lrInfo: { flex: 1, marginLeft: spacing.smd },
   lrNameRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  lrName: { fontSize: 14, fontWeight: '700' },
-  lrPos: { fontSize: 12, marginTop: 1 },
+  lrName: { ...typography.label, fontFamily: fontFamily.bodyBold, fontWeight: '700' },
+  lrPos: { ...typography.caption, marginTop: 1 },
   lrCBadge: {
     backgroundColor: '#fef9c3',
-    paddingHorizontal: 6,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 1,
-    borderRadius: 4,
+    borderRadius: spacing.xs,
     borderWidth: 1,
     borderColor: '#fde68a',
   },
-  lrCText: { fontSize: 10, fontWeight: '700', color: '#a16207' },
-  lrGoal: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  lrGoalMin: { fontSize: 12, fontWeight: '700', color: '#16a34a' },
+  lrCText: { ...typography.overline, fontFamily: fontFamily.bodyBold, fontWeight: '700', color: '#a16207', textTransform: 'none', letterSpacing: 0 },
+  lrGoal: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
+  lrGoalMin: { ...typography.caption, fontFamily: fontFamily.bodyBold, fontWeight: '700', color: '#16a34a' },
   lrSubIn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xs,
     backgroundColor: '#f0fdf4',
-    paddingHorizontal: 8,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: spacing.xs,
   },
-  lrSubInMin: { fontSize: 12, fontWeight: '700', color: '#15803d' },
+  lrSubInMin: { ...typography.caption, fontFamily: fontFamily.bodyBold, fontWeight: '700', color: '#15803d' },
   lrSubOut: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  lrSubOutMin: { fontSize: 10 },
-  lrYellow: { width: 10, height: 14, borderRadius: 1, backgroundColor: '#F59E0B', marginLeft: 4 },
-  lrRed: { width: 10, height: 14, borderRadius: 1, backgroundColor: '#EF4444', marginLeft: 4 },
+  lrSubOutMin: { ...typography.overline, textTransform: 'none', letterSpacing: 0 },
+  lrYellow: { width: 10, height: 14, borderRadius: 1, backgroundColor: '#F59E0B', marginLeft: spacing.xs },
+  lrRed: { width: 10, height: 14, borderRadius: 1, backgroundColor: '#EF4444', marginLeft: spacing.xs },
 });

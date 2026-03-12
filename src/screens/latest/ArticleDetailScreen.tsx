@@ -8,7 +8,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { Header } from '../../components/common';
 import { EmptyState } from '../../components/common/EmptyState';
 import { SkeletonCard } from '../../components/common/SkeletonLoader';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { supabase } from '../../services/supabase';
 import type { Article } from '../../data/mockData';
 import type { LatestStackParamList } from '../../core/LatestStack';
@@ -81,12 +81,12 @@ export function ArticleDetailScreen({ navigation, route }: Props) {
         <Header title={t('botola.news')} showBack onBack={() => navigation.goBack()} />
         <View style={styles.loadingContainer}>
           <SkeletonCard />
-          <View style={{ padding: spacing.md, gap: 12 }}>
-            <View style={{ width: '80%', height: 24, backgroundColor: colors.border, borderRadius: 4 }} />
-            <View style={{ width: '60%', height: 16, backgroundColor: colors.border, borderRadius: 4 }} />
-            <View style={{ width: '100%', height: 14, backgroundColor: colors.border, borderRadius: 4 }} />
-            <View style={{ width: '100%', height: 14, backgroundColor: colors.border, borderRadius: 4 }} />
-            <View style={{ width: '90%', height: 14, backgroundColor: colors.border, borderRadius: 4 }} />
+          <View style={{ padding: spacing.md, gap: spacing.smd }}>
+            <View style={{ width: '80%', height: 24, backgroundColor: colors.border, borderRadius: spacing.xs }} />
+            <View style={{ width: '60%', height: 16, backgroundColor: colors.border, borderRadius: spacing.xs }} />
+            <View style={{ width: '100%', height: 14, backgroundColor: colors.border, borderRadius: spacing.xs }} />
+            <View style={{ width: '100%', height: 14, backgroundColor: colors.border, borderRadius: spacing.xs }} />
+            <View style={{ width: '90%', height: 14, backgroundColor: colors.border, borderRadius: spacing.xs }} />
           </View>
         </View>
       </SafeAreaView>
@@ -137,7 +137,7 @@ export function ArticleDetailScreen({ navigation, route }: Props) {
             style={StyleSheet.absoluteFillObject}
           />
           <View style={[styles.badge, { backgroundColor: colors.primaryAccent }]}>
-            <Text style={styles.badgeText}>{article.category}</Text>
+            <Text style={[styles.badgeText, { color: colors.textWhite }]}>{article.category}</Text>
           </View>
         </LinearGradient>
 
@@ -184,22 +184,16 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   badgeText: {
-    fontSize: 12,
-    fontWeight: '600',
-    color: '#FFFFFF',
-    textTransform: 'uppercase',
+    ...typography.labelSmall,
   },
   content: {
     padding: spacing.md,
   },
   title: {
-    fontSize: 24,
-    fontWeight: '700',
-    lineHeight: 30,
+    ...typography.headline,
   },
   subtitle: {
-    fontSize: 16,
-    fontWeight: '400',
+    ...typography.body,
     marginTop: spacing.sm,
     lineHeight: 24,
   },
@@ -209,16 +203,15 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
   },
   metaText: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
+    textTransform: 'none',
   },
   divider: {
     height: 1,
     marginVertical: spacing.md,
   },
   paragraph: {
-    fontSize: 16,
-    fontWeight: '400',
+    ...typography.body,
     lineHeight: 26,
     marginBottom: spacing.md,
   },

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, typography, fontFamily } from '../../core/theme';
 import type { MatchEvent } from '../../data/mockMatchData';
 
 interface Props {
@@ -78,8 +78,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   minute: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
     width: 30,
     textAlign: 'center',
   },
@@ -90,17 +89,18 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   playerName: {
-    fontSize: 13,
+    ...typography.bodySmall,
+    fontFamily: fontFamily.bodySemiBold,
     fontWeight: '600',
   },
   secondary: {
+    ...typography.caption,
     fontSize: 11,
-    fontWeight: '400',
   },
   cardIcon: {
     width: 12,
     height: 16,
-    borderRadius: 2,
+    borderRadius: spacing.xs / 2,
   },
   iconPlaceholder: {
     width: 16,

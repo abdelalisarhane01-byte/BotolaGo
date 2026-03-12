@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { Platform, Alert } from 'react-native';
+import { Platform } from 'react-native';
+import { crossPlatformAlert } from '../utils/alert';
 import type { Session, User } from '@supabase/supabase-js';
 import { supabase } from '../services/supabase';
 import * as WebBrowser from 'expo-web-browser';
@@ -178,7 +179,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function handleSignInWithApple() {
     if (Platform.OS !== 'ios') {
-      Alert.alert('Apple Sign In', 'Apple Sign In is only available on iOS devices.');
+      crossPlatformAlert('Apple Sign In', 'Apple Sign In is only available on iOS devices.');
       return;
     }
 

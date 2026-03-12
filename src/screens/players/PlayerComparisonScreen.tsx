@@ -2,7 +2,6 @@ import React, { useState, useMemo } from 'react';
 import {
   View,
   Text,
-  TextInput,
   FlatList,
   ScrollView,
   Pressable,
@@ -15,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { Header } from '../../components/common';
+import { Header, AppTextInput } from '../../components/common';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import { useAllSquads } from '../../hooks/useFootballData';
@@ -131,7 +130,7 @@ function PlayerPickerModal({
         </View>
 
         <View style={styles.modalSearchWrap}>
-          <TextInput
+          <AppTextInput
             style={[styles.modalSearchInput, { backgroundColor: colors.background, color: colors.text }]}
             placeholder={t('players.searchPlayers')}
             placeholderTextColor={colors.border}
@@ -344,9 +343,9 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   selectorPlaceholder: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
+    width: spacing.xxl,
+    height: spacing.xxl,
+    borderRadius: spacing.lg,
     borderWidth: 2,
     borderStyle: 'dashed',
     alignItems: 'center',
@@ -354,7 +353,6 @@ const styles = StyleSheet.create({
   },
   selectorName: {
     ...typography.label,
-    fontSize: 14,
     textAlign: 'center',
   },
   selectorTeam: {
@@ -364,11 +362,10 @@ const styles = StyleSheet.create({
     textTransform: 'none',
   },
   selectorHint: {
-    ...typography.bodySmall,
-    fontSize: 12,
+    ...typography.caption,
   },
   vsContainer: {
-    width: 40,
+    width: spacing.xxl,
     alignItems: 'center',
   },
   vsText: {
@@ -397,7 +394,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   compValueCell: {
-    width: 48,
+    width: spacing.xxl,
     alignItems: 'center',
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
@@ -446,6 +443,8 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
+    borderWidth: 0,
+    minHeight: 0,
     ...typography.body,
   },
 

@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { TeamLogo } from './TeamLogo';
 import type { Fixture } from '../../data/mockData';
 
@@ -31,7 +31,7 @@ export function FixtureCard({ fixture, onPress }: Props) {
         <View style={styles.center}>
           {fixture.status === 'finished' ? (
             <View style={[styles.scoreBadge, { backgroundColor: colors.scoreBadge }]}>
-              <Text style={styles.scoreText}>{fixture.homeScore} - {fixture.awayScore}</Text>
+              <Text style={[styles.scoreText, { color: colors.textWhite }]}>{fixture.homeScore} - {fixture.awayScore}</Text>
             </View>
           ) : (
             <Text style={[styles.kickoff, { color: colors.primaryAccent }]}>{fixture.kickoffTime}</Text>
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   date: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '600',
     marginBottom: spacing.sm,
   },
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     width: 44,
   },
   teamAbbr: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '600',
     marginTop: spacing.xs,
   },
@@ -86,12 +86,11 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   scoreText: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fontFamily.displayExtraBold,
   },
   kickoff: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
 });

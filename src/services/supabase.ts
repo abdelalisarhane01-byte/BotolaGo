@@ -10,8 +10,8 @@ if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
 
 // Fallback values prevent crash during development if .env is missing
 export const supabase = createClient(
-  SUPABASE_URL || 'https://not-configured.supabase.co',
-  SUPABASE_ANON_KEY || 'not-configured',
+  SUPABASE_URL || '',
+  SUPABASE_ANON_KEY || '',
   {
     auth: {
       storage: AsyncStorage,

@@ -22,7 +22,7 @@ import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { getCurrentGameweek, getTransferDeadline } from '../../services/gameweekManager';
 import { BOTOLA_SEASON_ID } from '../../config/env';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import type { Article } from '../../data/mockData';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
 
@@ -336,7 +336,7 @@ export function FantasyScreen({ navigation }: Props) {
 
         <ScrollView
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingBottom: 40 }}
+          contentContainerStyle={{ paddingBottom: spacing.xxl }}
           refreshControl={
             <RefreshControl
               refreshing={refreshing}
@@ -772,15 +772,14 @@ const styles = StyleSheet.create({
   },
   headerSide: { width: 36 },
   headerTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    ...typography.headlineSmall,
     textAlign: 'center',
     flex: 1,
   },
   headerIconBtn: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -799,7 +798,7 @@ const styles = StyleSheet.create({
     gap: spacing.md,
   },
   errorText: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '600',
   },
   retryButton: {
@@ -808,8 +807,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   retryButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
 
   /* No Team CTA */
@@ -829,15 +827,14 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   ctaTitle: {
-    fontSize: 18,
+    ...typography.score,
     fontWeight: '700',
     marginBottom: spacing.sm,
     textAlign: 'center',
   },
   ctaDesc: {
-    fontSize: 14,
-    lineHeight: 20,
-    marginBottom: 20,
+    ...typography.bodySmall,
+    marginBottom: spacing.lg,
     textAlign: 'center',
   },
   ctaButton: {
@@ -851,8 +848,8 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
   },
   ctaButtonText: {
+    ...typography.label,
     fontSize: 16,
-    fontWeight: '600',
   },
 
   /* 2. Team Banner */
@@ -881,8 +878,7 @@ const styles = StyleSheet.create({
     borderWidth: 2,
   },
   teamAvatarText: {
-    fontSize: 20,
-    fontWeight: '700',
+    ...typography.headlineSmall,
   },
   teamBannerInfo: {
     flex: 1,
@@ -892,22 +888,21 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   teamBannerName: {
-    fontSize: 18,
+    ...typography.score,
     fontWeight: '700',
   },
   teamBannerMeta: {
-    fontSize: 12,
+    ...typography.caption,
     marginTop: 2,
   },
   botolaProBadge: {
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.smd,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
   },
   botolaProText: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '700',
-    letterSpacing: 0.5,
   },
 
   /* 3. Gameweek Card */
@@ -926,7 +921,7 @@ const styles = StyleSheet.create({
   },
   gwTitle: {
     color: '#FFFFFF',
-    fontSize: 18,
+    ...typography.score,
     fontWeight: '700',
   },
   gwSubRow: {
@@ -939,10 +934,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     backgroundColor: BOTOLA_PURPLE,
-    paddingHorizontal: 10,
+    paddingHorizontal: spacing.smd,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.full,
-    gap: 6,
+    gap: spacing.xs,
   },
   liveDot: {
     width: 8,
@@ -952,12 +947,13 @@ const styles = StyleSheet.create({
   },
   livePillText: {
     color: '#FFFFFF',
+    ...typography.labelSmall,
     fontSize: 11,
-    fontWeight: '700',
+    textTransform: 'none',
   },
   gwSubtext: {
     color: 'rgba(255,255,255,0.6)',
-    fontSize: 12,
+    ...typography.caption,
     marginTop: spacing.xs,
   },
   gwStatsRow: {
@@ -968,37 +964,34 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: 'rgba(51,65,85,0.5)',
     borderRadius: borderRadius.sm,
-    paddingVertical: 10,
+    paddingVertical: spacing.smd,
     alignItems: 'center',
   },
   gwStatLabel: {
     color: 'rgba(255,255,255,0.5)',
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginBottom: spacing.xs,
   },
   gwStatValue: {
     color: '#FFFFFF',
-    fontSize: 20,
-    fontWeight: '700',
+    ...typography.headlineSmall,
   },
 
   /* 4. Action Grid */
   actionGrid: {
     paddingHorizontal: spacing.md,
     marginTop: spacing.sm,
-    gap: 10,
+    gap: spacing.smd,
   },
   actionRow: {
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.smd,
   },
   actionCard: {
     flex: 1,
     borderRadius: borderRadius.md,
-    paddingVertical: 14,
+    paddingVertical: spacing.md,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
@@ -1019,9 +1012,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionLabel: {
+    ...typography.labelSmall,
     fontSize: 11,
-    fontWeight: '700',
-    textTransform: 'uppercase',
     letterSpacing: 0.3,
   },
 
@@ -1039,28 +1031,27 @@ const styles = StyleSheet.create({
   },
   leagueTab: {
     flex: 1,
-    paddingVertical: spacing.sm + 4,
+    paddingVertical: spacing.smd,
     alignItems: 'center',
     borderBottomWidth: 2,
     borderBottomColor: 'transparent',
   },
   leagueTabText: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
   leagueRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: spacing.sm + 4,
-    paddingVertical: spacing.sm + 4,
+    paddingHorizontal: spacing.smd,
+    paddingVertical: spacing.smd,
     borderBottomWidth: 1,
   },
   leagueRowLeft: {
     flexDirection: 'row',
     alignItems: 'center',
     flex: 1,
-    gap: spacing.sm + 4,
+    gap: spacing.smd,
   },
   movementIconWrap: {
     width: 24,
@@ -1070,47 +1061,46 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   leagueRowName: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
   },
   leagueTypeLabel: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '600',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
     marginTop: 2,
   },
   leagueRowRight: {
     alignItems: 'flex-end',
   },
   leagueRank: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
   },
   movementDelta: {
-    fontSize: 10,
+    ...typography.overline,
     marginTop: 2,
   },
   viewAllLeaguesRow: {
-    paddingVertical: spacing.sm + 4,
+    paddingVertical: spacing.smd,
     alignItems: 'center',
     borderTopWidth: 1,
   },
   viewAllLeaguesText: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
+    textTransform: 'none',
   },
   cupsEmpty: {
     padding: spacing.lg,
     alignItems: 'center',
   },
   cupsEmptyText: {
+    ...typography.bodySmall,
     fontSize: 13,
   },
 
   /* 6. News & Tips */
   newsSection: {
-    marginTop: spacing.md + 4,
+    marginTop: spacing.lg,
     paddingTop: spacing.xs,
   },
   newsHeader: {
@@ -1118,21 +1108,20 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    marginBottom: spacing.sm + 4,
+    marginBottom: spacing.smd,
   },
   newsHeaderTitle: {
-    fontSize: 14,
-    fontWeight: '700',
+    ...typography.label,
     textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
   newsHeaderLink: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
+    textTransform: 'none',
   },
   newsScroll: {
     paddingHorizontal: spacing.md,
-    gap: spacing.sm + 4,
+    gap: spacing.smd,
   },
   newsCard: {
     width: 200,
@@ -1160,26 +1149,23 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: spacing.sm,
     left: spacing.sm,
-    paddingHorizontal: 6,
+    paddingHorizontal: spacing.sm,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: spacing.xs,
   },
   newsCategoryText: {
     color: '#FFFFFF',
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '700',
-    textTransform: 'uppercase',
   },
   newsCardBody: {
-    padding: spacing.sm + 4,
+    padding: spacing.smd,
   },
   newsCardTitle: {
-    fontSize: 14,
-    fontWeight: '700',
-    lineHeight: 18,
+    ...typography.label,
   },
   newsCardTime: {
-    fontSize: 10,
+    ...typography.overline,
     marginTop: spacing.sm,
   },
 
@@ -1189,13 +1175,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    paddingVertical: 14,
+    paddingVertical: spacing.md,
     marginTop: spacing.sm,
   },
   helpText: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
 
-  bottomSpacer: { height: 40 },
+  bottomSpacer: { height: spacing.xxl },
 });

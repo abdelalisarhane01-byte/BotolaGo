@@ -20,7 +20,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { Header } from '../../components/common';
 import { ResultRow } from '../../components/league/ResultRow';
 import { SkeletonFixtureRow } from '../../components/common/SkeletonLoader';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { useResults } from '../../hooks/useFootballData';
 import type { Fixture } from '../../data/mockData';
 import type { BotolaStackParamList } from '../../core/BotolaStack';
@@ -115,8 +115,8 @@ const $ = StyleSheet.create({
   root: { flex: 1 },
   skeletonWrap: { paddingTop: spacing.sm },
 
-  dateRow: { paddingVertical: 10, paddingHorizontal: 16 },
-  dateText: { fontSize: 16, fontWeight: '800' },
+  dateRow: { paddingVertical: spacing.smd, paddingHorizontal: spacing.md },
+  dateText: { ...typography.body, fontFamily: fontFamily.displayExtraBold, fontWeight: '800' },
 
   stateWrap: {
     alignItems: 'center',
@@ -125,10 +125,10 @@ const $ = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xxl,
   },
-  stateTitle: { fontSize: 18, fontWeight: '700', marginTop: spacing.sm },
-  stateDesc: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  stateTitle: { ...typography.score, marginTop: spacing.sm },
+  stateDesc: { ...typography.bodySmall, textAlign: 'center' },
   retryBtn: {
-    paddingVertical: 12,
+    paddingVertical: spacing.smd,
     paddingHorizontal: spacing.lg,
     borderRadius: borderRadius.sm,
     marginTop: spacing.md,
@@ -136,5 +136,5 @@ const $ = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  retryText: { fontSize: 15, fontWeight: '700' },
+  retryText: { ...typography.body, fontFamily: fontFamily.bodyBold, fontWeight: '700' },
 });

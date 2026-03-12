@@ -30,9 +30,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   text: {
-    ...typography.labelSmall,
+    ...typography.caption,
     color: '#FFF',
-    textTransform: 'none',
-    fontSize: 12,
   },
 });

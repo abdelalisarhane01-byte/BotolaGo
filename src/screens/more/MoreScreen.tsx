@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { View, Text, ScrollView, StyleSheet, Pressable, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, StyleSheet, Pressable, ActivityIndicator } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -71,7 +72,7 @@ export function MoreScreen({ navigation }: Props) {
       const newMode = !devMode;
       setDevMode(newMode);
       AsyncStorage.setItem(DEV_MODE_KEY, newMode ? 'true' : 'false').catch(() => {});
-      Alert.alert(
+      crossPlatformAlert(
         newMode ? 'Developer Mode Enabled' : 'Developer Mode Disabled',
         newMode ? 'You now have access to developer tools.' : 'Developer tools have been hidden.',
       );
@@ -104,7 +105,7 @@ export function MoreScreen({ navigation }: Props) {
       );
 
       if (finished.length === 0) {
-        Alert.alert('Rating Pipeline', 'No recently finished matches found.');
+        crossPlatformAlert('Rating Pipeline', 'No recently finished matches found.');
         setRatingLoading(false);
         return;
       }
@@ -120,12 +121,12 @@ export function MoreScreen({ navigation }: Props) {
         }
       }
 
-      Alert.alert(
+      crossPlatformAlert(
         'Rating Pipeline Complete',
         `Processed ${finished.length} matches, rated ${totalRated} players.`
       );
     } catch (e: any) {
-      Alert.alert('Rating Pipeline Error', e.message || 'Unknown error');
+      crossPlatformAlert('Rating Pipeline Error', e.message || 'Unknown error');
     } finally {
       setRatingLoading(false);
     }
@@ -143,7 +144,7 @@ export function MoreScreen({ navigation }: Props) {
       const complete = await isGameweekComplete(currentGW);
 
       if (!complete) {
-        Alert.alert(
+        crossPlatformAlert(
           t('more.processGameweek', { defaultValue: 'Process Gameweek' }),
           `Gameweek ${currentGW} is not yet complete. All matches must be finished.`
         );
@@ -152,13 +153,13 @@ export function MoreScreen({ navigation }: Props) {
       }
 
       const result = await processGameweek(currentGW);
-      Alert.alert(
+      crossPlatformAlert(
         t('more.processGameweek', { defaultValue: 'Process Gameweek' }),
         `GW${result.gameweek} processed!\n\nMatches scored: ${result.matchesProcessed}\nTeams updated: ${result.teamsScored}\nTop score: ${result.topScore} pts`
       );
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Unknown error';
-      Alert.alert('Gameweek Processing Error', msg);
+      crossPlatformAlert('Gameweek Processing Error', msg);
     } finally {
       setGwProcessing(false);
     }
@@ -170,20 +171,20 @@ export function MoreScreen({ navigation }: Props) {
       const { data, error } = await supabase.functions.invoke('scrape-articles');
       if (error) throw error;
       const result = data as { inserted?: number; skipped?: number };
-      Alert.alert(
+      crossPlatformAlert(
         t('more.refreshArticles', { defaultValue: 'Refresh Articles' }),
         `Articles inserted: ${result?.inserted ?? 0}\nDuplicates skipped: ${result?.skipped ?? 0}`
       );
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : 'Unknown error';
-      Alert.alert('Article Scraper Error', msg);
+      crossPlatformAlert('Article Scraper Error', msg);
     } finally {
       setArticlesLoading(false);
     }
   };
 
   const handleSignOut = () => {
-    Alert.alert(t('more.signOut'), t('more.signOutConfirm'), [
+    crossPlatformAlert(t('more.signOut'), t('more.signOutConfirm'), [
       { text: t('common.cancel'), style: 'cancel' },
       {
         text: t('more.signOut'),
@@ -373,21 +374,18 @@ const styles = StyleSheet.create({
   avatar: {
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: borderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
   },
   avatarLetter: {
-    fontSize: 20,
-    fontWeight: '700',
+    ...typography.headlineSmall,
   },
   userInfo: { flex: 1 },
   userName: { ...typography.headlineSmall, fontSize: 18 },
   userEmail: { ...typography.bodySmall, marginTop: 2 },
   sectionLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    lineHeight: 16,
+    ...typography.labelSmall,
     letterSpacing: 0.5,
     paddingHorizontal: spacing.md,
     marginTop: spacing.lg,

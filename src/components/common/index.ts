@@ -14,3 +14,5 @@ export { RatingBadge } from './RatingBadge';
 export { SkeletonLoader, SkeletonRow, SkeletonCard } from './SkeletonLoader';
 export { EmptyState } from './EmptyState';
 export { AnimatedListItem } from './AnimatedListItem';
+export { AppTextInput } from './AppTextInput';
+export type { AppTextInputProps } from './AppTextInput';

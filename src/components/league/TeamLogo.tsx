@@ -1,6 +1,7 @@
 import React from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
+import { fontFamily } from '../../core/theme';
 import type { Team } from '../../data/teams';
 
 export interface TeamLogoProps {
@@ -25,7 +26,7 @@ export function TeamLogo({ team, size = 48 }: TeamLogoProps) {
   const bgColor = team.color || colors.primaryAccent;
   return (
     <View style={[styles.circle, { width: size, height: size, borderRadius: size / 2, backgroundColor: bgColor }]}>
-      <Text style={[styles.initials, { fontSize: size * 0.32 }]} numberOfLines={1}>
+      <Text style={[styles.initials, { fontSize: size * 0.32, color: colors.textWhite }]} numberOfLines={1}>
         {team.initials || team.shortName?.slice(0, 3) || '?'}
       </Text>
     </View>
@@ -38,7 +39,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
-    color: '#FFFFFF',
+    fontFamily: fontFamily.displayBold,
     fontWeight: '700',
     letterSpacing: 0.5,
   },

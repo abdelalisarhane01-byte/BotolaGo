@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, ScrollView, Alert } from 'react-native';
+import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -53,11 +54,11 @@ export function NotificationsScreen({ navigation }: Props) {
   };
 
   const handleContinue = () => {
-    Alert.alert(
+    crossPlatformAlert(
       t('onboarding.notificationsAlert'),
       t('onboarding.notificationsAlertMessage'),
       [
-        { text: t('onboarding.notNow'), onPress: saveAndGoToEmail },
+        { text: t('onboarding.notNow'), onPress: saveAndGoToEmail, style: 'cancel' },
         { text: t('onboarding.allow'), onPress: saveAndGoToEmail },
       ]
     );

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { View, Animated, StyleSheet, type ViewStyle } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
-import { borderRadius } from '../../core/theme';
+import { borderRadius, spacing } from '../../core/theme';
 
 interface Props {
   width: number | string;
@@ -91,35 +91,35 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    gap: 12,
+    paddingVertical: spacing.smd,
+    paddingHorizontal: spacing.md,
+    gap: spacing.smd,
   },
   rowLines: {
     flex: 1,
-    gap: 8,
+    gap: spacing.sm,
   },
   card: {
-    gap: 10,
-    paddingBottom: 12,
+    gap: spacing.smd,
+    paddingBottom: spacing.smd,
   },
   cardLines: {
-    gap: 8,
-    paddingHorizontal: 4,
+    gap: spacing.sm,
+    paddingHorizontal: spacing.xs,
   },
   standingsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    gap: 12,
+    paddingVertical: spacing.smd,
+    paddingHorizontal: spacing.md,
+    gap: spacing.smd,
   },
   fixtureRow: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    gap: 8,
+    paddingVertical: spacing.smd,
+    paddingHorizontal: spacing.md,
+    gap: spacing.sm,
   },
 });

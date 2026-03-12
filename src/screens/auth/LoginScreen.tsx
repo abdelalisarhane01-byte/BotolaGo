@@ -1,21 +1,20 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   Pressable,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { Header, Button } from '../../components/common';
+import { Header, Button, AppTextInput } from '../../components/common';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { typography, spacing, borderRadius } from '../../core/theme';
@@ -24,6 +23,8 @@ import type { OnboardingStackParamList } from '../../core/navigation';
 type Props = NativeStackScreenProps<OnboardingStackParamList, 'Login'>;
 
 const LOGIN_TIMEOUT_MS = 10000;
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 60000; // 1 minute lockout after max attempts
 
 /** Map common Supabase error messages to user-friendly strings */
 function friendlyError(message: string): string {
@@ -55,6 +56,8 @@ export function LoginScreen({ navigation }: Props) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState<string | null>(null);
+  const loginAttemptsRef = useRef(0);
+  const lockoutUntilRef = useRef<number>(0);
 
   async function handleGoogleLogin() {
     try {
@@ -81,6 +84,14 @@ export function LoginScreen({ navigation }: Props) {
   }
 
   async function handleLogin() {
+    // Rate limiting: check lockout
+    const now = Date.now();
+    if (now < lockoutUntilRef.current) {
+      const remainingSec = Math.ceil((lockoutUntilRef.current - now) / 1000);
+      setError(`Too many login attempts. Please wait ${remainingSec} seconds.`);
+      return;
+    }
+
     try {
       setLoading(true);
       setError('');
@@ -92,10 +103,20 @@ export function LoginScreen({ navigation }: Props) {
       );
 
       await Promise.race([loginPromise, timeoutPromise]);
+      // Login succeeded — reset attempt counter
+      loginAttemptsRef.current = 0;
       // Navigation happens automatically via auth state change in App.tsx
     } catch (err: any) {
-      const rawMessage = err.message || 'Login failed. Please try again.';
-      setError(friendlyError(rawMessage));
+      // Increment attempt counter and enforce lockout
+      loginAttemptsRef.current += 1;
+      if (loginAttemptsRef.current >= MAX_LOGIN_ATTEMPTS) {
+        lockoutUntilRef.current = Date.now() + LOCKOUT_DURATION_MS;
+        loginAttemptsRef.current = 0;
+        setError('Too many failed attempts. Please wait 1 minute before trying again.');
+      } else {
+        const rawMessage = err.message || 'Login failed. Please try again.';
+        setError(friendlyError(rawMessage));
+      }
       setLoading(false);
     }
   }
@@ -138,43 +159,41 @@ export function LoginScreen({ navigation }: Props) {
             </Pressable>
           </View>
           <View style={styles.socialRow}>
-            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.facebook') }))}>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => crossPlatformAlert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.facebook') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
             </Pressable>
-            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.x') }))}>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => crossPlatformAlert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.x') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.x')}</Text>
             </Pressable>
           </View>
           <Text style={[styles.or, { color: colors.text }]}>{t('common.or')}</Text>
 
           <Text style={[styles.label, { color: colors.text }]}>{t('auth.email')}</Text>
-          <TextInput
-            style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+          <AppTextInput
+            style={styles.input}
             value={email}
             onChangeText={(text) => { setEmail(text); setError(''); }}
             placeholder={t('auth.emailPlaceholder')}
-            placeholderTextColor={colors.border}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
           />
           <Text style={[styles.label, { color: colors.text }]}>{t('auth.password')}</Text>
-          <TextInput
-            style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+          <AppTextInput
+            style={styles.input}
             value={password}
             onChangeText={(text) => { setPassword(text); setError(''); }}
             placeholder={t('auth.password')}
-            placeholderTextColor={colors.border}
             secureTextEntry
             autoCapitalize="none"
           />
           <Pressable
             onPress={() => {
               if (!email.trim()) {
-                Alert.alert(t('auth.resetPassword'), t('auth.enterEmailFirst'));
+                crossPlatformAlert(t('auth.resetPassword'), t('auth.enterEmailFirst'));
                 return;
               }
-              Alert.alert(
+              crossPlatformAlert(
                 t('auth.resetPassword'),
                 t('auth.resetPasswordMessage', { email: email.trim() }),
                 [
@@ -185,9 +204,9 @@ export function LoginScreen({ navigation }: Props) {
                       try {
                         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim());
                         if (resetError) throw resetError;
-                        Alert.alert(t('auth.emailSent'), t('auth.checkInbox'));
+                        crossPlatformAlert(t('auth.emailSent'), t('auth.checkInbox'));
                       } catch (e: any) {
-                        Alert.alert(t('common.error'), e?.message || 'Failed to send reset email. Please try again.');
+                        crossPlatformAlert(t('common.error'), e?.message || 'Failed to send reset email. Please try again.');
                       }
                     },
                   },

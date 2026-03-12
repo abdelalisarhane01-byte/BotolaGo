@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, typography } from '../../core/theme';
 
 interface Props {
   label: string;
@@ -30,11 +30,9 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   label: {
-    fontSize: 14,
-    fontWeight: '400',
+    ...typography.bodySmall,
   },
   value: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
 });

@@ -11,6 +11,24 @@ import { MainTabNavigator } from './MainTabNavigator';
 import { AnimatedSplashScreen } from '../screens/AnimatedSplashScreen';
 import '../i18n'; // initialize i18n
 
+// ─── Custom Fonts ────────────────────────────────────────────────────────────
+import { useFonts as useTajawal } from '@expo-google-fonts/tajawal';
+import { useFonts as useRubik } from '@expo-google-fonts/rubik';
+import {
+  Tajawal_400Regular,
+  Tajawal_500Medium,
+  Tajawal_700Bold,
+  Tajawal_800ExtraBold,
+  Tajawal_900Black,
+} from '@expo-google-fonts/tajawal';
+import {
+  Rubik_400Regular,
+  Rubik_500Medium,
+  Rubik_600SemiBold,
+  Rubik_700Bold,
+  Rubik_800ExtraBold,
+} from '@expo-google-fonts/rubik';
+
 function RootNavigator() {
   const { user, loading, profile } = useAuth();
   const { colors } = useAppTheme();
@@ -45,8 +63,36 @@ function ThemedStatusBar() {
 export function App() {
   const [splashDone, setSplashDone] = useState(false);
 
+  // Load custom fonts
+  const [tajawalLoaded] = useTajawal({
+    Tajawal_400Regular,
+    Tajawal_500Medium,
+    Tajawal_700Bold,
+    Tajawal_800ExtraBold,
+    Tajawal_900Black,
+  });
+  const [rubikLoaded] = useRubik({
+    Rubik_400Regular,
+    Rubik_500Medium,
+    Rubik_600SemiBold,
+    Rubik_700Bold,
+    Rubik_800ExtraBold,
+  });
+
+  const fontsLoaded = tajawalLoaded && rubikLoaded;
+
+  // Show splash until animation completes. Fonts load in parallel.
   if (!splashDone) {
     return <AnimatedSplashScreen onAnimationComplete={() => setSplashDone(true)} />;
+  }
+
+  // If splash is done but fonts still loading, show a minimal loading screen
+  if (!fontsLoaded) {
+    return (
+      <View style={styles.splash}>
+        <ActivityIndicator size="large" color="#0055FF" />
+      </View>
+    );
   }
 
   return (

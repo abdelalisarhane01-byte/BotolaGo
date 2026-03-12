@@ -7,10 +7,10 @@ import {
   StyleSheet,
   Pressable,
   Modal,
-  Alert,
   RefreshControl,
   TextInput,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -22,7 +22,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { PitchView } from '../../components/fantasy/PitchView';
 import { RatingBadge } from '../../components/common/RatingBadge';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
-import { typography, spacing, borderRadius } from '../../core/theme';
+import { typography, spacing, borderRadius, fontFamily } from '../../core/theme';
 import { useFantasyPlayers } from '../../hooks/useFantasyPlayers';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
@@ -232,7 +232,7 @@ export function TransferScreen({ navigation }: Props) {
       const isFree = transfersMadeThisGW < freeTransfers;
       const cost = isFree ? 0 : TRANSFER_POINT_COST;
 
-      Alert.alert(
+      crossPlatformAlert(
         t('transfer.confirmTransfers'),
         `${t('transfer.playerOut')}: ${selectedOut.firstName} ${selectedOut.lastName}\n${t('transfer.playerIn')}: ${playerIn.firstName} ${playerIn.lastName}\n\n${t('transfer.cost')}: ${isFree ? t('transfer.free') : `${cost} ${t('common.pts')}`}`,
         [
@@ -276,7 +276,7 @@ export function TransferScreen({ navigation }: Props) {
                 setShowReplacementModal(false);
                 setSelectedOut(null);
               } catch (e: any) {
-                Alert.alert(t('common.error'), e?.message || 'Failed to make transfer');
+                crossPlatformAlert(t('common.error'), e?.message || 'Failed to make transfer');
               }
             },
           },
@@ -287,7 +287,7 @@ export function TransferScreen({ navigation }: Props) {
   );
 
   const handleReset = useCallback(() => {
-    Alert.alert(
+    crossPlatformAlert(
       t('transfer.resetTransfers'),
       t('transfer.resetConfirm'),
       [
@@ -695,7 +695,7 @@ export function TransferScreen({ navigation }: Props) {
           ]}
           disabled={pendingTransfers.length === 0}
           onPress={() => {
-            Alert.alert(
+            crossPlatformAlert(
               t('transfer.confirmTransfers'),
               pendingCost > 0
                 ? `${t('common.confirm')} (-${pendingCost} ${t('common.pts')})`
@@ -808,7 +808,7 @@ const styles = StyleSheet.create({
   },
   headerBtnSpacer: { width: 44 },
   headerTitle: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '800',
     textTransform: 'uppercase',
     letterSpacing: 1,
@@ -827,13 +827,11 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
   },
   infoBarItem: { flex: 1, alignItems: 'center' },
-  infoBarValue: { color: '#FFFFFF', fontSize: 18, fontWeight: '800' },
+  infoBarValue: { color: '#FFFFFF', ...typography.score, fontWeight: '800' },
   infoBarLabel: {
     color: 'rgba(255,255,255,0.5)',
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 1,
     marginTop: 2,
   },
   infoBarSep: { width: 1, backgroundColor: 'rgba(255,255,255,0.15)' },
@@ -845,12 +843,12 @@ const styles = StyleSheet.create({
     padding: spacing.sm,
     borderRadius: borderRadius.sm,
   },
-  pendingText: { fontSize: 12 },
+  pendingText: { ...typography.caption },
 
   /* Scout Panel */
   scoutPanel: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: spacing.lg,
+    borderTopRightRadius: spacing.lg,
     marginTop: -12,
     paddingTop: spacing.lg,
     paddingHorizontal: spacing.md,
@@ -863,7 +861,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
   },
   scoutTitleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  scoutTitle: { fontSize: 24, fontWeight: '800' },
+  scoutTitle: { ...typography.headline, fontWeight: '800' },
   filterBtn: {
     padding: spacing.sm,
     borderRadius: borderRadius.md,
@@ -879,7 +877,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
     borderWidth: 1,
   },
-  scoutSearchInput: { flex: 1, fontSize: 14, paddingVertical: 0 },
+  scoutSearchInput: { flex: 1, ...typography.bodySmall, paddingVertical: 0 },
   scoutTabsScroll: {
     flexGrow: 0,
     marginBottom: spacing.md,
@@ -891,7 +889,7 @@ const styles = StyleSheet.create({
     marginRight: spacing.sm,
     borderWidth: 1,
   },
-  scoutTabText: { fontSize: 13, fontWeight: '700' },
+  scoutTabText: { ...typography.label, fontSize: 13, fontWeight: '700' },
   scoutGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -899,7 +897,7 @@ const styles = StyleSheet.create({
   },
   scoutCard: {
     width: '48%',
-    borderRadius: 24,
+    borderRadius: spacing.lg,
     borderWidth: 1,
     padding: spacing.md,
     alignItems: 'center',
@@ -920,9 +918,9 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
     borderRadius: borderRadius.sm,
   },
-  teamBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800' },
-  scoutCardName: { fontSize: 15, fontWeight: '800', marginTop: spacing.sm },
-  scoutCardPos: { fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 2 },
+  teamBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '800', fontFamily: fontFamily.displayExtraBold },
+  scoutCardName: { ...typography.body, fontSize: 15, fontWeight: '800', marginTop: spacing.sm },
+  scoutCardPos: { ...typography.overline, fontWeight: '600', marginTop: 2 },
   scoutCardStats: {
     flexDirection: 'row',
     gap: spacing.md,
@@ -932,8 +930,8 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   scoutStat: { flex: 1, alignItems: 'center' },
-  scoutStatLabel: { fontSize: 9, textTransform: 'uppercase', fontWeight: '700' },
-  scoutStatValue: { fontSize: 18, fontWeight: '800', marginTop: 2 },
+  scoutStatLabel: { fontSize: 9, textTransform: 'uppercase', fontWeight: '700', fontFamily: fontFamily.bodySemiBold },
+  scoutStatValue: { ...typography.score, fontWeight: '800', marginTop: 2 },
 
   /* History */
   historyHeader: {
@@ -945,7 +943,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: borderRadius.sm,
   },
-  historyHeaderText: { fontSize: 14, fontWeight: '600' },
+  historyHeaderText: { ...typography.label },
   historyList: {
     borderWidth: 1,
     borderTopWidth: 0,
@@ -953,11 +951,11 @@ const styles = StyleSheet.create({
     borderBottomRightRadius: borderRadius.sm,
     overflow: 'hidden',
   },
-  noHistoryText: { fontSize: 13, padding: spacing.md, textAlign: 'center' },
+  noHistoryText: { ...typography.bodySmall, fontSize: 13, padding: spacing.md, textAlign: 'center' },
   historyRow: { padding: spacing.sm, borderBottomWidth: 1 },
-  historyDate: { fontSize: 10 },
-  historyTransfer: { fontSize: 12, marginTop: 2 },
-  historyCost: { fontSize: 11, fontWeight: '600', marginTop: 2 },
+  historyDate: { ...typography.overline, textTransform: 'none', letterSpacing: 0 },
+  historyTransfer: { ...typography.caption, marginTop: 2 },
+  historyCost: { ...typography.labelSmall, fontSize: 11, textTransform: 'none', marginTop: 2 },
 
   /* Bottom Bar */
   bottomBar: {
@@ -989,14 +987,14 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: spacing.lg,
   },
-  confirmBtnText: { fontSize: 12, fontWeight: '800', letterSpacing: 1 },
+  confirmBtnText: { ...typography.labelSmall, fontWeight: '800' },
   ptsBadge: {
     backgroundColor: 'rgba(0,0,0,0.2)',
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
   },
-  ptsBadgeText: { fontSize: 11, fontWeight: '600' },
+  ptsBadgeText: { ...typography.labelSmall, fontSize: 11, textTransform: 'none' },
 
   /* Skeleton / Error */
   skeletonWrap: {
@@ -1027,8 +1025,8 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
+    borderTopLeftRadius: spacing.lg,
+    borderTopRightRadius: spacing.lg,
     maxHeight: '75%',
     paddingBottom: spacing.xxl,
   },
@@ -1052,16 +1050,16 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   pickerPlayerInfo: { flex: 1, gap: 1 },
-  pickerPlayerName: { fontSize: 13, fontWeight: '600' },
-  pickerPlayerTeam: { fontSize: 10 },
-  pickerPrice: { fontSize: 12, fontWeight: '600', width: 44, textAlign: 'center' },
+  pickerPlayerName: { ...typography.label, fontSize: 13 },
+  pickerPlayerTeam: { ...typography.overline, textTransform: 'none', letterSpacing: 0 },
+  pickerPrice: { ...typography.labelSmall, textTransform: 'none', width: 44, textAlign: 'center' },
   addCircle: {
     width: 28,
     height: 28,
-    borderRadius: 14,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   emptyPicker: { padding: spacing.xl, alignItems: 'center' },
-  emptyPickerText: { fontSize: 13 },
+  emptyPickerText: { ...typography.bodySmall, fontSize: 13 },
 });

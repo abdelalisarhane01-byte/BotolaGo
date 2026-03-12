@@ -9,7 +9,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, fontFamily } from '../../core/theme';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'white' | 'outline';
 
@@ -98,6 +98,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   text: {
+    fontFamily: fontFamily.bodySemiBold,
     fontSize: 16,
     fontWeight: '600',
   },

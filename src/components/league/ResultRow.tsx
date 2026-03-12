@@ -6,6 +6,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { TeamLogo } from './TeamLogo';
 import type { Fixture } from '../../data/mockData';
 
@@ -42,18 +43,18 @@ const $ = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    gap: 8,
+    paddingVertical: spacing.smd,
+    paddingHorizontal: spacing.md,
+    gap: spacing.sm,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  name: { flex: 1, fontSize: 14, fontWeight: '600' },
+  name: { flex: 1, ...typography.label },
   scoreBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 6,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+    borderRadius: borderRadius.sm,
     minWidth: 52,
     alignItems: 'center',
   },
-  scoreText: { fontSize: 13, fontWeight: '700' },
+  scoreText: { ...typography.bodySmall, fontWeight: '700', fontFamily: fontFamily.displayExtraBold },
 });

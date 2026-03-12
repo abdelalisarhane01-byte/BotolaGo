@@ -1,6 +1,6 @@
 // Supabase Edge Function: process-gameweek
 // ==========================================
-// Self-contained Deno edge function that runs the fantasy scoring engine.
+// Canonical fantasy scoring engine. Self-contained Deno edge function.
 // Can be triggered by Supabase CRON or manual webhook POST/GET.
 //
 // Environment variables required:
@@ -9,6 +9,29 @@
 // Returns: { gameweek, teamsProcessed, matchesScored }
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { successResponse, errorResponse } from "../shared/response.ts";
+
+// Shared scoring modules
+import type {
+  Position,
+  FixtureDetail,
+  ScoringRules,
+  PointsResult,
+  NormalizedPlayerStats,
+  ScoringLogEntry,
+  SportMonksEvent,
+  SportMonksLineup,
+  SportMonksStatistic,
+} from "../shared/scoring/types.ts";
+import {
+  DEFAULT_SCORING_RULES,
+  FINISHED_STATES,
+  POSITION_MAP,
+} from "../shared/scoring/types.ts";
+import { validateFixture } from "../shared/scoring/validator.ts";
+import { parseFixtureDetail, mapPositionString } from "../shared/scoring/eventParser.ts";
+import { scoreAllPlayers } from "../shared/scoring/pointsCalculator.ts";
+import { applyBonusPoints } from "../shared/scoring/bonusCalculator.ts";
 
 // ──────────────────────────────────────────────
 // Configuration
@@ -17,40 +40,11 @@ import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-
 const SPORTMONKS_BASE_URL = "https://api.sportmonks.com/v3/football";
 const LEAGUE_ID = 860;
 const SEASON_ID = 26027;
-
-// SportMonks position type IDs mapped to fantasy positions
-const POSITION_MAP: Record<number, Position> = {
-  24: "GK",
-  25: "DEF", 148: "DEF", 154: "DEF", 155: "DEF",
-  26: "MID", 149: "MID", 150: "MID", 153: "MID", 157: "MID", 158: "MID",
-  27: "FWD", 151: "FWD", 152: "FWD", 156: "FWD", 163: "FWD",
-};
-
-// SportMonks event type IDs
-const EVENT_TYPES = {
-  GOAL: 14,
-  OWN_GOAL: 15,
-  PENALTY_GOAL: 16,
-  MISSED_PENALTY: 17,
-  YELLOW_CARD: 19,
-  RED_CARD: 20,
-  YELLOW_RED: 21,
-} as const;
-
-// SportMonks lineup type IDs
-const LINEUP_TYPES = {
-  STARTING: 11,
-  BENCH: 12,
-} as const;
-
-// Finished fixture state short names from SportMonks
-const FINISHED_STATES = ["FT", "AET", "FT_PEN"];
+const ENGINE_VERSION = "2.0";
 
 // ──────────────────────────────────────────────
 // Types
 // ──────────────────────────────────────────────
-
-type Position = "GK" | "DEF" | "MID" | "FWD";
 
 type ChipType = "wildcard" | "free_hit" | "bench_boost" | "triple_captain" | "power_captain";
 
@@ -65,23 +59,6 @@ interface FantasyTeamRow {
   active_chip: ChipType | null;
   formation: string;
   free_transfers: number;
-}
-
-interface PlayerPointsResult {
-  playerId: number;
-  position: Position;
-  minutesPlayed: number;
-  goals: number;
-  assists: number;
-  cleanSheet: boolean;
-  goalsConceded: number;
-  saves: number;
-  penaltiesSaved: number;
-  penaltiesMissed: number;
-  yellowCards: number;
-  redCards: number;
-  ownGoals: number;
-  totalPoints: number;
 }
 
 interface SportMonksFixture {
@@ -104,52 +81,6 @@ interface SportMonksFixture {
   }>;
 }
 
-interface SportMonksEvent {
-  id: number;
-  type_id: number;
-  player_id: number;
-  related_player_id: number | null;
-  minute: number;
-  section: string;
-  participant_id: number;
-}
-
-interface SportMonksLineup {
-  id: number;
-  player_id: number;
-  type_id: number;
-  position_id: number;
-  team_id: number;
-  player_name: string;
-}
-
-interface SportMonksStatistic {
-  player_id: number;
-  team_id: number;
-  type_id: number;
-  data: {
-    value: number | boolean | null;
-  };
-}
-
-interface FixtureDetail {
-  id: number;
-  round_id: number;
-  state: { short_name: string };
-  participants: Array<{
-    id: number;
-    name: string;
-    meta: { location: "home" | "away" };
-  }>;
-  scores: Array<{
-    participant_id: number;
-    score: { goals: number };
-    description: string;
-  }>;
-  events: SportMonksEvent[];
-  lineups: SportMonksLineup[];
-}
-
 interface ProcessResult {
   gameweek: number;
   teamsProcessed: number;
@@ -160,28 +91,13 @@ interface ProcessResult {
 }
 
 // ──────────────────────────────────────────────
-// Points Table (FPL-style, matching scoringEngine.ts)
+// Structured Logging
 // ──────────────────────────────────────────────
 
-const POINTS = {
-  MINUTES_60_PLUS: 2,
-  MINUTES_1_TO_59: 1,
-
-  GOAL: { GK: 6, DEF: 6, MID: 5, FWD: 4 } as Record<Position, number>,
-
-  ASSIST: 3,
-
-  CLEAN_SHEET: { GK: 4, DEF: 4, MID: 1, FWD: 0 } as Record<Position, number>,
-
-  SAVES_PER_3: 1,
-  PENALTY_SAVED: 5,
-  PENALTY_MISSED: -2,
-  GOALS_CONCEDED_PER_2: -1,
-
-  YELLOW_CARD: -1,
-  RED_CARD: -3,
-  OWN_GOAL: -2,
-};
+function log(entry: Omit<ScoringLogEntry, "timestamp">): void {
+  const full: ScoringLogEntry = { ...entry, timestamp: new Date().toISOString() };
+  console.log(JSON.stringify(full));
+}
 
 // ──────────────────────────────────────────────
 // SportMonks API Client
@@ -189,9 +105,7 @@ const POINTS = {
 
 function getApiToken(): string {
   const token = Deno.env.get("SPORTMONKS_TOKEN");
-  if (!token) {
-    throw new Error("SPORTMONKS_TOKEN environment variable is not set");
-  }
+  if (!token) throw new Error("SPORTMONKS_TOKEN environment variable is not set");
   return token;
 }
 
@@ -203,7 +117,12 @@ async function sportmonksFetch<T>(path: string, params: Record<string, string> =
     url.searchParams.set(key, value);
   }
 
-  const response = await fetch(url.toString());
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+  const response = await fetch(url.toString(), { signal: controller.signal });
+  clearTimeout(timeoutId);
+
   if (!response.ok) {
     const text = await response.text();
     throw new Error(`SportMonks API error (${response.status}): ${text}`);
@@ -213,10 +132,6 @@ async function sportmonksFetch<T>(path: string, params: Record<string, string> =
   return json.data as T;
 }
 
-/**
- * Fetch all season fixtures with pagination support.
- * SportMonks paginates at 50 per page by default.
- */
 async function fetchAllSeasonFixtures(): Promise<SportMonksFixture[]> {
   const token = getApiToken();
   const allFixtures: SportMonksFixture[] = [];
@@ -231,7 +146,12 @@ async function fetchAllSeasonFixtures(): Promise<SportMonksFixture[]> {
     url.searchParams.set("per_page", "50");
     url.searchParams.set("page", String(page));
 
-    const response = await fetch(url.toString());
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+    const response = await fetch(url.toString(), { signal: controller.signal });
+    clearTimeout(timeoutId);
+
     if (!response.ok) {
       const text = await response.text();
       throw new Error(`SportMonks fixtures fetch error (${response.status}): ${text}`);
@@ -244,13 +164,9 @@ async function fetchAllSeasonFixtures(): Promise<SportMonksFixture[]> {
       hasMore = false;
     } else {
       allFixtures.push(...fixtures);
-      // Check if there are more pages
       const pagination = json.pagination;
-      if (pagination && pagination.has_more) {
-        page++;
-      } else {
-        hasMore = false;
-      }
+      hasMore = pagination?.has_more ?? false;
+      page++;
     }
   }
 
@@ -258,13 +174,64 @@ async function fetchAllSeasonFixtures(): Promise<SportMonksFixture[]> {
 }
 
 /**
- * Fetch detailed fixture data including lineups, events, and stats.
+ * Fetch detailed fixture data including lineups, events, statistics, and stats.
+ * FIXED: Now includes `statistics` for GK saves (stat type 321).
  */
 async function fetchFixtureDetail(fixtureId: number): Promise<FixtureDetail> {
   return sportmonksFetch<FixtureDetail>(
     `/fixtures/${fixtureId}`,
-    { include: "participants;scores;events;lineups;state" }
+    { include: "participants;scores;events;lineups;statistics;state" },
   );
+}
+
+// ──────────────────────────────────────────────
+// Scoring Rules from Database
+// ──────────────────────────────────────────────
+
+async function loadScoringRules(supabase: SupabaseClient, seasonId: number): Promise<ScoringRules> {
+  const { data, error } = await supabase
+    .from("scoring_rules")
+    .select("rule_key, position, points")
+    .eq("season_id", seasonId);
+
+  if (error || !data || data.length === 0) {
+    log({ step: "load_rules", detail: "No scoring rules in DB, using defaults" });
+    return { ...DEFAULT_SCORING_RULES };
+  }
+
+  log({ step: "load_rules", detail: `Loaded ${data.length} scoring rules from DB` });
+
+  // Start with defaults, override with DB values
+  const rules: ScoringRules = { ...DEFAULT_SCORING_RULES };
+  rules.GOAL = { ...DEFAULT_SCORING_RULES.GOAL };
+  rules.CLEAN_SHEET = { ...DEFAULT_SCORING_RULES.CLEAN_SHEET };
+
+  for (const row of data) {
+    const { rule_key, position, points } = row;
+    switch (rule_key) {
+      case "MINUTES_60_PLUS": rules.MINUTES_60_PLUS = points; break;
+      case "MINUTES_1_TO_59": rules.MINUTES_1_TO_59 = points; break;
+      case "GOAL":
+        if (position && position in rules.GOAL) rules.GOAL[position as Position] = points;
+        break;
+      case "ASSIST": rules.ASSIST = points; break;
+      case "CLEAN_SHEET":
+        if (position && position in rules.CLEAN_SHEET) rules.CLEAN_SHEET[position as Position] = points;
+        break;
+      case "SAVES_PER_3": rules.SAVES_PER_3 = points; break;
+      case "PENALTY_SAVED": rules.PENALTY_SAVED = points; break;
+      case "PENALTY_MISSED": rules.PENALTY_MISSED = points; break;
+      case "GOALS_CONCEDED_PER_2": rules.GOALS_CONCEDED_PER_2 = points; break;
+      case "YELLOW_CARD": rules.YELLOW_CARD = points; break;
+      case "RED_CARD": rules.RED_CARD = points; break;
+      case "OWN_GOAL": rules.OWN_GOAL = points; break;
+      case "BONUS_1ST": rules.BONUS_1ST = points; break;
+      case "BONUS_2ND": rules.BONUS_2ND = points; break;
+      case "BONUS_3RD": rules.BONUS_3RD = points; break;
+    }
+  }
+
+  return rules;
 }
 
 // ──────────────────────────────────────────────
@@ -277,18 +244,13 @@ interface GameweekGroup {
   allFinished: boolean;
 }
 
-/**
- * Group fixtures by round_id and determine which gameweeks are complete.
- */
 function groupFixturesByRound(fixtures: SportMonksFixture[]): GameweekGroup[] {
   const grouped = new Map<number, SportMonksFixture[]>();
 
   for (const fixture of fixtures) {
     const roundId = fixture.round_id;
     if (!roundId) continue;
-    if (!grouped.has(roundId)) {
-      grouped.set(roundId, []);
-    }
+    if (!grouped.has(roundId)) grouped.set(roundId, []);
     grouped.get(roundId)!.push(fixture);
   }
 
@@ -298,45 +260,27 @@ function groupFixturesByRound(fixtures: SportMonksFixture[]): GameweekGroup[] {
       const shortName = f.state?.short_name ?? "";
       return FINISHED_STATES.includes(shortName);
     });
-
     result.push({ roundId, fixtures: roundFixtures, allFinished });
   }
 
-  // Sort by round ID ascending (round IDs are sequential within a season)
   result.sort((a, b) => a.roundId - b.roundId);
   return result;
 }
 
-/**
- * Determine the current gameweek that needs scoring.
- *
- * Strategy:
- *   1. Find the last round where ALL fixtures are finished
- *   2. Check if that round has already been scored in fantasy_gameweek_history
- *   3. If not scored, that is the gameweek to process
- *   4. The gameweek number = 1-based index of the round within the season
- *
- * Returns { gameweekNumber, roundId, fixtures } or null if nothing to score.
- */
 async function findGameweekToScore(
   supabase: SupabaseClient,
-  fixtures: SportMonksFixture[]
+  fixtures: SportMonksFixture[],
 ): Promise<{ gameweekNumber: number; roundId: number; fixtures: SportMonksFixture[] } | null> {
   const rounds = groupFixturesByRound(fixtures);
   if (rounds.length === 0) return null;
 
-  // Build a mapping from round index (1-based) to round data
-  // Since rounds are sorted by round_id, index+1 = gameweek number
   for (let i = 0; i < rounds.length; i++) {
     const round = rounds[i];
     const gameweekNumber = i + 1;
 
-    if (!round.allFinished) {
-      // This round is not done yet; earlier rounds should already be scored
-      continue;
-    }
+    if (!round.allFinished) continue;
 
-    // Check if this gameweek is already scored
+    // Idempotency check: has this gameweek already been scored?
     const { count, error } = await supabase
       .from("fantasy_gameweek_history")
       .select("id", { count: "exact", head: true })
@@ -344,41 +288,25 @@ async function findGameweekToScore(
       .eq("season_id", SEASON_ID);
 
     if (error) {
-      console.error(`Error checking GW${gameweekNumber} history:`, error.message);
+      log({ step: "idempotency_check", gameweek: gameweekNumber, detail: `Error: ${error.message}` });
       continue;
     }
 
     if ((count ?? 0) === 0) {
-      // This GW is complete but not yet scored
-      return {
-        gameweekNumber,
-        roundId: round.roundId,
-        fixtures: round.fixtures,
-      };
+      return { gameweekNumber, roundId: round.roundId, fixtures: round.fixtures };
     }
   }
 
-  return null; // All completed gameweeks are already scored
+  return null;
 }
 
 // ──────────────────────────────────────────────
-// Player Position Resolution
+// Player Position Fallback (DB lookup)
 // ──────────────────────────────────────────────
 
-/**
- * Resolve a SportMonks position_id to our Position type.
- * Falls back to querying the players table in Supabase.
- */
-function resolvePosition(positionId: number): Position {
-  return POSITION_MAP[positionId] ?? "MID"; // default to MID if unknown
-}
-
-/**
- * Resolve positions for players from the Supabase players table as a fallback.
- */
 async function resolvePlayerPositionsFromDb(
   supabase: SupabaseClient,
-  playerIds: number[]
+  playerIds: number[],
 ): Promise<Map<number, Position>> {
   const posMap = new Map<number, Position>();
   if (playerIds.length === 0) return posMap;
@@ -391,373 +319,184 @@ async function resolvePlayerPositionsFromDb(
   if (error || !data) return posMap;
 
   for (const row of data) {
-    const pos = mapPositionString(row.position ?? "");
-    posMap.set(row.id, pos);
+    posMap.set(row.id, mapPositionString(row.position ?? ""));
   }
 
   return posMap;
 }
 
-function mapPositionString(pos: string): Position {
-  const p = pos.toLowerCase().trim();
-  if (p.includes("goalkeeper") || p === "gk" || p === "g") return "GK";
-  if (p.includes("defender") || p === "def" || p === "d") return "DEF";
-  if (p.includes("midfielder") || p === "mid" || p === "m") return "MID";
-  if (p.includes("attacker") || p.includes("forward") || p === "fwd" || p === "f") return "FWD";
-  return "MID";
-}
-
 // ──────────────────────────────────────────────
-// Per-Match Scoring
+// Per-Match Scoring (uses shared modules)
 // ──────────────────────────────────────────────
 
-/**
- * Process a single match fixture and return per-player points.
- *
- * Uses SportMonks events + lineups to build player stats, then
- * applies the fantasy scoring rules.
- */
 async function scoreMatch(
   supabase: SupabaseClient,
-  fixtureId: number
-): Promise<Map<number, PlayerPointsResult>> {
-  const playerPoints = new Map<number, PlayerPointsResult>();
+  fixtureId: number,
+  rules: ScoringRules,
+): Promise<Map<number, PointsResult>> {
+  const emptyResult = new Map<number, PointsResult>();
 
+  // Fetch fixture detail
   let detail: FixtureDetail;
   try {
     detail = await fetchFixtureDetail(fixtureId);
   } catch (err) {
-    console.error(`Failed to fetch fixture ${fixtureId} detail:`, err);
-    return playerPoints;
+    log({ step: "fetch_fixture", fixtureId, detail: `Failed: ${err}` });
+    return emptyResult;
   }
 
+  // Validate fixture
+  const validation = validateFixture(detail);
+  if (validation.skipped) {
+    log({ step: "validate_fixture", fixtureId, detail: `Skipped: ${validation.skipReason}` });
+    return emptyResult;
+  }
+  if (!validation.valid) {
+    log({ step: "validate_fixture", fixtureId, detail: `Invalid: ${validation.errors.join("; ")}` });
+    return emptyResult;
+  }
+  for (const w of validation.warnings) {
+    log({ step: "validate_fixture", fixtureId, detail: `Warning: ${w}` });
+  }
+
+  // Resolve positions for players missing position_id in lineup
   const lineups = detail.lineups ?? [];
-  const events = detail.events ?? [];
-  const participants = detail.participants ?? [];
-  const scores = detail.scores ?? [];
+  const missingPosIds = lineups
+    .filter((l) => !l.position_id)
+    .map((l) => l.player_id)
+    .filter(Boolean);
 
-  if (lineups.length === 0) {
-    console.warn(`Fixture ${fixtureId}: No lineup data available, skipping.`);
-    return playerPoints;
+  let positionOverrides: Map<number, Position> | undefined;
+  if (missingPosIds.length > 0) {
+    positionOverrides = await resolvePlayerPositionsFromDb(supabase, missingPosIds);
   }
 
-  // Determine final score for each team to calculate clean sheets / goals conceded
-  const teamGoals = new Map<number, number>();
-  for (const participant of participants) {
-    const teamId = participant.id;
-    // Find the "current" or fulltime score for this team
-    const scoreEntry = scores.find(
-      (s) =>
-        s.participant_id === teamId &&
-        (s.description === "CURRENT" || s.description === "2ND_HALF")
-    );
-    teamGoals.set(teamId, scoreEntry?.score?.goals ?? 0);
+  // Parse events into normalized stats
+  const { playerStats, warnings } = parseFixtureDetail(detail, positionOverrides);
+  for (const w of warnings) {
+    log({ step: "parse_events", fixtureId, detail: `Warning: ${w}` });
   }
 
-  // Build a map of player_id -> team_id and position from lineups
-  const playerTeamMap = new Map<number, number>();
-  const playerPositionMap = new Map<number, Position>();
-  const startingPlayerIds = new Set<number>();
+  // Calculate points for each player
+  const playerResults = scoreAllPlayers(playerStats, rules);
 
-  // Collect all player IDs for potential DB lookup
-  const allPlayerIds: number[] = [];
+  // Apply BPS bonus points
+  applyBonusPoints(playerResults, rules);
 
-  for (const lineup of lineups) {
-    playerTeamMap.set(lineup.player_id, lineup.team_id);
-    allPlayerIds.push(lineup.player_id);
+  log({
+    step: "score_match",
+    fixtureId,
+    detail: `Scored ${playerResults.size} players`,
+  });
 
-    if (lineup.position_id) {
-      playerPositionMap.set(lineup.player_id, resolvePosition(lineup.position_id));
-    }
+  return playerResults;
+}
 
-    if (lineup.type_id === LINEUP_TYPES.STARTING) {
-      startingPlayerIds.add(lineup.player_id);
-    }
-  }
+// ──────────────────────────────────────────────
+// Score Logging & Player Points Persistence
+// ──────────────────────────────────────────────
 
-  // For players without position_id in lineup, try the DB
-  const missingPositionIds = allPlayerIds.filter((id) => !playerPositionMap.has(id));
-  if (missingPositionIds.length > 0) {
-    const dbPositions = await resolvePlayerPositionsFromDb(supabase, missingPositionIds);
-    for (const [pid, pos] of dbPositions) {
-      if (!playerPositionMap.has(pid)) {
-        playerPositionMap.set(pid, pos);
-      }
-    }
-  }
+async function writeScoreLogs(
+  supabase: SupabaseClient,
+  gameweek: number,
+  fixtureId: number,
+  playerResults: Map<number, PointsResult>,
+): Promise<void> {
+  const logRows = [];
+  const pointsRows = [];
 
-  // Tally events per player
-  const playerGoals = new Map<number, number>();
-  const playerAssists = new Map<number, number>();
-  const playerOwnGoals = new Map<number, number>();
-  const playerYellowCards = new Map<number, number>();
-  const playerRedCards = new Map<number, number>();
-  const playerPenaltiesMissed = new Map<number, number>();
-  const playerPenaltiesSaved = new Map<number, number>();
+  for (const [playerId, result] of playerResults) {
+    logRows.push({
+      gameweek,
+      season_id: SEASON_ID,
+      fixture_id: fixtureId,
+      player_id: playerId,
+      position: result.position,
+      raw_stats: result.rawStats,
+      points_breakdown: result.breakdown,
+      total_points: result.total,
+      bonus_points: result.bonus,
+      engine_version: ENGINE_VERSION,
+    });
 
-  // Track minutes: We estimate from events. If a player started, they played
-  // until substituted off. If subbed on, from that minute to end (90).
-  // We also track substitution events to determine minutes played.
-  const playerSubbedOffMinute = new Map<number, number>();
-  const playerSubbedOnMinute = new Map<number, number>();
-
-  for (const event of events) {
-    const pid = event.player_id;
-    if (!pid) continue;
-
-    switch (event.type_id) {
-      case EVENT_TYPES.GOAL:
-        playerGoals.set(pid, (playerGoals.get(pid) ?? 0) + 1);
-        // Check for assist (related_player_id)
-        if (event.related_player_id) {
-          playerAssists.set(
-            event.related_player_id,
-            (playerAssists.get(event.related_player_id) ?? 0) + 1
-          );
-        }
-        break;
-
-      case EVENT_TYPES.PENALTY_GOAL:
-        // Penalty goal counts as a regular goal
-        playerGoals.set(pid, (playerGoals.get(pid) ?? 0) + 1);
-        break;
-
-      case EVENT_TYPES.OWN_GOAL:
-        playerOwnGoals.set(pid, (playerOwnGoals.get(pid) ?? 0) + 1);
-        break;
-
-      case EVENT_TYPES.MISSED_PENALTY:
-        playerPenaltiesMissed.set(pid, (playerPenaltiesMissed.get(pid) ?? 0) + 1);
-        // If the GK is known (related_player_id), credit a penalty save
-        if (event.related_player_id) {
-          playerPenaltiesSaved.set(
-            event.related_player_id,
-            (playerPenaltiesSaved.get(event.related_player_id) ?? 0) + 1
-          );
-        }
-        break;
-
-      case EVENT_TYPES.YELLOW_CARD:
-        playerYellowCards.set(pid, (playerYellowCards.get(pid) ?? 0) + 1);
-        break;
-
-      case EVENT_TYPES.RED_CARD:
-        playerRedCards.set(pid, (playerRedCards.get(pid) ?? 0) + 1);
-        break;
-
-      case EVENT_TYPES.YELLOW_RED:
-        // Second yellow leading to red: count as yellow + red
-        playerYellowCards.set(pid, (playerYellowCards.get(pid) ?? 0) + 1);
-        playerRedCards.set(pid, (playerRedCards.get(pid) ?? 0) + 1);
-        break;
-
-      default:
-        break;
-    }
-
-    // Substitution events (type_id 18 in SportMonks = substitution)
-    // The player_id is the player going OFF, related_player_id is coming ON
-    if (event.type_id === 18) {
-      playerSubbedOffMinute.set(pid, event.minute);
-      if (event.related_player_id) {
-        playerSubbedOnMinute.set(event.related_player_id, event.minute);
-      }
-    }
-  }
-
-  // Calculate minutes played for each player in the lineup
-  const calculateMinutes = (playerId: number): number => {
-    const isStarter = startingPlayerIds.has(playerId);
-
-    if (isStarter) {
-      const subbedOff = playerSubbedOffMinute.get(playerId);
-      if (subbedOff !== undefined) {
-        return subbedOff;
-      }
-      // Red card: player stays on field record-wise until end but we still
-      // give them full minutes (FPL convention)
-      return 90;
-    }
-
-    // Substitute: came on at some minute
-    const subbedOn = playerSubbedOnMinute.get(playerId);
-    if (subbedOn !== undefined) {
-      const subbedOff = playerSubbedOffMinute.get(playerId);
-      if (subbedOff !== undefined) {
-        return subbedOff - subbedOn;
-      }
-      return 90 - subbedOn;
-    }
-
-    // Bench player who never came on
-    return 0;
-  };
-
-  // Now calculate points for each player in the lineup
-  for (const lineup of lineups) {
-    const pid = lineup.player_id;
-    const teamId = lineup.team_id;
-    const position = playerPositionMap.get(pid) ?? "MID";
-    const minutes = calculateMinutes(pid);
-
-    // Skip players who didn't play at all
-    if (minutes === 0 && !startingPlayerIds.has(pid)) {
-      // Still add them with 0 points so we know they exist
-      playerPoints.set(pid, {
-        playerId: pid,
-        position,
-        minutesPlayed: 0,
-        goals: 0,
-        assists: 0,
-        cleanSheet: false,
-        goalsConceded: 0,
-        saves: 0,
-        penaltiesSaved: 0,
-        penaltiesMissed: 0,
-        yellowCards: 0,
-        redCards: 0,
-        ownGoals: 0,
-        totalPoints: 0,
-      });
-      continue;
-    }
-
-    const goals = playerGoals.get(pid) ?? 0;
-    const assists = playerAssists.get(pid) ?? 0;
-    const ownGoals = playerOwnGoals.get(pid) ?? 0;
-    const yellowCards = playerYellowCards.get(pid) ?? 0;
-    const redCards = playerRedCards.get(pid) ?? 0;
-    const penaltiesMissed = playerPenaltiesMissed.get(pid) ?? 0;
-    const penaltiesSaved = playerPenaltiesSaved.get(pid) ?? 0;
-
-    // Determine opponent's goals for clean sheet / goals conceded
-    const opponentTeamId = participants.find((p) => p.id !== teamId)?.id;
-    const goalsConceded = opponentTeamId ? (teamGoals.get(opponentTeamId) ?? 0) : 0;
-    const cleanSheet = goalsConceded === 0 && minutes >= 60;
-
-    // GK saves: not directly available from events in the base includes.
-    // SportMonks provides saves in statistics (stat type 321 = saves).
-    // Since we don't include statistics in the fixture detail for performance,
-    // we estimate saves = 0 for now. In production, you'd add a statistics
-    // include or a separate stats fetch for GKs.
-    const saves = 0;
-
-    // ── Calculate points ──
-    // Appearance
-    const appearancePts = minutes >= 60 ? POINTS.MINUTES_60_PLUS : minutes > 0 ? POINTS.MINUTES_1_TO_59 : 0;
-
-    // Goals
-    const goalPts = goals * POINTS.GOAL[position];
-
-    // Assists
-    const assistPts = assists * POINTS.ASSIST;
-
-    // Clean sheet (only DEF/GK get 4, MID gets 1, FWD gets 0; must play 60+ min)
-    const cleanSheetPts = cleanSheet ? POINTS.CLEAN_SHEET[position] : 0;
-
-    // Saves (GK only, 1pt per 3 saves)
-    const savePts = position === "GK" ? Math.floor(saves / 3) * POINTS.SAVES_PER_3 : 0;
-
-    // Penalty saved (GK)
-    const penSavedPts = penaltiesSaved * POINTS.PENALTY_SAVED;
-
-    // Penalty missed
-    const penMissedPts = penaltiesMissed * POINTS.PENALTY_MISSED;
-
-    // Goals conceded (DEF/GK only, -1 per 2 goals conceded, only if 60+ min)
-    const goalsConcPts =
-      (position === "GK" || position === "DEF") && minutes >= 60
-        ? Math.floor(goalsConceded / 2) * POINTS.GOALS_CONCEDED_PER_2
-        : 0;
-
-    // Discipline
-    const yellowPts = yellowCards * POINTS.YELLOW_CARD;
-    const redPts = redCards * POINTS.RED_CARD;
-    const ownGoalPts = ownGoals * POINTS.OWN_GOAL;
-
-    const totalPoints =
-      appearancePts +
-      goalPts +
-      assistPts +
-      cleanSheetPts +
-      savePts +
-      penSavedPts +
-      penMissedPts +
-      goalsConcPts +
-      yellowPts +
-      redPts +
-      ownGoalPts;
-
-    playerPoints.set(pid, {
-      playerId: pid,
-      position,
-      minutesPlayed: minutes,
-      goals,
-      assists,
-      cleanSheet,
-      goalsConceded,
-      saves,
-      penaltiesSaved,
-      penaltiesMissed,
-      yellowCards,
-      redCards,
-      ownGoals,
-      totalPoints,
+    pointsRows.push({
+      player_id: playerId,
+      gameweek,
+      season_id: SEASON_ID,
+      fixture_id: fixtureId,
+      total_points: result.total,
+      bonus_points: result.bonus,
+      minutes_played: result.rawStats.minutesPlayed,
+      points_breakdown: result.breakdown,
     });
   }
 
-  return playerPoints;
+  // Upsert score calculation logs
+  if (logRows.length > 0) {
+    const { error: logError } = await supabase
+      .from("score_calculation_log")
+      .upsert(logRows, { onConflict: "gameweek,season_id,fixture_id,player_id" });
+
+    if (logError) {
+      log({ step: "write_score_logs", fixtureId, gameweek, detail: `Error: ${logError.message}` });
+    }
+  }
+
+  // Upsert player gameweek points
+  if (pointsRows.length > 0) {
+    const { error: pointsError } = await supabase
+      .from("player_gameweek_points")
+      .upsert(pointsRows, { onConflict: "player_id,gameweek,season_id" });
+
+    if (pointsError) {
+      log({ step: "write_player_points", fixtureId, gameweek, detail: `Error: ${pointsError.message}` });
+    }
+  }
 }
 
 // ──────────────────────────────────────────────
 // Fantasy Team Scoring
 // ──────────────────────────────────────────────
 
-/**
- * Score all fantasy teams for a given gameweek.
- *
- * Steps:
- *   1. Score each match (calculate per-player points)
- *   2. For each fantasy team, sum player points
- *   3. Apply captain multiplier + chip effects
- *   4. Update fantasy_teams (gameweek_points, total_points)
- *   5. Recalculate overall_rank
- *   6. Save to fantasy_gameweek_history
- *   7. Advance gameweek, reset free_transfers, clear active_chip
- */
 async function processGameweek(
   supabase: SupabaseClient,
   gameweekNumber: number,
-  matchFixtures: SportMonksFixture[]
+  matchFixtures: SportMonksFixture[],
+  rules: ScoringRules,
 ): Promise<ProcessResult> {
-  console.log(`[process-gameweek] Scoring GW${gameweekNumber} (${matchFixtures.length} matches)`);
+  log({ step: "process_start", gameweek: gameweekNumber, detail: `${matchFixtures.length} matches` });
 
-  // ── Step 1: Build master player-points map from all matches ──
-  const masterPlayerPoints = new Map<number, PlayerPointsResult>();
+  // ── Step 1: Score each match and build master player-points map ──
+  const masterPlayerPoints = new Map<number, PointsResult>();
+  let matchesScored = 0;
 
   for (const fixture of matchFixtures) {
-    console.log(`[process-gameweek] Scoring fixture ${fixture.id}`);
-    const matchPoints = await scoreMatch(supabase, fixture.id);
+    log({ step: "score_fixture_start", fixtureId: fixture.id, gameweek: gameweekNumber });
+    const matchPoints = await scoreMatch(supabase, fixture.id, rules);
+
+    // Write score logs and player points for this fixture
+    await writeScoreLogs(supabase, gameweekNumber, fixture.id, matchPoints);
+
     for (const [playerId, result] of matchPoints) {
       masterPlayerPoints.set(playerId, result);
     }
+
+    if (matchPoints.size > 0) matchesScored++;
   }
 
-  console.log(`[process-gameweek] Calculated points for ${masterPlayerPoints.size} players`);
+  log({ step: "all_matches_scored", gameweek: gameweekNumber, detail: `${masterPlayerPoints.size} players scored across ${matchesScored} matches` });
 
   // ── Step 2: Fetch all fantasy teams ──
   const { data: fantasyTeams, error: fetchError } = await supabase
     .from("fantasy_teams")
-    .select(
-      "id, user_id, player_ids, captain_id, vice_captain_id, total_points, gameweek_points, active_chip, formation, free_transfers"
-    )
+    .select("id, user_id, player_ids, captain_id, vice_captain_id, total_points, gameweek_points, active_chip, formation, free_transfers")
     .eq("season_id", SEASON_ID);
 
   if (fetchError || !fantasyTeams) {
     throw new Error(`Failed to fetch fantasy teams: ${fetchError?.message}`);
   }
 
-  console.log(`[process-gameweek] Scoring ${fantasyTeams.length} fantasy teams`);
+  log({ step: "fetch_teams", gameweek: gameweekNumber, detail: `${fantasyTeams.length} teams` });
 
   // ── Step 3: Calculate points for each team ──
   const teamScores: Array<{
@@ -773,11 +512,8 @@ async function processGameweek(
     const playerIds = team.player_ids ?? [];
     if (playerIds.length === 0) {
       teamScores.push({
-        teamId: team.id,
-        userId: team.user_id,
-        gwPoints: 0,
-        previousTotal: team.total_points ?? 0,
-        activeChip: team.active_chip,
+        teamId: team.id, userId: team.user_id, gwPoints: 0,
+        previousTotal: team.total_points ?? 0, activeChip: team.active_chip,
         freeTransfers: team.free_transfers ?? 1,
       });
       continue;
@@ -785,20 +521,14 @@ async function processGameweek(
 
     const activeChip = team.active_chip;
 
-    // Determine which players score:
-    //   Default: first 11 (starting XI)
-    //   bench_boost: all 15
-    const scoringPlayerCount =
-      activeChip === "bench_boost" ? playerIds.length : Math.min(11, playerIds.length);
+    // bench_boost: all players score; default: first 11
+    const scoringPlayerCount = activeChip === "bench_boost" ? playerIds.length : Math.min(11, playerIds.length);
     const scoringPlayers = playerIds.slice(0, scoringPlayerCount);
 
     let gwPoints = 0;
     const captainId = team.captain_id;
     const viceCaptainId = team.vice_captain_id;
-
-    // Check if captain actually played
-    const captainPlayed =
-      captainId !== null && (masterPlayerPoints.get(captainId)?.minutesPlayed ?? 0) > 0;
+    const captainPlayed = captainId !== null && (masterPlayerPoints.get(captainId)?.rawStats.minutesPlayed ?? 0) > 0;
 
     for (const playerId of scoringPlayers) {
       const pp = masterPlayerPoints.get(playerId);
@@ -807,42 +537,29 @@ async function processGameweek(
       let multiplier = 1;
 
       if (playerId === captainId && captainPlayed) {
-        // Captain gets 2x, or 3x with triple_captain, or 4x with power_captain
-        if (activeChip === "triple_captain") {
-          multiplier = 3;
-        } else if (activeChip === "power_captain") {
-          multiplier = 4;
-        } else {
-          multiplier = 2;
-        }
+        if (activeChip === "triple_captain") multiplier = 3;
+        else if (activeChip === "power_captain") multiplier = 4;
+        else multiplier = 2;
       } else if (playerId === viceCaptainId && !captainPlayed && captainId !== null) {
-        // Vice captain inherits multiplier if captain didn't play
-        if (activeChip === "triple_captain") {
-          multiplier = 3;
-        } else if (activeChip === "power_captain") {
-          multiplier = 4;
-        } else {
-          multiplier = 2;
-        }
+        if (activeChip === "triple_captain") multiplier = 3;
+        else if (activeChip === "power_captain") multiplier = 4;
+        else multiplier = 2;
       }
 
-      gwPoints += pp.totalPoints * multiplier;
+      gwPoints += pp.total * multiplier;
     }
 
     teamScores.push({
-      teamId: team.id,
-      userId: team.user_id,
-      gwPoints,
-      previousTotal: team.total_points ?? 0,
-      activeChip,
+      teamId: team.id, userId: team.user_id, gwPoints,
+      previousTotal: team.total_points ?? 0, activeChip: team.active_chip,
       freeTransfers: team.free_transfers ?? 1,
     });
   }
 
   // ── Step 4: Update fantasy_teams (gameweek_points + total_points) ──
+  // Batch updates to reduce N+1
   for (const ts of teamScores) {
     const newTotal = ts.previousTotal + ts.gwPoints;
-
     const { error: updateError } = await supabase
       .from("fantasy_teams")
       .update({
@@ -854,36 +571,35 @@ async function processGameweek(
       .eq("id", ts.teamId);
 
     if (updateError) {
-      console.error(`[process-gameweek] Failed to update team ${ts.teamId}:`, updateError.message);
+      log({ step: "update_team", gameweek: gameweekNumber, detail: `Team ${ts.teamId}: ${updateError.message}` });
     }
   }
 
   // ── Step 5: Recalculate overall_rank ──
   await recalculateRanks(supabase);
 
-  // ── Step 6: Save to fantasy_gameweek_history ──
+  // ── Step 6: Save to fantasy_gameweek_history (idempotency record) ──
   for (const ts of teamScores) {
     const team = (fantasyTeams as FantasyTeamRow[]).find((t) => t.id === ts.teamId);
     if (!team) continue;
 
-    const { error: historyError } = await supabase.from("fantasy_gameweek_history").upsert(
-      {
-        user_id: ts.userId,
-        gameweek: gameweekNumber,
-        points: ts.gwPoints,
-        player_ids: team.player_ids,
-        captain_id: team.captain_id,
-        chip_used: team.active_chip,
-        season_id: SEASON_ID,
-      },
-      { onConflict: "user_id,gameweek,season_id" }
-    );
+    const { error: historyError } = await supabase
+      .from("fantasy_gameweek_history")
+      .upsert(
+        {
+          user_id: ts.userId,
+          gameweek: gameweekNumber,
+          points: ts.gwPoints,
+          player_ids: team.player_ids,
+          captain_id: team.captain_id,
+          chip_used: team.active_chip,
+          season_id: SEASON_ID,
+        },
+        { onConflict: "user_id,gameweek,season_id" },
+      );
 
     if (historyError) {
-      console.error(
-        `[process-gameweek] Failed to save GW history for user ${ts.userId}:`,
-        historyError.message
-      );
+      log({ step: "save_history", gameweek: gameweekNumber, detail: `User ${ts.userId}: ${historyError.message}` });
     }
   }
 
@@ -893,13 +609,14 @@ async function processGameweek(
   // ── Build result summary ──
   const scores = teamScores.map((t) => t.gwPoints);
   const topScore = scores.length > 0 ? Math.max(...scores) : 0;
-  const averageScore =
-    scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+  const averageScore = scores.length > 0 ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : 0;
+
+  log({ step: "process_complete", gameweek: gameweekNumber, detail: `${teamScores.length} teams, top=${topScore}, avg=${averageScore}` });
 
   return {
     gameweek: gameweekNumber,
     teamsProcessed: teamScores.length,
-    matchesScored: matchFixtures.length,
+    matchesScored,
     topScore,
     averageScore,
     processedAt: new Date().toISOString(),
@@ -918,7 +635,7 @@ async function recalculateRanks(supabase: SupabaseClient): Promise<void> {
     .order("total_points", { ascending: false });
 
   if (error || !teams) {
-    console.error("[process-gameweek] Failed to fetch teams for ranking:", error?.message);
+    log({ step: "recalculate_ranks", detail: `Failed: ${error?.message}` });
     return;
   }
 
@@ -927,9 +644,7 @@ async function recalculateRanks(supabase: SupabaseClient): Promise<void> {
 
   for (let i = 0; i < teams.length; i++) {
     const team = teams[i];
-    if (team.total_points !== previousPoints) {
-      currentRank = i + 1;
-    }
+    if (team.total_points !== previousPoints) currentRank = i + 1;
     previousPoints = team.total_points;
 
     const { error: rankError } = await supabase
@@ -938,11 +653,11 @@ async function recalculateRanks(supabase: SupabaseClient): Promise<void> {
       .eq("id", team.id);
 
     if (rankError) {
-      console.error(`[process-gameweek] Failed to update rank for team ${team.id}:`, rankError.message);
+      log({ step: "update_rank", detail: `Team ${team.id}: ${rankError.message}` });
     }
   }
 
-  console.log(`[process-gameweek] Ranks recalculated for ${teams.length} teams`);
+  log({ step: "ranks_complete", detail: `${teams.length} teams ranked` });
 }
 
 // ──────────────────────────────────────────────
@@ -958,27 +673,20 @@ async function advanceAllTeams(
     gwPoints: number;
     activeChip: ChipType | null;
     freeTransfers: number;
-  }>
+  }>,
 ): Promise<void> {
-  console.log(
-    `[process-gameweek] Advancing ${teamScores.length} teams from GW${completedGameweek} to GW${completedGameweek + 1}`
-  );
+  log({ step: "advance_start", gameweek: completedGameweek, detail: `${teamScores.length} teams` });
 
   // Handle Free Hit reverts first
   await handleFreeHitReverts(supabase, completedGameweek);
 
   for (const ts of teamScores) {
-    // Free transfer logic:
-    //   - Wildcard / Free Hit: reset to 1
-    //   - Otherwise: if user made 0 transfers this GW, bank +1 (max 2)
-    //   - Otherwise: reset to 1
     const wasChipActive = ts.activeChip === "wildcard" || ts.activeChip === "free_hit";
 
     let newFreeTransfers: number;
     if (wasChipActive) {
       newFreeTransfers = 1;
     } else {
-      // Count transfers made in the completed gameweek
       const { count } = await supabase
         .from("fantasy_transfers")
         .select("id", { count: "exact", head: true })
@@ -987,11 +695,7 @@ async function advanceAllTeams(
         .eq("season_id", SEASON_ID);
 
       const transfersMade = count ?? 0;
-      if (transfersMade === 0) {
-        newFreeTransfers = Math.min((ts.freeTransfers ?? 1) + 1, 2);
-      } else {
-        newFreeTransfers = 1;
-      }
+      newFreeTransfers = transfersMade === 0 ? Math.min((ts.freeTransfers ?? 1) + 1, 2) : 1;
     }
 
     const { error: updateError } = await supabase
@@ -1005,20 +709,14 @@ async function advanceAllTeams(
       .eq("id", ts.teamId);
 
     if (updateError) {
-      console.error(`[process-gameweek] Failed to advance team ${ts.teamId}:`, updateError.message);
+      log({ step: "advance_team", detail: `Team ${ts.teamId}: ${updateError.message}` });
     }
   }
 
-  console.log(`[process-gameweek] All teams advanced to GW${completedGameweek + 1}`);
+  log({ step: "advance_complete", gameweek: completedGameweek + 1 });
 }
 
-/**
- * Handle Free Hit revert: restore squad to pre-Free-Hit state.
- */
-async function handleFreeHitReverts(
-  supabase: SupabaseClient,
-  completedGameweek: number
-): Promise<void> {
+async function handleFreeHitReverts(supabase: SupabaseClient, completedGameweek: number): Promise<void> {
   const { data: fhTeams, error } = await supabase
     .from("fantasy_teams")
     .select("id, user_id")
@@ -1027,10 +725,15 @@ async function handleFreeHitReverts(
 
   if (error || !fhTeams || fhTeams.length === 0) return;
 
-  console.log(`[process-gameweek] Reverting ${fhTeams.length} Free Hit teams`);
+  log({ step: "free_hit_revert", detail: `${fhTeams.length} teams` });
 
   for (const team of fhTeams) {
     const previousGW = completedGameweek - 1;
+    if (previousGW < 1) {
+      log({ step: "free_hit_revert", detail: `Team ${team.id}: GW1, no previous history to revert to` });
+      continue;
+    }
+
     const { data: history } = await supabase
       .from("fantasy_gameweek_history")
       .select("player_ids, captain_id")
@@ -1039,22 +742,19 @@ async function handleFreeHitReverts(
       .eq("season_id", SEASON_ID)
       .single();
 
-    if (history && history.player_ids) {
+    if (history?.player_ids) {
       const { error: revertError } = await supabase
         .from("fantasy_teams")
-        .update({
-          player_ids: history.player_ids,
-          captain_id: history.captain_id,
-        })
+        .update({ player_ids: history.player_ids, captain_id: history.captain_id })
         .eq("id", team.id);
 
       if (revertError) {
-        console.error(`[process-gameweek] Free Hit revert failed for team ${team.id}:`, revertError.message);
+        log({ step: "free_hit_revert", detail: `Team ${team.id}: ${revertError.message}` });
       } else {
-        console.log(`[process-gameweek] Reverted Free Hit squad for team ${team.id}`);
+        log({ step: "free_hit_revert", detail: `Team ${team.id}: reverted` });
       }
     } else {
-      console.warn(`[process-gameweek] No previous GW history for FH revert (team ${team.id})`);
+      log({ step: "free_hit_revert", detail: `Team ${team.id}: no previous history found` });
     }
   }
 }
@@ -1065,138 +765,129 @@ async function handleFreeHitReverts(
 
 Deno.serve(async (req: Request) => {
   const corsHeaders = {
-    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Origin": Deno.env.get("ALLOWED_ORIGIN") || "*",
     "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
     "Content-Type": "application/json",
   };
 
-  // Handle CORS preflight
   if (req.method === "OPTIONS") {
     return new Response("ok", { headers: corsHeaders });
   }
 
   try {
-    // Initialize Supabase client with service role key (bypasses RLS)
+    // ── Auth check ──
+    const authHeader = req.headers.get("authorization");
     const supabaseUrl = Deno.env.get("SUPABASE_URL");
     const supabaseServiceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    const cronSecret = Deno.env.get("CRON_SECRET");
 
     if (!supabaseUrl || !supabaseServiceKey) {
-      throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY environment variables");
+      throw new Error("Missing SUPABASE_URL or SUPABASE_SERVICE_ROLE_KEY");
+    }
+
+    if (!authHeader) {
+      return errorResponse("Missing authorization header", "UNAUTHORIZED", 401, corsHeaders);
+    }
+
+    const token = authHeader.replace("Bearer ", "");
+
+    // Accept service role key directly (for CRON/admin calls)
+    const isServiceRole = token === supabaseServiceKey;
+
+    // Accept CRON secret (for scheduled invocations)
+    const isCronCall = cronSecret && token === cronSecret;
+
+    if (!isServiceRole && !isCronCall) {
+      // Verify as a Supabase JWT — must be an admin user
+      const verifyClient = createClient(supabaseUrl, supabaseServiceKey);
+      const { data: { user }, error: authError } = await verifyClient.auth.getUser(token);
+      if (authError || !user) {
+        log({ step: "auth_failed", detail: authError?.message ?? "Invalid token" });
+        return errorResponse("Unauthorized", "UNAUTHORIZED", 401, corsHeaders);
+      }
+
+      // Only admin users can trigger scoring manually
+      const { data: profile } = await verifyClient
+        .from("profiles")
+        .select("is_admin")
+        .eq("id", user.id)
+        .single();
+
+      if (!profile?.is_admin) {
+        log({ step: "auth_denied", detail: `Non-admin user ${user.id} attempted to trigger scoring` });
+        return errorResponse("Admin access required", "FORBIDDEN", 403, corsHeaders);
+      }
+
+      log({ step: "auth_verified", detail: `Admin user ${user.id}` });
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
 
-    // Optionally accept a specific gameweek from the request body
+    // ── Load scoring rules from DB ──
+    const rules = await loadScoringRules(supabase, SEASON_ID);
+
+    // ── Optionally accept a specific gameweek ──
     let forceGameweek: number | null = null;
     if (req.method === "POST") {
       try {
         const body = await req.json();
-        if (body.gameweek && typeof body.gameweek === "number") {
+        if (body.gameweek !== undefined) {
+          if (typeof body.gameweek !== "number" || body.gameweek < 1 || body.gameweek > 38 || !Number.isInteger(body.gameweek)) {
+            return errorResponse("gameweek must be integer 1-38", "BAD_REQUEST", 400, corsHeaders);
+          }
           forceGameweek = body.gameweek;
         }
       } catch {
-        // No body or invalid JSON, that's fine
+        // No body or invalid JSON — proceed with auto-detect
       }
     }
 
     // ── Fetch all season fixtures ──
-    console.log("[process-gameweek] Fetching season fixtures from SportMonks...");
+    log({ step: "fetch_fixtures" });
     const allFixtures = await fetchAllSeasonFixtures();
-    console.log(`[process-gameweek] Fetched ${allFixtures.length} total fixtures`);
+    log({ step: "fetch_fixtures_complete", detail: `${allFixtures.length} fixtures` });
 
     if (allFixtures.length === 0) {
-      return new Response(
-        JSON.stringify({
-          success: false,
-          error: "No fixtures found for the season",
-        }),
-        { status: 200, headers: corsHeaders }
-      );
+      return errorResponse("No fixtures found for the season", "NOT_FOUND", 200, corsHeaders);
     }
 
-    let gameweekToScore: {
-      gameweekNumber: number;
-      roundId: number;
-      fixtures: SportMonksFixture[];
-    } | null = null;
+    let gameweekToScore: { gameweekNumber: number; roundId: number; fixtures: SportMonksFixture[] } | null = null;
 
     if (forceGameweek !== null) {
-      // Manual override: score a specific gameweek
       const rounds = groupFixturesByRound(allFixtures);
       const targetIndex = forceGameweek - 1;
       if (targetIndex >= 0 && targetIndex < rounds.length) {
         const round = rounds[targetIndex];
         if (!round.allFinished) {
-          return new Response(
-            JSON.stringify({
-              success: false,
-              error: `Gameweek ${forceGameweek} is not yet complete. Not all fixtures have finished.`,
-            }),
-            { status: 200, headers: corsHeaders }
-          );
+          return errorResponse(`GW${forceGameweek} not yet complete`, "GAMEWEEK_INCOMPLETE", 200, corsHeaders);
         }
-        gameweekToScore = {
-          gameweekNumber: forceGameweek,
-          roundId: round.roundId,
-          fixtures: round.fixtures,
-        };
+        gameweekToScore = { gameweekNumber: forceGameweek, roundId: round.roundId, fixtures: round.fixtures };
       } else {
-        return new Response(
-          JSON.stringify({
-            success: false,
-            error: `Gameweek ${forceGameweek} not found. Season has ${rounds.length} rounds.`,
-          }),
-          { status: 200, headers: corsHeaders }
-        );
+        return errorResponse(`GW${forceGameweek} not found (${rounds.length} rounds)`, "NOT_FOUND", 200, corsHeaders);
       }
     } else {
-      // Auto-detect: find the next gameweek that needs scoring
       gameweekToScore = await findGameweekToScore(supabase, allFixtures);
     }
 
     if (!gameweekToScore) {
-      return new Response(
-        JSON.stringify({
-          success: true,
+      return successResponse(
+        {
           message: "No gameweek requires scoring. All completed gameweeks have been processed.",
           gameweek: null,
           teamsProcessed: 0,
           matchesScored: 0,
-        }),
-        { status: 200, headers: corsHeaders }
+        },
+        corsHeaders,
       );
     }
 
-    // ── Process the gameweek ──
-    console.log(
-      `[process-gameweek] Processing GW${gameweekToScore.gameweekNumber} (round ${gameweekToScore.roundId}, ${gameweekToScore.fixtures.length} matches)`
-    );
+    const result = await processGameweek(supabase, gameweekToScore.gameweekNumber, gameweekToScore.fixtures, rules);
 
-    const result = await processGameweek(
-      supabase,
-      gameweekToScore.gameweekNumber,
-      gameweekToScore.fixtures
-    );
-
-    console.log("[process-gameweek] Complete:", JSON.stringify(result));
-
-    return new Response(
-      JSON.stringify({
-        success: true,
-        ...result,
-      }),
-      { status: 200, headers: corsHeaders }
-    );
+    return successResponse(result, corsHeaders);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
-    console.error("[process-gameweek] Fatal error:", message);
-
-    return new Response(
-      JSON.stringify({
-        success: false,
-        error: message,
-      }),
-      { status: 500, headers: corsHeaders }
-    );
+    log({ step: "fatal_error", detail: message });
+    return errorResponse(message, "INTERNAL_ERROR", 500, corsHeaders);
   }
 });

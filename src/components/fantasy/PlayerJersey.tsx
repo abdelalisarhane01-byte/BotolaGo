@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { useAppTheme } from '../../context/ThemeContext';
 import { typography } from '../../core/theme';
 
 interface Props {
@@ -20,6 +21,7 @@ export function PlayerJersey({
   number,
   size = 40,
 }: Props) {
+  const { colors } = useAppTheme();
   // Derive a darker shade for collar & sleeves when no secondary color given
   const secondaryColor = teamSecondaryColor || darkenHex(teamColor, 0.3);
 
@@ -80,7 +82,7 @@ export function PlayerJersey({
             <Text
               style={[
                 styles.number,
-                { fontSize: numberFontSize, lineHeight: numberFontSize * 1.2 },
+                { fontSize: numberFontSize, lineHeight: numberFontSize * 1.2, color: colors.textWhite },
               ]}
               numberOfLines={1}
             >
@@ -144,7 +146,6 @@ const styles = StyleSheet.create({
   },
   number: {
     ...typography.label,
-    color: '#FFFFFF',
     textAlign: 'center',
   },
 });

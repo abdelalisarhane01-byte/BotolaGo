@@ -7,17 +7,17 @@ import {
   Pressable,
   TextInput,
   Modal,
-  Alert,
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { SkeletonLoader } from '../../components/common/SkeletonLoader';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography } from '../../core/theme';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
@@ -130,11 +130,11 @@ export function LeaguesScreen({ navigation }: Props) {
 
   const handleJoinLeague = useCallback(async () => {
     if (!user) {
-      Alert.alert(t('leagues.signInRequired'), t('leagues.signInToJoin'));
+      crossPlatformAlert(t('leagues.signInRequired'), t('leagues.signInToJoin'));
       return;
     }
     if (!joinCode.trim()) {
-      Alert.alert(t('leagues.invalidCode'), t('leagues.enterLeagueCode'));
+      crossPlatformAlert(t('leagues.invalidCode'), t('leagues.enterLeagueCode'));
       return;
     }
 
@@ -147,7 +147,7 @@ export function LeaguesScreen({ navigation }: Props) {
         .single();
 
       if (lookupErr || !league) {
-        Alert.alert(t('leagues.notFound'), t('leagues.notFoundMsg'));
+        crossPlatformAlert(t('leagues.notFound'), t('leagues.notFoundMsg'));
         return;
       }
 
@@ -159,7 +159,7 @@ export function LeaguesScreen({ navigation }: Props) {
         .maybeSingle();
 
       if (existing) {
-        Alert.alert(t('leagues.alreadyJoined'), t('leagues.alreadyJoinedMsg'));
+        crossPlatformAlert(t('leagues.alreadyJoined'), t('leagues.alreadyJoinedMsg'));
         return;
       }
 
@@ -168,12 +168,12 @@ export function LeaguesScreen({ navigation }: Props) {
         .insert({ league_id: league.id, user_id: user.id });
       if (joinErr) throw joinErr;
 
-      Alert.alert(t('leagues.joined'), t('leagues.joinedMsg'));
+      crossPlatformAlert(t('leagues.joined'), t('leagues.joinedMsg'));
       setJoinCode('');
       setShowJoinModal(false);
       loadData();
     } catch (e: any) {
-      Alert.alert(t('common.error'), e?.message || t('leagues.joinFailed'));
+      crossPlatformAlert(t('common.error'), e?.message || t('leagues.joinFailed'));
     } finally {
       setActionLoading(false);
     }
@@ -328,7 +328,7 @@ export function LeaguesScreen({ navigation }: Props) {
           return (
             <Pressable
               style={[styles.leagueCard, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={() => navigation.navigate('Leaderboard')}
+              onPress={() => navigation.navigate('LeagueDetail', { leagueId: item.id })}
               accessibilityLabel={`${item.name}, ${item.member_count} ${t('leagues.membersLabel')}`}
             >
               {/* Avatar with initials */}
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '700',
     flex: 1,
     textAlign: 'center',
@@ -444,12 +444,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   errorTitle: {
-    fontSize: 18,
+    ...typography.score,
     fontWeight: '700',
     marginTop: spacing.sm,
   },
   errorMessage: {
-    fontSize: 14,
+    ...typography.bodySmall,
     textAlign: 'center',
   },
   retryBtn: {
@@ -459,8 +459,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   retryBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
     color: '#fff',
   },
 
@@ -492,7 +491,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   actionLabel: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
   },
 
@@ -506,11 +505,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.xs,
   },
   sectionTitle: {
-    fontSize: 18,
+    ...typography.score,
     fontWeight: '700',
   },
   seeAll: {
-    fontSize: 12,
+    ...typography.caption,
     fontWeight: '500',
   },
 
@@ -533,7 +532,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   avatarText: {
-    fontSize: 18,
+    ...typography.score,
     fontWeight: '700',
   },
   leagueInfo: {
@@ -541,11 +540,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   leagueName: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
   },
   leagueMeta: {
-    fontSize: 12,
+    ...typography.caption,
     marginTop: 2,
   },
   viewPill: {
@@ -556,7 +555,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   viewPillText: {
-    fontSize: 12,
+    ...typography.labelSmall,
+    textTransform: 'none',
     fontWeight: '700',
   },
 
@@ -568,7 +568,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   emptyText: {
-    fontSize: 14,
+    ...typography.bodySmall,
     textAlign: 'center',
   },
 
@@ -591,7 +591,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   modalTitle: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '700',
   },
   modalBody: {
@@ -605,7 +605,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.sm,
     borderWidth: 1,
-    fontSize: 14,
+    ...typography.bodySmall,
   },
   primaryBtn: {
     width: '100%',
@@ -615,8 +615,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   primaryBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
     color: '#fff',
   },
 

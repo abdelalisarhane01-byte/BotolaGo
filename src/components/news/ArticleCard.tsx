@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Image, StyleSheet, Pressable } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import type { Article } from '../../data/mockData';
 
 /** Category badge colors — spec: blue=match report, orange=transfer, green=preview, purple=fantasy */
@@ -63,7 +63,7 @@ export function ArticleCard({ article, onPress }: Props) {
         )}
         <View style={styles.badgeOverlay}>
           <View style={[styles.badgeWrap, { backgroundColor: badgeColor }]}>
-            <Text style={styles.badge}>{article.category}</Text>
+            <Text style={[styles.badge, { color: colors.textWhite }]}>{article.category}</Text>
           </View>
         </View>
       </View>
@@ -103,21 +103,17 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   badge: {
-    fontSize: 10,
-    fontWeight: '600',
-    color: '#FFFFFF',
-    textTransform: 'uppercase',
+    ...typography.overline,
+    fontFamily: fontFamily.bodySemiBold,
   },
   body: {
     padding: spacing.sm,
   },
   title: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
     marginBottom: spacing.xs,
   },
   time: {
-    fontSize: 11,
-    fontWeight: '400',
+    ...typography.caption,
   },
 });

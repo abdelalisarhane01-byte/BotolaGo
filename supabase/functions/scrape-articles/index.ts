@@ -4,6 +4,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { DOMParser } from 'https://deno.land/x/deno_dom@v0.1.38/deno-dom-wasm.ts';
+import { successResponse, errorResponse } from '../shared/response.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -101,11 +102,21 @@ function extractTeamsMentioned(title: string): string[] {
 
 async function scrapeSource(source: Source): Promise<ScrapedArticle[]> {
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
+
     const res = await fetch(source.url, {
       headers: { 'User-Agent': 'BotolaGo-Scraper/1.0' },
+      signal: controller.signal,
     });
+    clearTimeout(timeoutId);
+
     if (!res.ok) return [];
     const html = await res.text();
+    if (html.length > 5_000_000) {
+      console.warn(`Skipping ${source.name}: response too large (${html.length} bytes)`);
+      return [];
+    }
     const doc = new DOMParser().parseFromString(html, 'text/html');
     if (!doc) return [];
 
@@ -148,13 +159,31 @@ async function scrapeSource(source: Source): Promise<ScrapedArticle[]> {
 
 // ─── Main handler ───────────────────────────────────────────────────────────
 
-Deno.serve(async () => {
+Deno.serve(async (req) => {
+  // Auth check: require service role key or CRON secret
+  const authHeader = req.headers.get("authorization");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const cronSecret = Deno.env.get("CRON_SECRET");
+
+  if (!authHeader) {
+    return errorResponse("Unauthorized", "UNAUTHORIZED", 401);
+  }
+  const token = authHeader.replace("Bearer ", "");
+  if (token !== serviceKey && !(cronSecret && token === cronSecret)) {
+    return errorResponse("Unauthorized", "UNAUTHORIZED", 401);
+  }
+
   let inserted = 0;
   let skipped = 0;
 
   for (const source of SOURCES) {
     const articles = await scrapeSource(source);
     for (const article of articles) {
+      // Validate article data
+      if (!article.title || article.title.length < 5) { skipped++; continue; }
+      if (!article.source_url || !article.source_url.startsWith('http')) { skipped++; continue; }
+      if (article.title.length > 500) article.title = article.title.substring(0, 500);
+
       // Check for duplicate by source_url
       const { data: existing } = await supabase
         .from('articles')
@@ -182,8 +211,12 @@ Deno.serve(async () => {
     }
   }
 
-  return new Response(
-    JSON.stringify({ success: true, inserted, skipped }),
-    { headers: { 'Content-Type': 'application/json' } },
-  );
+  console.log(JSON.stringify({
+    type: 'scraper_run',
+    inserted,
+    skipped,
+    timestamp: new Date().toISOString(),
+  }));
+
+  return successResponse({ inserted, skipped });
 });

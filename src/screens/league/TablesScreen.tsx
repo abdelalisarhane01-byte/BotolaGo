@@ -21,7 +21,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { Header, FilterBar, FilterBarRow } from '../../components/common';
 import { TeamLogo } from '../../components/league/TeamLogo';
 import { SkeletonStandingsRow } from '../../components/common/SkeletonLoader';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { useStandings } from '../../hooks/useFootballData';
 import type { FullStanding } from '../../data/mockTableData';
 import type { BotolaStackParamList } from '../../core/BotolaStack';
@@ -227,14 +227,14 @@ const $ = StyleSheet.create({
   thead: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
-    paddingHorizontal: 4,
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.xs,
     borderBottomWidth: 1,
   },
-  th: { fontSize: 11, fontWeight: '600' },
+  th: { ...typography.caption, fontFamily: fontFamily.bodySemiBold, fontWeight: '600' },
   thPos: { width: 30, textAlign: 'center' },
   thMv: { width: 16 },
-  thClub: { flex: 1, paddingLeft: 4 },
+  thClub: { flex: 1, paddingLeft: spacing.xs },
   thNum: { width: 28, textAlign: 'center' },
   thPts: { width: 32, textAlign: 'center', fontWeight: '700' },
 
@@ -242,11 +242,11 @@ const $ = StyleSheet.create({
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 10,
-    paddingRight: 4,
+    paddingVertical: spacing.smd,
+    paddingRight: spacing.xs,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  pos: { width: 30, textAlign: 'center', fontSize: 13, fontWeight: '700' },
+  pos: { width: 30, textAlign: 'center', ...typography.bodySmall, fontFamily: fontFamily.bodyBold, fontWeight: '700', fontSize: 13 },
   mvCell: { width: 16, alignItems: 'center', justifyContent: 'center' },
   mvArrow: { fontSize: 9 },
   mvDot: { fontSize: 10 },
@@ -254,12 +254,12 @@ const $ = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingLeft: 4,
+    gap: spacing.sm,
+    paddingLeft: spacing.xs,
   },
-  clubName: { fontSize: 13, fontWeight: '600' },
-  num: { width: 28, textAlign: 'center', fontSize: 13 },
-  pts: { width: 32, textAlign: 'center', fontSize: 13, fontWeight: '800' },
+  clubName: { ...typography.bodySmall, fontFamily: fontFamily.bodySemiBold, fontWeight: '600', fontSize: 13 },
+  num: { width: 28, textAlign: 'center', ...typography.bodySmall, fontSize: 13 },
+  pts: { width: 32, textAlign: 'center', ...typography.bodySmall, fontFamily: fontFamily.displayExtraBold, fontWeight: '800', fontSize: 13 },
 
   /* ── States ── */
   skeletonWrap: { paddingTop: spacing.sm },
@@ -270,10 +270,10 @@ const $ = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xxl,
   },
-  errorTitle: { fontSize: 18, fontWeight: '700', marginTop: spacing.sm },
-  errorDesc: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  errorTitle: { ...typography.score, marginTop: spacing.sm },
+  errorDesc: { ...typography.bodySmall, textAlign: 'center' },
   retryBtn: {
-    paddingVertical: 12,
+    paddingVertical: spacing.smd,
     paddingHorizontal: spacing.lg,
     borderRadius: borderRadius.sm,
     marginTop: spacing.md,
@@ -281,7 +281,7 @@ const $ = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  retryText: { fontSize: 15, fontWeight: '700' },
+  retryText: { ...typography.body, fontFamily: fontFamily.bodyBold, fontWeight: '700' },
   emptyWrap: {
     alignItems: 'center',
     justifyContent: 'center',
@@ -289,6 +289,6 @@ const $ = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xxl,
   },
-  emptyTitle: { fontSize: 18, fontWeight: '700', marginTop: spacing.sm },
-  emptyDesc: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  emptyTitle: { ...typography.score, marginTop: spacing.sm },
+  emptyDesc: { ...typography.bodySmall, textAlign: 'center' },
 });

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, typography } from '../../core/theme';
 import type { Article } from '../../data/mockData';
 
 interface Props {
@@ -39,8 +39,7 @@ const styles = StyleSheet.create({
     minHeight: 48,
   },
   title: {
-    fontSize: 14,
-    fontWeight: '400',
+    ...typography.bodySmall,
     flex: 1,
   },
 });

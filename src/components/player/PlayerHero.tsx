@@ -1,7 +1,8 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import { spacing } from '../../core/theme';
+import { useAppTheme } from '../../context/ThemeContext';
+import { spacing, typography } from '../../core/theme';
 import { RatingBadge } from '../common/RatingBadge';
 import { PlayerPhoto } from './PlayerPhoto';
 import type { Player } from '../../data/mockPlayerData';
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export function PlayerHero({ player }: Props) {
+  const { colors } = useAppTheme();
   return (
     <LinearGradient
       colors={[player.team.color || '#0044CC', '#0055FF']}
@@ -19,11 +21,11 @@ export function PlayerHero({ player }: Props) {
       style={styles.container}
     >
       <View style={styles.info}>
-        <Text style={styles.name}>
+        <Text style={[styles.name, { color: colors.textWhite }]}>
           {player.firstName} {player.lastName}
         </Text>
-        <Text style={styles.position}>{player.position}</Text>
-        <Text style={styles.team}>{player.team.name}</Text>
+        <Text style={[styles.position, { color: colors.textWhite }]}>{player.position}</Text>
+        <Text style={[styles.team, { color: colors.textWhite }]}>{player.team.name}</Text>
         <View style={styles.ratingWrap}>
           <RatingBadge rating={player.rating} size="lg" />
         </View>
@@ -36,7 +38,7 @@ export function PlayerHero({ player }: Props) {
           size={80}
           teamColor={player.team.color}
         />
-        <Text style={styles.number}>{player.jerseyNumber}</Text>
+        <Text style={[styles.number, { color: colors.textWhite }]}>{player.jerseyNumber}</Text>
       </View>
     </LinearGradient>
   );
@@ -54,22 +56,15 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: 28,
-    fontWeight: '700',
-    color: '#FFFFFF',
-    lineHeight: 34,
+    ...typography.headlineLarge,
   },
   position: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#FFFFFF',
+    ...typography.label,
     opacity: 0.8,
     marginTop: spacing.xs,
   },
   team: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: '#FFFFFF',
+    ...typography.bodySmall,
     opacity: 0.7,
     marginTop: spacing.xs,
   },
@@ -81,10 +76,9 @@ const styles = StyleSheet.create({
     marginLeft: spacing.md,
   },
   number: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    ...typography.body,
+    fontWeight: '700' as const,
     opacity: 0.6,
-    marginTop: 4,
+    marginTop: spacing.xs,
   },
 });

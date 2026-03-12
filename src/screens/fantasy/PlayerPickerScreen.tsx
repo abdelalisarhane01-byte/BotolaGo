@@ -17,7 +17,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { SkeletonLoader } from '../../components/common/SkeletonLoader';
 import { EmptyState } from '../../components/common/EmptyState';
 import { useFantasyPlayers } from '../../hooks/useFantasyPlayers';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { JerseyImage } from '../../components/JerseyImage';
 import { TEAM_JERSEYS } from '../../data/teamJerseys';
 import type { FantasyPlayer, FantasyPosition } from '../../data/mockFantasyData';
@@ -381,15 +381,15 @@ const styles = StyleSheet.create({
   headerBackBtn: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   headerTitle: {
+    ...typography.score,
+    fontWeight: '700',
     flex: 1,
     textAlign: 'center',
-    fontSize: 18,
-    fontWeight: '700',
     letterSpacing: -0.3,
   },
   headerSpacer: { width: 40 },
@@ -398,8 +398,8 @@ const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm + 4,
-    gap: spacing.sm + 4,
+    paddingBottom: spacing.smd,
+    gap: spacing.smd,
   },
   searchBar: {
     flex: 1,
@@ -408,12 +408,12 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: borderRadius.sm,
     borderWidth: 1,
-    paddingHorizontal: spacing.sm + 4,
+    paddingHorizontal: spacing.smd,
     gap: spacing.sm,
   },
   searchInput: {
     flex: 1,
-    fontSize: 14,
+    ...typography.bodySmall,
     padding: 0,
   },
   filterBtn: {
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
   posFilters: {
     flexDirection: 'row',
     paddingHorizontal: spacing.md,
-    paddingBottom: spacing.sm + 4,
+    paddingBottom: spacing.smd,
     gap: spacing.sm,
   },
   posPill: {
@@ -439,8 +439,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   posPillText: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
+    textTransform: 'none',
   },
 
   /* Sort bar */
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
   },
   sortLabel: {
-    fontSize: 12,
+    ...typography.caption,
     fontWeight: '500',
   },
   sortValueBtn: {
@@ -462,7 +462,8 @@ const styles = StyleSheet.create({
     gap: spacing.xs,
   },
   sortValue: {
-    fontSize: 12,
+    ...typography.labelSmall,
+    textTransform: 'none',
     fontWeight: '700',
   },
   sortDropdown: {
@@ -477,9 +478,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm + 2,
+    paddingVertical: spacing.smd,
   },
   sortOptionText: {
+    ...typography.bodySmall,
     fontSize: 13,
     fontWeight: '500',
   },
@@ -492,10 +494,8 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   colHeaderText: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '700',
-    textTransform: 'uppercase',
-    letterSpacing: 0.5,
   },
   colPlayer: { flex: 1 },
   colPrice: { width: 60, textAlign: 'center' },
@@ -514,33 +514,29 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   playerAvatarWrap: {
-    marginRight: spacing.sm + 4,
+    marginRight: spacing.smd,
   },
   playerInfo: {
     flex: 1,
     justifyContent: 'center',
   },
   playerName: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
   },
   playerMeta: {
-    fontSize: 10,
-    fontWeight: '500',
-    textTransform: 'uppercase',
+    ...typography.overline,
     marginTop: 1,
   },
   playerPrice: {
     width: 60,
     textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
   playerPoints: {
     width: 60,
     textAlign: 'center',
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
   addCol: {
     width: 40,
@@ -548,9 +544,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   addButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: spacing.xl,
+    height: spacing.xl,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
     marginLeft: 'auto',
