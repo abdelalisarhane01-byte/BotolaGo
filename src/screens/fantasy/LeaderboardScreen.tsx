@@ -17,7 +17,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_SEASON_ID } from '../../config/env';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import type { FantasyStackParamList } from '../../core/FantasyStack';
 
 type Props = NativeStackScreenProps<FantasyStackParamList, 'Leaderboard'>;
@@ -409,8 +409,9 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
     textAlign: 'center',
   },
 
@@ -425,13 +426,13 @@ const styles = StyleSheet.create({
     padding: spacing.xl,
     gap: spacing.md,
   },
-  errorText: { fontSize: 16, fontWeight: '600' },
+  errorText: { ...typography.body, fontWeight: '600', fontFamily: fontFamily.bodySemiBold },
   retryButton: {
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
     borderRadius: borderRadius.sm,
   },
-  retryButtonText: { fontSize: 14, fontWeight: '600' },
+  retryButtonText: { ...typography.label },
 
   /* User Status Card */
   statusCardWrap: { padding: spacing.md },
@@ -447,9 +448,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   statusLabel: {
-    fontSize: 12,
+    ...typography.labelSmall,
     fontWeight: '500',
-    textTransform: 'uppercase',
+    fontFamily: fontFamily.bodyMedium,
     letterSpacing: 0.5,
   },
   statusRankRow: {
@@ -459,32 +460,32 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   statusRankValue: {
-    fontSize: 28,
-    fontWeight: '700',
+    ...typography.headlineLarge,
   },
   movementPill: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 6,
+    paddingHorizontal: spacing.xs + 2,
     paddingVertical: 2,
-    borderRadius: 4,
+    borderRadius: spacing.xs,
     gap: 2,
   },
   movementPillText: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
+    textTransform: 'none',
   },
   statusAvatar: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
   statusAvatarText: {
-    color: '#FFFFFF',
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
+    color: '#FFFFFF',
   },
   statusDivider: {
     borderTopWidth: 1,
@@ -498,11 +499,12 @@ const styles = StyleSheet.create({
     alignItems: 'flex-end',
   },
   statusMetaLabel: {
-    fontSize: 12,
+    ...typography.caption,
     marginBottom: 2,
   },
   statusMetaValue: {
-    fontSize: 18,
+    ...typography.score,
+    fontFamily: fontFamily.displayBold,
     fontWeight: '700',
   },
 
@@ -515,13 +517,14 @@ const styles = StyleSheet.create({
     paddingBottom: spacing.sm + 4,
   },
   sectionTitle: {
-    fontSize: 18,
+    ...typography.score,
+    fontFamily: fontFamily.displayBold,
     fontWeight: '700',
   },
   searchBtn: {
     width: 40,
     height: 40,
-    borderRadius: 20,
+    borderRadius: borderRadius.full,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -535,9 +538,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   thText: {
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    ...typography.labelSmall,
   },
   thRank: { width: 40, textAlign: 'center' },
   thTeam: { flex: 1, textAlign: 'left' },
@@ -566,8 +567,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   rankNum: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
   },
   rowInfo: {
     flex: 1,
@@ -575,23 +577,25 @@ const styles = StyleSheet.create({
     gap: 1,
   },
   rowTeam: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
   rowManager: {
+    ...typography.caption,
     fontSize: 11,
   },
   rowGwPts: {
     width: 40,
     textAlign: 'center',
-    fontSize: 14,
+    ...typography.bodySmall,
     fontWeight: '500',
+    fontFamily: fontFamily.bodyMedium,
   },
   rowTotalPts: {
     width: 52,
     textAlign: 'right',
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
   },
 
   /* Separator */
@@ -600,11 +604,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     paddingVertical: spacing.sm,
-    gap: 4,
+    gap: spacing.xs,
   },
   dot: {
-    width: 4,
-    height: 4,
+    width: spacing.xs,
+    height: spacing.xs,
     borderRadius: 2,
   },
 });

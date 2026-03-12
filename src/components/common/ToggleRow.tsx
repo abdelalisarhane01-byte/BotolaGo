@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet, Switch, ViewStyle } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, typography } from '../../core/theme';
 
 export interface ToggleRowProps {
   label: string;
@@ -62,12 +62,11 @@ const styles = StyleSheet.create({
     marginRight: spacing.md,
   },
   label: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '500',
   },
   subtitle: {
-    fontSize: 14,
-    fontWeight: '400',
+    ...typography.bodySmall,
     marginTop: 2,
   },
   labelDisabled: {

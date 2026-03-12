@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
+import { typography, fontFamily } from '../../core/theme';
 import type { FDREntry } from '../../data/mockFantasyData';
 
 interface Props {
@@ -34,13 +35,14 @@ const styles = StyleSheet.create({
     borderRightColor: 'rgba(255,255,255,0.3)',
   },
   opponent: {
-    fontSize: 10,
-    fontWeight: '600',
+    ...typography.overline,
+    fontFamily: fontFamily.bodySemiBold,
     color: '#FFFFFF',
   },
   venue: {
+    fontFamily: fontFamily.bodySemiBold,
     fontSize: 8,
-    fontWeight: '600',
+    fontWeight: '600' as const,
     color: 'rgba(255,255,255,0.7)',
   },
 });

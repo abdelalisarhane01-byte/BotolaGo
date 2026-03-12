@@ -3,7 +3,7 @@ import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import type { CommentaryEntry } from '../../data/mockMatchData';
 
 interface Props {
@@ -14,7 +14,7 @@ function EntryIcon({ type }: { type: CommentaryEntry['type'] }) {
   const { colors } = useAppTheme();
   switch (type) {
     case 'goal':
-      return <Ionicons name="football" size={16} color="#FFFFFF" />;
+      return <Ionicons name="football" size={16} color={colors.textWhite} />;
     case 'card':
       return <View style={[styles.cardIconYellow, { backgroundColor: colors.warning }]} />;
     case 'substitution':
@@ -25,15 +25,17 @@ function EntryIcon({ type }: { type: CommentaryEntry['type'] }) {
 }
 
 function SpecialEntry({ entry }: { entry: CommentaryEntry }) {
+  const { colors } = useAppTheme();
+
   return (
     <LinearGradient
-      colors={['#0044CC', '#0055FF']}
+      colors={[colors.primaryDark, colors.primaryAccent]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
       style={styles.specialCard}
     >
-      <Text style={styles.specialMinute}>{entry.minute}</Text>
-      <Text style={styles.specialText}>{entry.text}</Text>
+      <Text style={[styles.specialMinute, { color: colors.textWhite }]}>{entry.minute}</Text>
+      <Text style={[styles.specialText, { color: colors.textWhite }]}>{entry.text}</Text>
     </LinearGradient>
   );
 }
@@ -83,14 +85,12 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   specialMinute: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '700',
-    color: '#FFFFFF',
+    fontFamily: fontFamily.displayBold,
   },
   specialText: {
-    fontSize: 14,
-    fontWeight: '400',
-    color: '#FFFFFF',
+    ...typography.bodySmall,
     flex: 1,
   },
   regularRow: {
@@ -102,21 +102,19 @@ const styles = StyleSheet.create({
   minuteCol: {
     width: 36,
     alignItems: 'center',
-    paddingTop: 2,
+    paddingTop: spacing.xs / 2,
   },
   minute: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
   },
   iconCol: {
     width: 24,
     alignItems: 'center',
-    paddingTop: 2,
+    paddingTop: spacing.xs / 2,
     marginRight: spacing.sm,
   },
   text: {
-    fontSize: 14,
-    fontWeight: '400',
+    ...typography.bodySmall,
     flex: 1,
   },
   cardIconYellow: {

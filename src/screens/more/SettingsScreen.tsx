@@ -167,9 +167,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   scrollContent: { paddingBottom: spacing.xxl },
   sectionLabel: {
-    fontSize: 12,
-    fontWeight: '700',
-    lineHeight: 16,
+    ...typography.labelSmall,
     letterSpacing: 0.5,
     paddingHorizontal: spacing.md,
     marginTop: spacing.lg,

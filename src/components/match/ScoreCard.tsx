@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography } from '../../core/theme';
 import { TeamLogo } from '../league/TeamLogo';
 import type { MatchDetail } from '../../data/mockMatchData';
 
@@ -29,7 +29,7 @@ export function ScoreCard({ match }: Props) {
 
         <View style={styles.scoreCol}>
           <View style={[styles.scoreBadge, { backgroundColor: colors.scoreBadge }]}>
-            <Text style={styles.scoreText}>
+            <Text style={[styles.scoreText, { color: colors.textWhite }]}>
               {match.homeScore} - {match.awayScore}
             </Text>
           </View>
@@ -56,9 +56,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   statusText: {
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    ...typography.labelSmall,
     opacity: 0.6,
   },
   matchRow: {
@@ -72,8 +70,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   teamAbbr: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
     marginTop: spacing.xs,
   },
   scoreCol: {
@@ -86,13 +83,11 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.md,
   },
   scoreText: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    ...typography.headlineSmall,
   },
   halfTime: {
+    ...typography.caption,
     fontSize: 11,
-    fontWeight: '400',
     marginTop: spacing.xs,
   },
 });

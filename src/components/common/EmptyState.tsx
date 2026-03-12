@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography } from '../../core/theme';
 
 interface Props {
   icon?: string;
@@ -47,22 +47,19 @@ const styles = StyleSheet.create({
   iconWrap: {
     width: 80,
     height: 80,
-    borderRadius: 40,
+    borderRadius: borderRadius.full,
     justifyContent: 'center',
     alignItems: 'center',
     marginBottom: spacing.md,
   },
   title: {
-    fontSize: 20,
-    fontWeight: '700',
+    ...typography.headlineSmall,
     textAlign: 'center',
     marginBottom: spacing.xs,
   },
   message: {
-    fontSize: 14,
-    fontWeight: '400',
+    ...typography.bodySmall,
     textAlign: 'center',
-    lineHeight: 20,
   },
   button: {
     marginTop: spacing.lg,
@@ -73,8 +70,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   buttonText: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
     color: '#FFFFFF',
   },
 });

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
 import { useAppTheme } from '../../context/ThemeContext';
+import { fontFamily } from '../../core/theme';
 
 interface Props {
   imageUrl?: string;
@@ -66,7 +67,7 @@ export function PlayerPhoto({ imageUrl, playerName, size = 48, teamColor }: Prop
         },
       ]}
     >
-      <Text style={[styles.initials, { fontSize }]}>
+      <Text style={[styles.initials, { fontSize, color: colors.textWhite }]}>
         {getInitials(playerName)}
       </Text>
     </View>
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   initials: {
-    fontWeight: '600',
-    color: '#FFFFFF',
+    fontFamily: fontFamily.bodySemiBold,
+    fontWeight: '600' as const,
   },
 });

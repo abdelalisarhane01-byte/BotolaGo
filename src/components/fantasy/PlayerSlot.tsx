@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { RatingBadge } from '../common/RatingBadge';
 import { JerseyImage } from '../JerseyImage';
 import { TEAM_JERSEYS } from '../../data/teamJerseys';
@@ -62,44 +62,47 @@ const styles = StyleSheet.create({
   emptyJersey: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: borderRadius.full,
     borderWidth: 2,
     borderStyle: 'dashed',
     justifyContent: 'center',
     alignItems: 'center',
-    marginBottom: 2,
+    marginBottom: spacing.xs,
     backgroundColor: 'rgba(255,255,255,0.5)',
   },
   nameBadge: {
     backgroundColor: 'rgba(255,255,255,0.9)',
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 1,
-    borderRadius: 3,
+    borderRadius: spacing.xs,
     marginBottom: 1,
-    marginTop: 2,
+    marginTop: spacing.xs,
   },
   nameText: {
+    fontFamily: fontFamily.bodySemiBold,
     fontSize: 9,
-    fontWeight: '600',
+    fontWeight: '600' as const,
   },
   emptyNameBadge: {
     backgroundColor: 'rgba(255,255,255,0.5)',
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 1,
-    borderRadius: 3,
+    borderRadius: spacing.xs,
     marginBottom: 1,
   },
   emptyText: {
+    fontFamily: fontFamily.bodySemiBold,
     fontSize: 9,
-    fontWeight: '600',
+    fontWeight: '600' as const,
   },
   priceBadge: {
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 1,
-    borderRadius: 3,
+    borderRadius: spacing.xs,
   },
   priceText: {
+    fontFamily: fontFamily.bodySemiBold,
     fontSize: 9,
-    fontWeight: '600',
+    fontWeight: '600' as const,
   },
 });

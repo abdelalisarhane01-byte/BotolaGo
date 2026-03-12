@@ -364,7 +364,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  avatarInitial: { fontWeight: '700', fontSize: 14 },
+  avatarInitial: { ...typography.label },
   playerInfo: { flex: 1, marginLeft: spacing.sm },
   playerName: { ...typography.label },
   playerMeta: { flexDirection: 'row', alignItems: 'center', marginTop: 2 },
@@ -373,11 +373,11 @@ const styles = StyleSheet.create({
   ratingBadge: {
     width: 40,
     height: 40,
-    borderRadius: 8,
+    borderRadius: borderRadius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ratingText: { fontWeight: '700', fontSize: 16 },
+  ratingText: { ...typography.label, fontSize: 16 },
   breakdown: {
     borderTopWidth: 1,
     paddingHorizontal: spacing.md,

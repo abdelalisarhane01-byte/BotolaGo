@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { View, Image, Text, StyleSheet } from 'react-native';
+import { fontFamily } from '../core/theme';
 
 interface JerseyImageProps {
   jerseyUrl?: string;
@@ -168,6 +169,7 @@ const styles = StyleSheet.create({
   },
   initials: {
     color: '#FFFFFF',
+    fontFamily: fontFamily.bodyBold,
     fontWeight: '700',
     textAlign: 'center',
   },

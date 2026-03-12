@@ -23,7 +23,7 @@ import { RatingBadge } from '../../components/common/RatingBadge';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
 import { JerseyImage } from '../../components/JerseyImage';
 import { TEAM_JERSEYS } from '../../data/teamJerseys';
-import { typography, spacing, borderRadius } from '../../core/theme';
+import { typography, spacing, borderRadius, fontFamily } from '../../core/theme';
 import { useFantasyPlayers } from '../../hooks/useFantasyPlayers';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
@@ -867,7 +867,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     gap: spacing.xs,
   },
-  statusPillText: { fontSize: 12, fontWeight: '600' },
+  statusPillText: { ...typography.labelSmall, textTransform: 'none' },
 
   /* Stats bar */
   statsBar: {
@@ -881,9 +881,9 @@ const styles = StyleSheet.create({
   },
   statsBarCol: { flex: 1, alignItems: 'center' },
   statsBarColSmall: { justifyContent: 'center', alignItems: 'center' },
-  statsBarLabel: { fontSize: 10, fontWeight: '500', letterSpacing: 0.5, marginBottom: 2 },
-  statsBarValue: { fontSize: 14, fontWeight: '700' },
-  statsBarDivider: { width: 1, height: 32 },
+  statsBarLabel: { ...typography.overline, marginBottom: 2 },
+  statsBarValue: { ...typography.label, fontWeight: '700' },
+  statsBarDivider: { width: 1, height: spacing.xl },
   undoBtn: {
     width: 32,
     height: 32,
@@ -910,7 +910,7 @@ const styles = StyleSheet.create({
     minHeight: 36,
     justifyContent: 'center',
   },
-  actionBtnText: { fontSize: 11, fontWeight: '600' },
+  actionBtnText: { ...typography.labelSmall, fontSize: 11, textTransform: 'none' },
 
   /* Bench */
   benchContainer: {
@@ -920,10 +920,9 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   benchLabel: {
+    ...typography.labelSmall,
     fontSize: 11,
-    fontWeight: '600',
     letterSpacing: 0.8,
-    textTransform: 'uppercase',
     marginBottom: spacing.sm,
     paddingHorizontal: spacing.xs,
   },
@@ -955,8 +954,8 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
   },
-  benchNameText: { fontSize: 8, fontWeight: '700' },
-  benchPriceText: { fontSize: 7 },
+  benchNameText: { fontSize: 8, fontWeight: '700', fontFamily: fontFamily.bodySemiBold },
+  benchPriceText: { fontSize: 7, fontFamily: fontFamily.bodyRegular },
   benchEmptyCircle: {
     width: 36,
     height: 36,
@@ -989,7 +988,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  addPlayerText: { fontSize: 14, fontWeight: '600' },
+  addPlayerText: { ...typography.label },
   confirmBtn: {
     flex: 1,
     height: 46,
@@ -999,7 +998,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  confirmBtnText: { fontSize: 14, fontWeight: '600' },
+  confirmBtnText: { ...typography.label },
 
   /* Skeleton / Error */
   skeletonWrap: {
@@ -1067,13 +1066,13 @@ const styles = StyleSheet.create({
   dropdownBtn: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xs,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: borderRadius.sm,
     borderWidth: 1,
   },
-  dropdownBtnText: { fontSize: 12, fontWeight: '500' },
+  dropdownBtnText: { ...typography.caption, fontWeight: '500' },
   teamFilterScroll: {
     flexGrow: 0,
     paddingHorizontal: spacing.md,
@@ -1085,7 +1084,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.full,
     marginRight: spacing.xs,
   },
-  teamChipText: { fontSize: 11, fontWeight: '500' },
+  teamChipText: { ...typography.caption, fontSize: 11, fontWeight: '500' },
   pickerRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -1096,13 +1095,13 @@ const styles = StyleSheet.create({
   },
   pickerRowDisabled: { opacity: 0.4 },
   pickerInfo: { flex: 1, gap: 1 },
-  pickerName: { fontSize: 13, fontWeight: '600' },
-  pickerTeam: { fontSize: 10 },
-  posBadge: { paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3 },
-  posBadgeText: { fontSize: 9, fontWeight: '600', color: '#FFFFFF' },
-  pickerPrice: { fontSize: 12, fontWeight: '600', width: 44, textAlign: 'center' },
+  pickerName: { ...typography.label, fontSize: 13 },
+  pickerTeam: { ...typography.overline, textTransform: 'none', letterSpacing: 0 },
+  posBadge: { paddingHorizontal: spacing.xs, paddingVertical: 1, borderRadius: 3 },
+  posBadgeText: { fontSize: 9, fontWeight: '600', color: '#FFFFFF', fontFamily: fontFamily.bodySemiBold },
+  pickerPrice: { ...typography.labelSmall, textTransform: 'none', width: 44, textAlign: 'center' },
   ratingCell: { width: 36, alignItems: 'center' },
   maxTeamHint: { fontSize: 9, position: 'absolute', right: spacing.sm, bottom: 2 },
   emptyList: { padding: spacing.xl, alignItems: 'center' },
-  emptyListText: { fontSize: 14 },
+  emptyListText: { ...typography.bodySmall },
 });

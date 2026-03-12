@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { Header } from '../../components/common';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
-import { typography, spacing, borderRadius } from '../../core/theme';
+import { typography, spacing, borderRadius, fontFamily } from '../../core/theme';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_TEAMS } from '../../data/teams';
 import type { StatsStackParamList } from '../../core/StatsStack';
@@ -378,11 +378,11 @@ const styles = StyleSheet.create({
   },
   pitchAvatar: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: '#FFF' },
   pitchAvatarPlaceholder: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: '#FFF' },
-  pitchAvatarInitial: { color: '#FFF', fontWeight: '700', fontSize: 16 },
+  pitchAvatarInitial: { ...typography.label, fontSize: 16, color: '#FFF' },
   pitchRatingBadge: {
     position: 'absolute',
     top: 32,
-    right: 8,
+    right: spacing.sm,
     width: 22,
     height: 22,
     borderRadius: 11,
@@ -391,20 +391,22 @@ const styles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: '#FFF',
   },
-  pitchRatingText: { color: '#FFF', fontSize: 10, fontWeight: '700' },
+  pitchRatingText: { ...typography.overline, fontSize: 10, color: '#FFF' },
   pitchName: {
-    color: '#FFF',
+    ...typography.labelSmall,
     fontSize: 11,
-    fontWeight: '600',
-    marginTop: 4,
+    textTransform: 'none' as const,
+    color: '#FFF',
+    marginTop: spacing.xs,
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
   },
   pitchTeam: {
+    fontFamily: fontFamily.bodyMedium,
     color: 'rgba(255,255,255,0.8)',
     fontSize: 9,
-    fontWeight: '500',
+    fontWeight: '500' as const,
     textShadowColor: 'rgba(0,0,0,0.5)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 2,
@@ -430,12 +432,12 @@ const styles = StyleSheet.create({
   mentionRank: { ...typography.label, width: 28, textAlign: 'center' },
   mentionAvatar: { width: 32, height: 32, borderRadius: 16 },
   mentionAvatarPh: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  mentionInitial: { color: '#FFF', fontWeight: '700', fontSize: 12 },
+  mentionInitial: { ...typography.caption, fontWeight: '700' as const, color: '#FFF' },
   mentionInfo: { flex: 1, marginLeft: spacing.sm },
   mentionName: { ...typography.label, fontSize: 13 },
-  mentionMeta: { fontSize: 11 },
-  mentionBadge: { width: 34, height: 34, borderRadius: 6, alignItems: 'center', justifyContent: 'center' },
-  mentionRating: { color: '#FFF', fontWeight: '700', fontSize: 14 },
+  mentionMeta: { ...typography.caption, fontSize: 11 },
+  mentionBadge: { width: 34, height: 34, borderRadius: borderRadius.sm, alignItems: 'center', justifyContent: 'center' },
+  mentionRating: { ...typography.label, color: '#FFF' },
 
   bottomSpacer: { height: spacing.xxl },
 });

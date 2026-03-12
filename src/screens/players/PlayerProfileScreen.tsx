@@ -17,7 +17,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { useAuth } from '../../context/AuthContext';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
 import { TeamLogo } from '../../components/league/TeamLogo';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography } from '../../core/theme';
 import { usePlayerDetail, useFixtures } from '../../hooks/useFootballData';
 import { getRatingTier } from '../../services/ratingService';
 import { supabase } from '../../services/supabase';
@@ -197,7 +197,7 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
               style={st.headerBtn}
               accessibilityLabel={t('common.back', { defaultValue: 'Go back' })}
             >
-              <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+              <Ionicons name="chevron-back" size={24} color={colors.textWhite} />
             </Pressable>
             <View />
           </View>
@@ -241,7 +241,7 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
             onPress={refresh}
             accessibilityLabel={t('common.retry', { defaultValue: 'Retry' })}
           >
-            <Ionicons name="refresh" size={18} color="#FFFFFF" />
+            <Ionicons name="refresh" size={18} color={colors.textWhite} />
             <Text style={st.retryTxt}>
               {t('common.retry', { defaultValue: 'Retry' })}
             </Text>
@@ -279,19 +279,19 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
               style={st.headerBtn}
               accessibilityLabel={t('common.back', { defaultValue: 'Go back' })}
             >
-              <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+              <Ionicons name="chevron-back" size={24} color={colors.textWhite} />
             </Pressable>
             <Pressable
               style={st.headerBtn}
               accessibilityLabel={t('common.share', { defaultValue: 'Share' })}
             >
-              <Ionicons name="share-outline" size={22} color="#FFFFFF" />
+              <Ionicons name="share-outline" size={22} color={colors.textWhite} />
             </Pressable>
           </View>
 
           {/* Photo ring + team badge */}
           <View style={st.photoWrap}>
-            <View style={[st.photoRing, { borderColor: isDark ? colors.surface : '#FFFFFF' }]}>
+            <View style={[st.photoRing, { borderColor: isDark ? colors.surface : colors.textWhite }]}>
               <PlayerPhoto
                 imageUrl={player.imagePath || undefined}
                 playerName={`${player.firstName} ${player.lastName}`}
@@ -436,7 +436,7 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
                 }}
                 accessibilityLabel={t('player.addToSquad')}
               >
-                <Ionicons name="add-circle" size={20} color="#FFFFFF" />
+                <Ionicons name="add-circle" size={20} color={colors.textWhite} />
                 <Text style={st.addBtnTxt}>{t('player.addToSquad')}</Text>
               </Pressable>
             )}
@@ -463,7 +463,7 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
                         st.formCircle,
                         {
                           backgroundColor: ratingBg(e.rating),
-                          borderColor: isDark ? colors.surface : '#FFFFFF',
+                          borderColor: isDark ? colors.surface : colors.textWhite,
                         },
                       ]}
                     >
@@ -614,9 +614,9 @@ const st = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   headerBtn: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: spacing.xxl,
+    height: spacing.xxl,
+    borderRadius: spacing.lg,
     backgroundColor: 'rgba(255,255,255,0.2)',
     alignItems: 'center',
     justifyContent: 'center',
@@ -642,31 +642,28 @@ const st = StyleSheet.create({
     ...SHADOW_SM,
   },
   heroName: {
+    ...typography.headline,
     color: '#FFFFFF',
-    fontSize: 24,
-    fontWeight: '700',
     marginBottom: 2,
   },
   heroTeam: {
+    ...typography.bodySmall,
     color: '#93c5fd', // blue-300 — always on dark gradient
-    fontSize: 14,
     fontWeight: '500',
     marginBottom: spacing.sm,
   },
   pills: { flexDirection: 'row', gap: spacing.sm },
   pill: {
     backgroundColor: 'rgba(255,255,255,0.1)',
-    paddingHorizontal: 12,
+    paddingHorizontal: spacing.smd,
     paddingVertical: 5,
     borderRadius: borderRadius.full,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.2)',
   },
   pillTxt: {
+    ...typography.labelSmall,
     color: '#FFFFFF',
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'uppercase',
     letterSpacing: 0.5,
   },
 
@@ -687,10 +684,10 @@ const st = StyleSheet.create({
     ...SHADOW_SM,
   },
   keyStatCol: { flex: 1, alignItems: 'center', gap: spacing.xs },
-  keyStatLbl: { fontSize: 10, fontWeight: '500', letterSpacing: 0.5 },
-  keyStatNum: { fontSize: 20, fontWeight: '700' },
-  divider: { width: 1, height: 30 },
-  ratingChip: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: 6 },
+  keyStatLbl: { ...typography.overline, letterSpacing: 0.5 },
+  keyStatNum: { ...typography.headlineSmall },
+  divider: { width: 1, height: spacing.xl },
+  ratingChip: { paddingHorizontal: spacing.sm, paddingVertical: 2, borderRadius: borderRadius.sm },
 
   /* Card (shared) */
   card: {
@@ -707,25 +704,25 @@ const st = StyleSheet.create({
     borderBottomWidth: 1,
   },
   cardHdrLeft: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  cardHdrTitle: { fontSize: 16, fontWeight: '700' },
+  cardHdrTitle: { ...typography.label, fontSize: 16 },
   gwChip: {
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
     borderRadius: spacing.xs,
   },
-  gwChipTxt: { fontSize: 12, fontWeight: '600' },
+  gwChipTxt: { ...typography.labelSmall, textTransform: 'none' as const },
 
   /* Fantasy grid */
   fantasyGrid: { flexDirection: 'row', padding: spacing.md },
   fStat: { flex: 1, alignItems: 'center' },
-  fStatLbl: { fontSize: 12, marginBottom: spacing.xs },
-  fStatVal: { fontSize: 16, fontWeight: '700' },
+  fStatLbl: { ...typography.caption, marginBottom: spacing.xs },
+  fStatVal: { ...typography.label, fontSize: 16 },
   addBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    height: 48,
+    height: spacing.xxl,
     borderRadius: borderRadius.sm,
     marginHorizontal: spacing.md,
     marginBottom: spacing.md,
@@ -734,49 +731,49 @@ const st = StyleSheet.create({
     shadowRadius: 8,
     elevation: 4,
   },
-  addBtnTxt: { color: '#FFFFFF', fontSize: 15, fontWeight: '600' },
+  addBtnTxt: { ...typography.label, color: '#FFFFFF', fontSize: 15 },
 
   /* Section */
   secTitle: {
+    ...typography.label,
     fontSize: 16,
-    fontWeight: '700',
     marginBottom: spacing.sm,
     paddingHorizontal: 2,
   },
-  emptyTxt: { fontSize: 13, paddingVertical: spacing.sm },
+  emptyTxt: { ...typography.bodySmall, fontSize: 13, paddingVertical: spacing.sm },
 
   /* Horizontal scrolls */
-  hScroll: { gap: 10, paddingHorizontal: 2, paddingBottom: spacing.sm },
+  hScroll: { gap: spacing.smd, paddingHorizontal: 2, paddingBottom: spacing.sm },
 
   /* Form guide */
-  formItem: { alignItems: 'center', gap: spacing.xs, minWidth: 50 },
-  formGw: { fontSize: 10, fontWeight: '500', textTransform: 'uppercase' },
+  formItem: { alignItems: 'center', gap: spacing.xs, minWidth: spacing.xxl },
+  formGw: { ...typography.overline, textTransform: 'uppercase' },
   formCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: spacing.xxl,
+    height: spacing.xxl,
+    borderRadius: spacing.lg,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
     ...SHADOW_SM,
   },
-  formVal: { color: '#FFFFFF', fontSize: 13, fontWeight: '700' },
+  formVal: { ...typography.label, color: '#FFFFFF', fontSize: 13 },
 
   /* Fixture cards */
   fixCard: {
     minWidth: 100,
-    padding: 12,
+    padding: spacing.smd,
     borderRadius: borderRadius.md,
     borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
   },
-  fixGw: { fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
+  fixGw: { ...typography.overline, fontWeight: '700', textTransform: 'uppercase' },
   fixRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  fixOpp: { fontSize: 14, fontWeight: '700' },
-  haBadge: { paddingHorizontal: 4, paddingVertical: 1, borderRadius: 3 },
-  haTxt: { fontSize: 10 },
+  fixOpp: { ...typography.label },
+  haBadge: { paddingHorizontal: spacing.xs, paddingVertical: 1, borderRadius: 3 },
+  haTxt: { ...typography.overline },
   fdrBar: { width: '100%', height: 4, borderRadius: 2 },
   fdrFill: { height: 4, borderRadius: 2 },
 
@@ -786,13 +783,13 @@ const st = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: spacing.md,
-    paddingVertical: 14,
+    paddingVertical: spacing.md,
     borderBottomWidth: 1,
   },
-  statRowRight: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  cardRect: { width: 12, height: 16, borderRadius: 2 },
-  statLabel: { fontSize: 14, fontWeight: '500' },
-  statVal: { fontSize: 14, fontWeight: '700' },
+  statRowRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  cardRect: { width: spacing.smd, height: spacing.md, borderRadius: 2 },
+  statLabel: { ...typography.bodySmall, fontWeight: '500' },
+  statVal: { ...typography.label },
 
   /* Error / centered */
   centered: {
@@ -802,14 +799,14 @@ const st = StyleSheet.create({
     padding: spacing.xl,
     gap: spacing.md,
   },
-  errorTxt: { fontSize: 14, textAlign: 'center' },
+  errorTxt: { ...typography.bodySmall, textAlign: 'center' },
   retryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
     paddingHorizontal: spacing.lg,
-    paddingVertical: 10,
+    paddingVertical: spacing.smd,
     borderRadius: borderRadius.sm,
   },
-  retryTxt: { color: '#FFFFFF', fontSize: 14, fontWeight: '600' },
+  retryTxt: { ...typography.label, color: '#FFFFFF' },
 });

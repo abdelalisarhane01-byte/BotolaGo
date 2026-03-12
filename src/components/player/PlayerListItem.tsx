@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, Pressable } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, typography } from '../../core/theme';
 import { TeamLogo } from '../league/TeamLogo';
 import { RatingBadge } from '../common/RatingBadge';
 import { PlayerPhoto } from './PlayerPhoto';
@@ -43,7 +43,7 @@ export function PlayerListItem({ player, onPress }: Props) {
       </View>
 
       <RatingBadge rating={player.rating} size="sm" />
-      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} style={{ marginLeft: 6 }} />
+      <Ionicons name="chevron-forward" size={18} color={colors.textSecondary} style={{ marginLeft: spacing.sm }} />
     </Pressable>
   );
 }
@@ -64,20 +64,18 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: 14,
-    fontWeight: '400',
+    ...typography.bodySmall,
   },
   lastName: {
-    fontWeight: '700',
+    fontWeight: '700' as const,
   },
   metaRow: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xs,
-    marginTop: 2,
+    marginTop: spacing.xs,
   },
   meta: {
-    fontSize: 11,
-    fontWeight: '400',
+    ...typography.caption,
   },
 });

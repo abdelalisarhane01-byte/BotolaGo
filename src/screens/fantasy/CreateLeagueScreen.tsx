@@ -15,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_SEASON_ID } from '../../config/env';
@@ -169,7 +169,7 @@ export function CreateLeagueScreen({ navigation }: Props) {
             onPress={handleShareCode}
             accessibilityLabel={t('leagues.shareCode')}
           >
-            <Ionicons name="share-outline" size={20} color="#fff" />
+            <Ionicons name="share-outline" size={20} color={colors.textWhite} />
             <Text style={styles.shareBtnText}>{t('leagues.shareCode')}</Text>
           </Pressable>
         </View>
@@ -354,11 +354,11 @@ export function CreateLeagueScreen({ navigation }: Props) {
           accessibilityLabel={t('leagues.nextStep')}
         >
           {creating ? (
-            <ActivityIndicator size="small" color="#fff" />
+            <ActivityIndicator size="small" color={colors.textWhite} />
           ) : (
             <>
               <Text style={styles.primaryBtnText}>{t('leagues.nextStep')}</Text>
-              <Ionicons name="arrow-forward" size={18} color="#fff" />
+              <Ionicons name="arrow-forward" size={18} color={colors.textWhite} />
             </>
           )}
         </Pressable>
@@ -385,14 +385,16 @@ const styles = StyleSheet.create({
     width: 60,
   },
   headerTitle: {
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
     textAlign: 'center',
     flex: 1,
   },
   cancelText: {
-    fontSize: 14,
+    ...typography.bodySmall,
     fontWeight: '500',
+    fontFamily: fontFamily.bodyMedium,
   },
 
   /* Progress — Stitch: 3 dots, active = wider pill */
@@ -420,7 +422,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.lg,
   },
   sectionTitle: {
-    fontSize: 18,
+    ...typography.score,
+    fontFamily: fontFamily.displayBold,
     fontWeight: '700',
     marginBottom: spacing.md,
     paddingHorizontal: spacing.xs,
@@ -433,20 +436,21 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   fieldLabel: {
-    fontSize: 14,
+    ...typography.label,
     fontWeight: '500',
+    fontFamily: fontFamily.bodyMedium,
     marginBottom: spacing.sm,
   },
   inputWrap: {
     position: 'relative' as const,
   },
   input: {
-    height: 48,
+    height: spacing.xxl,
     borderRadius: borderRadius.sm,
     borderWidth: 1,
     paddingHorizontal: spacing.md,
     paddingRight: 40,
-    fontSize: 14,
+    ...typography.bodySmall,
   },
   inputIcon: {
     position: 'absolute' as const,
@@ -480,12 +484,14 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   typeTitle: {
-    fontSize: 15,
+    ...typography.body,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
+    fontSize: 15,
   },
   typeDesc: {
+    ...typography.bodySmall,
     fontSize: 13,
-    lineHeight: 18,
   },
   radio: {
     width: 20,
@@ -512,7 +518,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   selectValue: {
-    fontSize: 14,
+    ...typography.bodySmall,
   },
 
   /* Footer — Stitch: fixed bottom, full-width primary button */
@@ -529,9 +535,11 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   primaryBtnText: {
-    fontSize: 15,
+    ...typography.body,
     fontWeight: '700',
-    color: '#fff',
+    fontFamily: fontFamily.bodySemiBold,
+    fontSize: 15,
+    color: '#FFFFFF',
   },
 
   /* Success */
@@ -543,18 +551,17 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
   },
   successTitle: {
-    fontSize: 20,
-    fontWeight: '700',
+    ...typography.headlineSmall,
     marginTop: spacing.sm,
   },
   codeDisplay: {
+    ...typography.headlineLarge,
     fontSize: 32,
-    fontWeight: '700',
     letterSpacing: 4,
     marginVertical: spacing.sm,
   },
   shareHint: {
-    fontSize: 14,
+    ...typography.bodySmall,
     textAlign: 'center',
     marginBottom: spacing.md,
   },
@@ -567,8 +574,7 @@ const styles = StyleSheet.create({
     borderRadius: borderRadius.sm,
   },
   shareBtnText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#fff',
+    ...typography.label,
+    color: '#FFFFFF',
   },
 });

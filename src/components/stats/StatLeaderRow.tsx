@@ -34,7 +34,7 @@ export function StatLeaderRow({ rank, leader, label, onPress }: Props) {
         <Text style={[styles.team, { color: colors.textSecondary }]} numberOfLines={1}>{leader.team.shortName}</Text>
       </View>
       <View style={[styles.valueBadge, { backgroundColor: colors.scoreBadge }]}>
-        <Text style={styles.valueText}>{leader.value}</Text>
+        <Text style={[styles.valueText, { color: colors.textWhite }]}>{leader.value}</Text>
       </View>
       {label && <Text style={[styles.label, { color: colors.textSecondary }]}>{label}</Text>}
       <Ionicons name="chevron-forward" size={16} color={colors.border} />
@@ -76,7 +76,6 @@ const styles = StyleSheet.create({
   },
   valueText: {
     ...typography.score,
-    color: '#FFFFFF',
     fontSize: 14,
   },
   label: {

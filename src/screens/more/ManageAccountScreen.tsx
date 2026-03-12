@@ -67,7 +67,7 @@ function AccountSection({
         />
       </Pressable>
       {expanded && children && (
-        <View style={styles.expandedContent}>{children}</View>
+        <View style={[styles.expandedContent, { borderTopColor: colors.border }]}>{children}</View>
       )}
     </View>
   );
@@ -210,9 +210,9 @@ export function ManageAccountScreen({ navigation }: Props) {
             disabled={savingName}
           >
             {savingName ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.textWhite} />
             ) : (
-              <Text style={styles.saveButtonText}>{t('common.save')}</Text>
+              <Text style={[styles.saveButtonText, { color: colors.textWhite }]}>{t('common.save')}</Text>
             )}
           </Pressable>
         </AccountSection>
@@ -253,9 +253,9 @@ export function ManageAccountScreen({ navigation }: Props) {
             disabled={savingEmail}
           >
             {savingEmail ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.textWhite} />
             ) : (
-              <Text style={styles.saveButtonText}>{t('common.save')}</Text>
+              <Text style={[styles.saveButtonText, { color: colors.textWhite }]}>{t('common.save')}</Text>
             )}
           </Pressable>
         </AccountSection>
@@ -331,9 +331,9 @@ export function ManageAccountScreen({ navigation }: Props) {
             disabled={savingPassword}
           >
             {savingPassword ? (
-              <ActivityIndicator size="small" color="#FFFFFF" />
+              <ActivityIndicator size="small" color={colors.textWhite} />
             ) : (
-              <Text style={styles.saveButtonText}>{t('common.save')}</Text>
+              <Text style={[styles.saveButtonText, { color: colors.textWhite }]}>{t('common.save')}</Text>
             )}
           </Pressable>
         </AccountSection>
@@ -396,7 +396,6 @@ const styles = StyleSheet.create({
     marginTop: spacing.md,
     paddingTop: spacing.md,
     borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: '#E0E0E0',
   },
   inputLabel: {
     ...typography.label,
@@ -422,7 +421,6 @@ const styles = StyleSheet.create({
   saveButtonText: {
     ...typography.label,
     fontSize: 15,
-    color: '#FFFFFF',
   },
   validationHint: {
     ...typography.bodySmall,

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, typography, fontFamily } from '../../core/theme';
 import { TeamLogo } from './TeamLogo';
 import type { Standing } from '../../data/mockData';
 
@@ -64,14 +64,11 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   headerText: {
-    fontSize: 11,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    ...typography.labelSmall,
   },
   pos: {
     width: 28,
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
     textAlign: 'center',
   },
   movementCol: {
@@ -88,16 +85,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   clubName: {
-    fontSize: 13,
+    ...typography.bodySmall,
+    fontFamily: fontFamily.bodySemiBold,
     fontWeight: '600',
   },
   stat: {
     width: 34,
-    fontSize: 13,
-    fontWeight: '400',
+    ...typography.bodySmall,
     textAlign: 'center',
   },
   pts: {
     fontWeight: '700',
+    fontFamily: fontFamily.bodyBold,
   },
 });

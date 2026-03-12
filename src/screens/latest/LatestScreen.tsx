@@ -20,7 +20,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { TeamLogo } from '../../components/league/TeamLogo';
 import { PlayerPhoto } from '../../components/player/PlayerPhoto';
 import { useLatestFeed } from '../../hooks/useLatestFeed';
@@ -30,8 +30,8 @@ import type { LatestStackParamList } from '../../core/LatestStack';
 
 type Props = NativeStackScreenProps<LatestStackParamList, 'LatestHome'>;
 
-const H_PAD = 16;
-const GRID_GAP = 12;
+const H_PAD = spacing.md;
+const GRID_GAP = spacing.smd;
 
 /* ══════════════════════════════════════════════════════════════════════════════
    MOVEMENT INDICATOR — ▲ ▼ • (FPL Tables 91350 style)
@@ -384,39 +384,39 @@ const $ = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 10,
+    paddingVertical: spacing.smd,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    gap: 8,
+    gap: spacing.sm,
   },
   brandBox: {
     width: 26,
     height: 26,
-    borderRadius: 6,
+    borderRadius: borderRadius.sm,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  brandLetter: { fontSize: 15, fontWeight: '800' },
-  brandTitle: { fontSize: 17, fontWeight: '800', letterSpacing: 0.5 },
+  brandLetter: { ...typography.body, fontFamily: fontFamily.displayExtraBold, fontWeight: '800' },
+  brandTitle: { ...typography.body, fontFamily: fontFamily.displayExtraBold, fontWeight: '800', fontSize: 17, letterSpacing: 0.5 },
 
   /* ── Hero ── */
-  heroWrap: { paddingHorizontal: H_PAD, paddingTop: 14, paddingBottom: 4, gap: 6 },
+  heroWrap: { paddingHorizontal: H_PAD, paddingTop: spacing.md, paddingBottom: spacing.xs, gap: spacing.sm },
   heroImg: {
     width: '100%',
     height: 200,
     borderRadius: borderRadius.sm,
     overflow: 'hidden',
   },
-  heroCat: { fontSize: 13, fontWeight: '700', marginTop: 4 },
-  heroTitle: { fontSize: 22, fontWeight: '800', lineHeight: 27 },
-  heroSub: { fontSize: 14, lineHeight: 20 },
+  heroCat: { ...typography.bodySmall, fontFamily: fontFamily.bodyBold, fontWeight: '700', fontSize: 13, marginTop: spacing.xs },
+  heroTitle: { ...typography.headline, fontFamily: fontFamily.displayExtraBold, fontWeight: '800', fontSize: 22, lineHeight: 27 },
+  heroSub: { ...typography.bodySmall },
 
   /* ── Grid ── */
   gridRow: {
     flexDirection: 'row',
     paddingHorizontal: H_PAD,
     gap: GRID_GAP,
-    paddingTop: 14,
-    paddingBottom: 4,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.xs,
   },
   gridCard: { flex: 1 },
   gridImg: {
@@ -424,91 +424,91 @@ const $ = StyleSheet.create({
     height: 100,
     borderRadius: borderRadius.sm,
     overflow: 'hidden',
-    marginBottom: 6,
+    marginBottom: spacing.sm,
   },
-  gridCat: { fontSize: 12, fontWeight: '700', marginBottom: 2 },
-  gridTitle: { fontSize: 14, fontWeight: '700', lineHeight: 19 },
+  gridCat: { ...typography.caption, fontFamily: fontFamily.bodyBold, fontWeight: '700', marginBottom: 2 },
+  gridTitle: { ...typography.label, fontFamily: fontFamily.bodyBold, fontWeight: '700', lineHeight: 19 },
 
   /* ── Article list rows ── */
-  listWrap: { paddingHorizontal: H_PAD, paddingTop: 4, borderTopWidth: StyleSheet.hairlineWidth },
+  listWrap: { paddingHorizontal: H_PAD, paddingTop: spacing.xs, borderTopWidth: StyleSheet.hairlineWidth },
   listRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 12,
-    paddingVertical: 13,
+    gap: spacing.smd,
+    paddingVertical: spacing.smd,
   },
-  listText: { flex: 1, fontSize: 14, fontWeight: '500', lineHeight: 20 },
+  listText: { flex: 1, ...typography.bodySmall, fontFamily: fontFamily.bodyMedium, fontWeight: '500' },
 
   /* ── Thick divider between sections ── */
-  thickDivider: { height: 8, marginTop: 6 },
+  thickDivider: { height: spacing.sm, marginTop: spacing.sm },
 
   /* ── Shared section ── */
-  section: { paddingHorizontal: H_PAD, paddingTop: 14 },
+  section: { paddingHorizontal: H_PAD, paddingTop: spacing.md },
   sectionHead: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: spacing.smd,
   },
-  sectionTitle: { fontSize: 18, fontWeight: '800' },
-  sectionLink: { fontSize: 14, fontWeight: '600' },
+  sectionTitle: { ...typography.score, fontFamily: fontFamily.displayExtraBold, fontWeight: '800' },
+  sectionLink: { ...typography.label },
 
   /* ── Fixtures ── */
   fxRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 11,
-    gap: 8,
+    paddingVertical: spacing.smd,
+    gap: spacing.sm,
   },
-  fxName: { flex: 1, fontSize: 14, fontWeight: '600' },
+  fxName: { flex: 1, ...typography.label },
   fxTime: {
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 4,
+    paddingHorizontal: spacing.smd,
+    paddingVertical: spacing.xs,
+    borderRadius: spacing.xs,
     borderWidth: 1,
     minWidth: 56,
     alignItems: 'center',
   },
-  fxTimeText: { fontSize: 13, fontWeight: '700' },
+  fxTimeText: { ...typography.bodySmall, fontFamily: fontFamily.bodyBold, fontWeight: '700', fontSize: 13 },
 
   /* ── League table ── */
   tHead: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 8,
+    paddingVertical: spacing.sm,
     borderBottomWidth: 1,
   },
-  th: { fontSize: 11, fontWeight: '600' },
+  th: { ...typography.caption, fontFamily: fontFamily.bodySemiBold, fontWeight: '600' },
   thPos: { width: 36, textAlign: 'center' },
   thNum: { width: 32, textAlign: 'center' },
   thPts: { width: 36, textAlign: 'center', fontWeight: '700' },
   tRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingVertical: 9,
+    paddingVertical: spacing.sm,
   },
   tPosCell: {
     width: 36,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 3,
+    gap: spacing.xs,
   },
-  tPosNum: { fontSize: 13, fontWeight: '700' },
-  tClub: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 8, paddingLeft: 4 },
-  tClubName: { fontSize: 13, fontWeight: '500' },
-  tNum: { width: 32, textAlign: 'center', fontSize: 13 },
-  tPts: { width: 36, textAlign: 'center', fontSize: 13, fontWeight: '800' },
+  tPosNum: { ...typography.bodySmall, fontFamily: fontFamily.bodyBold, fontWeight: '700', fontSize: 13 },
+  tClub: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.xs },
+  tClubName: { ...typography.bodySmall, fontFamily: fontFamily.bodyMedium, fontWeight: '500', fontSize: 13 },
+  tNum: { width: 32, textAlign: 'center', ...typography.bodySmall, fontSize: 13 },
+  tPts: { width: 36, textAlign: 'center', ...typography.bodySmall, fontFamily: fontFamily.displayExtraBold, fontWeight: '800', fontSize: 13 },
 
   /* ── Top Rated ── */
-  topWrap: { paddingTop: 14, gap: 10 },
-  topScroll: { paddingHorizontal: H_PAD, gap: 10, paddingBottom: 4 },
+  topWrap: { paddingTop: spacing.md, gap: spacing.smd },
+  topScroll: { paddingHorizontal: H_PAD, gap: spacing.smd, paddingBottom: spacing.xs },
   topCard: {
     width: 92,
     borderRadius: borderRadius.sm,
-    padding: 10,
+    padding: spacing.smd,
     alignItems: 'center',
-    gap: 5,
+    gap: spacing.xs,
     borderWidth: 1,
   },
   topPhotoWrap: { position: 'relative' },
@@ -516,14 +516,14 @@ const $ = StyleSheet.create({
     position: 'absolute',
     bottom: -2,
     right: -2,
-    paddingHorizontal: 5,
+    paddingHorizontal: spacing.xs,
     paddingVertical: 1,
     borderRadius: borderRadius.full,
     borderWidth: 2,
   },
-  topBadgeNum: { fontSize: 10, fontWeight: '700' },
-  topName: { fontSize: 11, fontWeight: '700', textAlign: 'center' },
-  topTeam: { fontSize: 10, textAlign: 'center' },
+  topBadgeNum: { ...typography.overline, fontFamily: fontFamily.bodyBold, fontWeight: '700', textTransform: 'none', letterSpacing: 0 },
+  topName: { ...typography.caption, fontFamily: fontFamily.bodyBold, fontWeight: '700', fontSize: 11, textAlign: 'center' },
+  topTeam: { ...typography.overline, textAlign: 'center', textTransform: 'none', letterSpacing: 0 },
 
   /* ── Error state ── */
   errorWrap: {
@@ -533,10 +533,10 @@ const $ = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xxl,
   },
-  errorTitle: { fontSize: 18, fontWeight: '700', marginTop: spacing.sm },
-  errorDesc: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  errorTitle: { ...typography.score, marginTop: spacing.sm },
+  errorDesc: { ...typography.bodySmall, textAlign: 'center' },
   retryBtn: {
-    paddingVertical: 12,
+    paddingVertical: spacing.smd,
     paddingHorizontal: spacing.lg,
     borderRadius: borderRadius.sm,
     marginTop: spacing.md,
@@ -544,9 +544,9 @@ const $ = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  retryText: { fontSize: 15, fontWeight: '700' },
+  retryText: { ...typography.body, fontFamily: fontFamily.bodyBold, fontWeight: '700' },
 
   /* ── Misc ── */
   hairline: { height: StyleSheet.hairlineWidth },
-  emptyText: { fontSize: 13, textAlign: 'center', paddingVertical: H_PAD },
+  emptyText: { ...typography.bodySmall, fontSize: 13, textAlign: 'center', paddingVertical: H_PAD },
 });

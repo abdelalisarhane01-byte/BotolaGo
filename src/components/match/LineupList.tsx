@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, typography } from '../../core/theme';
 import { RatingBadge } from '../common/RatingBadge';
 import { PlayerPhoto } from '../player/PlayerPhoto';
 import type { PlayerLineup } from '../../data/mockMatchData';
@@ -84,14 +84,11 @@ const styles = StyleSheet.create({
     padding: spacing.md,
   },
   teamHeader: {
-    fontSize: 20,
-    fontWeight: '700',
+    ...typography.headlineSmall,
     marginBottom: spacing.md,
   },
   positionHeader: {
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    ...typography.labelSmall,
     marginTop: spacing.md,
     marginBottom: spacing.sm,
   },
@@ -107,12 +104,11 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   name: {
-    fontSize: 14,
-    fontWeight: '600',
+    ...typography.label,
   },
   nationality: {
+    ...typography.caption,
     fontSize: 11,
-    fontWeight: '400',
   },
   badges: {
     flexDirection: 'row',
@@ -132,9 +128,9 @@ const styles = StyleSheet.create({
   subBadge: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 2,
+    gap: spacing.xs / 2,
   },
   subMin: {
-    fontSize: 10,
+    ...typography.overline,
   },
 });

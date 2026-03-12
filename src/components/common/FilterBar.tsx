@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Pressable, StyleSheet, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing } from '../../core/theme';
+import { spacing, borderRadius, typography } from '../../core/theme';
 
 export interface FilterOption<T extends string = string> {
   key: T;
@@ -83,9 +83,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   label: {
-    fontSize: 12,
-    fontWeight: '600',
-    textTransform: 'uppercase',
+    ...typography.labelSmall,
     marginBottom: spacing.xs,
   },
   options: {
@@ -96,11 +94,11 @@ const styles = StyleSheet.create({
   option: {
     paddingVertical: spacing.xs,
     paddingHorizontal: spacing.md,
-    borderRadius: 8,
+    borderRadius: borderRadius.sm,
   },
   optionText: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
+    textTransform: 'none',
   },
   row: {
     flexDirection: 'row',
@@ -123,7 +121,7 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   resetText: {
-    fontSize: 12,
-    fontWeight: '600',
+    ...typography.labelSmall,
+    textTransform: 'none',
   },
 });

@@ -15,7 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
 import { SkeletonLoader } from '../../components/common/SkeletonLoader';
 import { EmptyState } from '../../components/common/EmptyState';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography, fontFamily } from '../../core/theme';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { BOTOLA_SEASON_ID } from '../../config/env';
@@ -213,8 +213,8 @@ export function ChipsScreen({ navigation }: Props) {
           <View style={styles.backBtn} />
         </View>
         <View style={styles.loadingContainer}>
-          <SkeletonLoader width="100%" height={100} radius={6} />
-          <SkeletonLoader width="100%" height={100} radius={6} style={{ marginTop: 8 }} />
+          <SkeletonLoader width="100%" height={100} radius={borderRadius.sm} />
+          <SkeletonLoader width="100%" height={100} radius={borderRadius.sm} style={{ marginTop: spacing.sm }} />
         </View>
       </SafeAreaView>
     );
@@ -321,8 +321,8 @@ export function ChipsScreen({ navigation }: Props) {
                           isActive
                             ? { backgroundColor: 'transparent', borderWidth: 1, borderColor: chip.color }
                             : isExhausted
-                            ? { backgroundColor: '#9E9E9E' }
-                            : { backgroundColor: '#10B981' },
+                            ? { backgroundColor: colors.textSecondary }
+                            : { backgroundColor: colors.success },
                         ]}
                         onPress={() => handleChipAction(chip.type)}
                         disabled={isExhausted && !isActive}
@@ -365,7 +365,7 @@ const styles = StyleSheet.create({
     height: 44,
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 4,
+    paddingHorizontal: spacing.xs,
     borderBottomWidth: 1,
   },
   backBtn: {
@@ -376,54 +376,58 @@ const styles = StyleSheet.create({
   },
   headerTitle: {
     flex: 1,
-    fontSize: 16,
+    ...typography.body,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
     textAlign: 'center',
   },
 
   /* Loading */
   loadingContainer: {
-    padding: 12,
+    padding: spacing.smd,
   },
 
   scrollContent: {
-    padding: 12,
-    paddingBottom: 32,
+    padding: spacing.smd,
+    paddingBottom: spacing.xl,
   },
 
   /* 2×2 Grid */
   chipGrid: {
-    gap: 8,
+    gap: spacing.sm,
   },
   chipRow: {
     flexDirection: 'row',
-    gap: 8,
+    gap: spacing.sm,
   },
   chipCard: {
     flex: 1,
-    borderRadius: 8,
+    borderRadius: borderRadius.sm,
     borderWidth: 1,
-    padding: 10,
+    padding: spacing.smd,
     minHeight: 100,
     justifyContent: 'space-between',
   },
   chipNameRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xs,
   },
   chipIcon: {
     fontSize: 16,
   },
   chipName: {
-    fontSize: 13,
+    ...typography.bodySmall,
     fontWeight: '700',
+    fontFamily: fontFamily.displayBold,
+    fontSize: 13,
     flex: 1,
   },
   chipDesc: {
-    fontSize: 10,
-    lineHeight: 14,
-    marginTop: 4,
+    ...typography.overline,
+    textTransform: 'none',
+    letterSpacing: 0,
+    marginTop: spacing.xs,
   },
 
   /* Usage dots + action */
@@ -431,36 +435,41 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginTop: 6,
+    marginTop: spacing.xs + 2,
   },
   usageDots: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
+    gap: spacing.xs,
   },
   usageDot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
+    width: spacing.sm,
+    height: spacing.sm,
+    borderRadius: spacing.xs,
   },
   chipActionBtn: {
-    paddingVertical: 4,
-    paddingHorizontal: 10,
-    borderRadius: 4,
+    paddingVertical: spacing.xs,
+    paddingHorizontal: spacing.smd,
+    borderRadius: spacing.xs,
     minHeight: 26,
     justifyContent: 'center',
     alignItems: 'center',
   },
   chipActionText: {
-    fontSize: 10,
+    ...typography.overline,
     fontWeight: '600',
+    fontFamily: fontFamily.bodySemiBold,
     color: '#FFFFFF',
+    letterSpacing: 0,
+    textTransform: 'none',
   },
 
   /* Bottom text */
   bottomText: {
-    fontSize: 10,
+    ...typography.overline,
     textAlign: 'center',
-    marginTop: 12,
+    marginTop: spacing.smd,
+    textTransform: 'none',
+    letterSpacing: 0,
   },
 });
