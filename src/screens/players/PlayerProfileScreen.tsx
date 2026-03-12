@@ -6,8 +6,8 @@ import {
   StyleSheet,
   Pressable,
   RefreshControl,
-  Alert,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
@@ -424,7 +424,7 @@ export function PlayerProfileScreen({ navigation, route }: Props) {
                 style={[st.addBtn, { backgroundColor: colors.primary, shadowColor: colors.primary }]}
                 onPress={() => {
                   if (!user) {
-                    Alert.alert(
+                    crossPlatformAlert(
                       t('common.error'),
                       t('player.signInRequired', {
                         defaultValue: 'Sign in to manage your squad',

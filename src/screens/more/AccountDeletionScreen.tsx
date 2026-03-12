@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, ScrollView, StyleSheet, Alert } from 'react-native';
+import { View, Text, ScrollView, StyleSheet } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -30,7 +31,7 @@ export function AccountDeletionScreen({ navigation }: Props) {
       setConfirmed(true);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to delete account';
-      Alert.alert(t('common.error') || 'Error', msg);
+      crossPlatformAlert(t('common.error') || 'Error', msg);
     } finally {
       setDeleting(false);
     }

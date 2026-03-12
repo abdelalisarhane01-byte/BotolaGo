@@ -9,8 +9,8 @@ import {
   Platform,
   ScrollView,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
@@ -138,10 +138,10 @@ export function LoginScreen({ navigation }: Props) {
             </Pressable>
           </View>
           <View style={styles.socialRow}>
-            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.facebook') }))}>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => crossPlatformAlert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.facebook') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
             </Pressable>
-            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.x') }))}>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => crossPlatformAlert(t('common.comingSoon'), t('auth.loginComingSoon', { provider: t('auth.x') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.x')}</Text>
             </Pressable>
           </View>
@@ -171,10 +171,10 @@ export function LoginScreen({ navigation }: Props) {
           <Pressable
             onPress={() => {
               if (!email.trim()) {
-                Alert.alert(t('auth.resetPassword'), t('auth.enterEmailFirst'));
+                crossPlatformAlert(t('auth.resetPassword'), t('auth.enterEmailFirst'));
                 return;
               }
-              Alert.alert(
+              crossPlatformAlert(
                 t('auth.resetPassword'),
                 t('auth.resetPasswordMessage', { email: email.trim() }),
                 [
@@ -185,9 +185,9 @@ export function LoginScreen({ navigation }: Props) {
                       try {
                         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim());
                         if (resetError) throw resetError;
-                        Alert.alert(t('auth.emailSent'), t('auth.checkInbox'));
+                        crossPlatformAlert(t('auth.emailSent'), t('auth.checkInbox'));
                       } catch (e: any) {
-                        Alert.alert(t('common.error'), e?.message || 'Failed to send reset email. Please try again.');
+                        crossPlatformAlert(t('common.error'), e?.message || 'Failed to send reset email. Please try again.');
                       }
                     },
                   },

@@ -7,10 +7,10 @@ import {
   StyleSheet,
   Pressable,
   Modal,
-  Alert,
   RefreshControl,
   TextInput,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -232,7 +232,7 @@ export function TransferScreen({ navigation }: Props) {
       const isFree = transfersMadeThisGW < freeTransfers;
       const cost = isFree ? 0 : TRANSFER_POINT_COST;
 
-      Alert.alert(
+      crossPlatformAlert(
         t('transfer.confirmTransfers'),
         `${t('transfer.playerOut')}: ${selectedOut.firstName} ${selectedOut.lastName}\n${t('transfer.playerIn')}: ${playerIn.firstName} ${playerIn.lastName}\n\n${t('transfer.cost')}: ${isFree ? t('transfer.free') : `${cost} ${t('common.pts')}`}`,
         [
@@ -276,7 +276,7 @@ export function TransferScreen({ navigation }: Props) {
                 setShowReplacementModal(false);
                 setSelectedOut(null);
               } catch (e: any) {
-                Alert.alert(t('common.error'), e?.message || 'Failed to make transfer');
+                crossPlatformAlert(t('common.error'), e?.message || 'Failed to make transfer');
               }
             },
           },
@@ -287,7 +287,7 @@ export function TransferScreen({ navigation }: Props) {
   );
 
   const handleReset = useCallback(() => {
-    Alert.alert(
+    crossPlatformAlert(
       t('transfer.resetTransfers'),
       t('transfer.resetConfirm'),
       [
@@ -695,7 +695,7 @@ export function TransferScreen({ navigation }: Props) {
           ]}
           disabled={pendingTransfers.length === 0}
           onPress={() => {
-            Alert.alert(
+            crossPlatformAlert(
               t('transfer.confirmTransfers'),
               pendingCost > 0
                 ? `${t('common.confirm')} (-${pendingCost} ${t('common.pts')})`

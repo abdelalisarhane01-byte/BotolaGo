@@ -9,8 +9,8 @@ import {
   KeyboardAvoidingView,
   Platform,
   ActivityIndicator,
-  Alert,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -129,10 +129,10 @@ export function CreatePasswordScreen({ navigation }: Props) {
             </Pressable>
           </View>
           <View style={styles.socialRow}>
-            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.facebook') }))}>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => crossPlatformAlert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.facebook') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.facebook')}</Text>
             </Pressable>
-            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => Alert.alert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.x') }))}>
+            <Pressable style={[styles.socialBtn, { borderColor: colors.border }]} onPress={() => crossPlatformAlert(t('common.comingSoon'), t('auth.signUpComingSoon', { provider: t('auth.x') }))}>
               <Text style={[styles.socialText, { color: colors.text }]}>{t('auth.x')}</Text>
             </Pressable>
           </View>

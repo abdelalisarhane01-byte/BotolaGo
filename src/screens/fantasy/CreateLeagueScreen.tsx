@@ -6,10 +6,10 @@ import {
   StyleSheet,
   Pressable,
   TextInput,
-  Alert,
   Share,
   ActivityIndicator,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -52,7 +52,7 @@ export function CreateLeagueScreen({ navigation }: Props) {
   /* ── Gameweek picker via Alert ── */
 
   const handleGWSelect = useCallback(() => {
-    Alert.alert(t('leagues.startGameweek'), undefined, [
+    crossPlatformAlert(t('leagues.startGameweek'), undefined, [
       ...GAMEWEEKS.map((gw) => ({
         text: `${t('fantasy.gameweek')} ${gw}`,
         onPress: () => setStartGW(gw),
@@ -65,12 +65,12 @@ export function CreateLeagueScreen({ navigation }: Props) {
 
   const handleCreate = useCallback(async () => {
     if (!user) {
-      Alert.alert(t('leagues.signInRequired'), t('leagues.signInToCreate'));
+      crossPlatformAlert(t('leagues.signInRequired'), t('leagues.signInToCreate'));
       return;
     }
     const name = leagueName.trim();
     if (name.length < 3 || name.length > 30) {
-      Alert.alert(t('leagues.invalidName'), t('leagues.enterLeagueName'));
+      crossPlatformAlert(t('leagues.invalidName'), t('leagues.enterLeagueName'));
       return;
     }
 
@@ -109,7 +109,7 @@ export function CreateLeagueScreen({ navigation }: Props) {
       setCreatedCode(code);
       setStep('success');
     } catch (e: any) {
-      Alert.alert(t('common.error'), e?.message || t('leagues.createFailed'));
+      crossPlatformAlert(t('common.error'), e?.message || t('leagues.createFailed'));
     } finally {
       setCreating(false);
     }

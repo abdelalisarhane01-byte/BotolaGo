@@ -5,10 +5,10 @@ import {
   ScrollView,
   StyleSheet,
   Pressable,
-  Alert,
   TextInput,
   ActivityIndicator,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -119,10 +119,10 @@ export function ManageAccountScreen({ navigation }: Props) {
     setSavingName(true);
     try {
       await updateProfile(user.id, { username: trimmed });
-      Alert.alert(t('account.success'), t('account.profileUpdated'));
+      crossPlatformAlert(t('account.success'), t('account.profileUpdated'));
       setExpandedSection(null);
     } catch (err: any) {
-      Alert.alert(t('common.error'), err?.message ?? t('account.updateFailed'));
+      crossPlatformAlert(t('common.error'), err?.message ?? t('account.updateFailed'));
     } finally {
       setSavingName(false);
     }
@@ -136,10 +136,10 @@ export function ManageAccountScreen({ navigation }: Props) {
     try {
       const { error } = await supabase.auth.updateUser({ email: trimmed });
       if (error) throw error;
-      Alert.alert(t('account.success'), t('account.emailUpdateSent'));
+      crossPlatformAlert(t('account.success'), t('account.emailUpdateSent'));
       setExpandedSection(null);
     } catch (err: any) {
-      Alert.alert(t('common.error'), err?.message ?? t('account.updateFailed'));
+      crossPlatformAlert(t('common.error'), err?.message ?? t('account.updateFailed'));
     } finally {
       setSavingEmail(false);
     }
@@ -147,11 +147,11 @@ export function ManageAccountScreen({ navigation }: Props) {
 
   async function handleSavePassword() {
     if (newPassword.length < 8) {
-      Alert.alert(t('common.error'), t('account.passwordMinLength'));
+      crossPlatformAlert(t('common.error'), t('account.passwordMinLength'));
       return;
     }
     if (newPassword !== confirmPassword) {
-      Alert.alert(t('common.error'), t('auth.passwordRequirements.length'));
+      crossPlatformAlert(t('common.error'), t('auth.passwordRequirements.length'));
       return;
     }
 
@@ -159,12 +159,12 @@ export function ManageAccountScreen({ navigation }: Props) {
     try {
       const { error } = await supabase.auth.updateUser({ password: newPassword });
       if (error) throw error;
-      Alert.alert(t('account.success'), t('account.passwordUpdated'));
+      crossPlatformAlert(t('account.success'), t('account.passwordUpdated'));
       setNewPassword('');
       setConfirmPassword('');
       setExpandedSection(null);
     } catch (err: any) {
-      Alert.alert(t('common.error'), err?.message ?? t('account.updateFailed'));
+      crossPlatformAlert(t('common.error'), err?.message ?? t('account.updateFailed'));
     } finally {
       setSavingPassword(false);
     }

@@ -8,10 +8,10 @@ import {
   Pressable,
   Modal,
   TextInput,
-  Alert,
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -262,7 +262,7 @@ export function CreateTeamScreen({ navigation }: Props) {
     if (!isComplete) return;
     const currentUser = userRef.current;
     if (!currentUser) {
-      Alert.alert(
+      crossPlatformAlert(
         t('auth.loginRequired', { defaultValue: 'Login Required' }),
         t('auth.loginToSave', { defaultValue: 'Please log in to save your squad.' }),
       );
@@ -284,13 +284,13 @@ export function CreateTeamScreen({ navigation }: Props) {
       );
       if (upsertError) throw upsertError;
 
-      Alert.alert(
+      crossPlatformAlert(
         t('fantasy.squadSaved', { defaultValue: 'Squad Saved!' }),
         t('fantasy.squadSavedMsg', { defaultValue: 'Your 15-player squad has been saved.' }),
         [{ text: 'OK', onPress: () => navigation.goBack() }],
       );
     } catch (e: any) {
-      Alert.alert(t('common.error'), e?.message || 'Failed to save squad');
+      crossPlatformAlert(t('common.error'), e?.message || 'Failed to save squad');
     } finally {
       setSaving(false);
     }

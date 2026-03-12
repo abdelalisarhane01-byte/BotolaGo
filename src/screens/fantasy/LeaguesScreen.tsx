@@ -7,10 +7,10 @@ import {
   Pressable,
   TextInput,
   Modal,
-  Alert,
   RefreshControl,
   ActivityIndicator,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -130,11 +130,11 @@ export function LeaguesScreen({ navigation }: Props) {
 
   const handleJoinLeague = useCallback(async () => {
     if (!user) {
-      Alert.alert(t('leagues.signInRequired'), t('leagues.signInToJoin'));
+      crossPlatformAlert(t('leagues.signInRequired'), t('leagues.signInToJoin'));
       return;
     }
     if (!joinCode.trim()) {
-      Alert.alert(t('leagues.invalidCode'), t('leagues.enterLeagueCode'));
+      crossPlatformAlert(t('leagues.invalidCode'), t('leagues.enterLeagueCode'));
       return;
     }
 
@@ -147,7 +147,7 @@ export function LeaguesScreen({ navigation }: Props) {
         .single();
 
       if (lookupErr || !league) {
-        Alert.alert(t('leagues.notFound'), t('leagues.notFoundMsg'));
+        crossPlatformAlert(t('leagues.notFound'), t('leagues.notFoundMsg'));
         return;
       }
 
@@ -159,7 +159,7 @@ export function LeaguesScreen({ navigation }: Props) {
         .maybeSingle();
 
       if (existing) {
-        Alert.alert(t('leagues.alreadyJoined'), t('leagues.alreadyJoinedMsg'));
+        crossPlatformAlert(t('leagues.alreadyJoined'), t('leagues.alreadyJoinedMsg'));
         return;
       }
 
@@ -168,12 +168,12 @@ export function LeaguesScreen({ navigation }: Props) {
         .insert({ league_id: league.id, user_id: user.id });
       if (joinErr) throw joinErr;
 
-      Alert.alert(t('leagues.joined'), t('leagues.joinedMsg'));
+      crossPlatformAlert(t('leagues.joined'), t('leagues.joinedMsg'));
       setJoinCode('');
       setShowJoinModal(false);
       loadData();
     } catch (e: any) {
-      Alert.alert(t('common.error'), e?.message || t('leagues.joinFailed'));
+      crossPlatformAlert(t('common.error'), e?.message || t('leagues.joinFailed'));
     } finally {
       setActionLoading(false);
     }

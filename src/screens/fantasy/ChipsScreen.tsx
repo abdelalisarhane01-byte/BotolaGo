@@ -5,9 +5,9 @@ import {
   ScrollView,
   StyleSheet,
   Pressable,
-  Alert,
   RefreshControl,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
@@ -114,7 +114,7 @@ export function ChipsScreen({ navigation }: Props) {
       const usesLeft = MAX_USES - (chipUsage[chipType] || 0);
 
       if (activeChip === chipType) {
-        Alert.alert(
+        crossPlatformAlert(
           t('chips.deactivateTitle'),
           t('chips.deactivateMsg'),
           [
@@ -143,7 +143,7 @@ export function ChipsScreen({ navigation }: Props) {
                     [chipType]: Math.max(0, (prev[chipType] || 0) - 1),
                   }));
                 } catch (e: any) {
-                  Alert.alert(t('common.error'), e?.message || 'Failed');
+                  crossPlatformAlert(t('common.error'), e?.message || 'Failed');
                 }
               },
             },
@@ -153,16 +153,16 @@ export function ChipsScreen({ navigation }: Props) {
       }
 
       if (usesLeft <= 0) {
-        Alert.alert(t('chips.exhausted'), t('chips.exhaustedMsg'));
+        crossPlatformAlert(t('chips.exhausted'), t('chips.exhaustedMsg'));
         return;
       }
 
       if (activeChip) {
-        Alert.alert(t('chips.anotherActive'), t('chips.anotherActiveMsg'));
+        crossPlatformAlert(t('chips.anotherActive'), t('chips.anotherActiveMsg'));
         return;
       }
 
-      Alert.alert(
+      crossPlatformAlert(
         t('chips.activateTitle'),
         `${t('chips.activateConfirm', { chip: chipName, gw: currentGameweek })}`,
         [
@@ -192,7 +192,7 @@ export function ChipsScreen({ navigation }: Props) {
                   [chipType]: (prev[chipType] || 0) + 1,
                 }));
               } catch (e: any) {
-                Alert.alert(t('common.error'), e?.message || 'Failed');
+                crossPlatformAlert(t('common.error'), e?.message || 'Failed');
               }
             },
           },

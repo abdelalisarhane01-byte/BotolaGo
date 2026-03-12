@@ -1,5 +1,6 @@
 import React from 'react';
-import { View, Text, StyleSheet, Pressable, Alert } from 'react-native';
+import { View, Text, StyleSheet, Pressable } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { useTranslation } from 'react-i18next';
 import type { SidelinedEntry } from '../../hooks/useSidelined';
 
@@ -22,7 +23,7 @@ export function InjuryBadge({ entry, size = 14 }: Props) {
     const endInfo = entry.endDate
       ? `Expected return: ${entry.endDate}`
       : 'Return date unknown';
-    Alert.alert(
+    crossPlatformAlert(
       t(`players.${config.label}`),
       `${entry.category}\n${endInfo}`,
     );

@@ -7,9 +7,9 @@ import {
   Pressable,
   KeyboardAvoidingView,
   Platform,
-  Alert,
   ActivityIndicator,
 } from 'react-native';
+import { crossPlatformAlert } from '../../utils/alert';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
@@ -63,7 +63,7 @@ export function TeamNameScreen({ navigation }: Props) {
 
       navigation.replace('CreateTeam');
     } catch (e: any) {
-      Alert.alert(t('common.error'), e?.message || t('fantasy.saveFailed', { defaultValue: 'Failed to save team name' }));
+      crossPlatformAlert(t('common.error'), e?.message || t('fantasy.saveFailed', { defaultValue: 'Failed to save team name' }));
       setSaving(false);
     }
   }, [teamName, isValid, user, profile, navigation, t]);
