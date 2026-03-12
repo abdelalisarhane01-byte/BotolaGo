@@ -50,8 +50,8 @@
 
 | Check | Status | Details |
 |-------|--------|---------|
-| **RLS enabled on all tables** | **PASS** | 20 tables have `ENABLE ROW LEVEL SECURITY`: profiles, cache, teams, players, articles, fantasy_teams, fantasy_chips, fantasy_transfers, fantasy_gameweek_history, fantasy_leagues, fantasy_league_members, quiz_questions, set_piece_takers, cached_fixtures, scoring_rules, score_calculation_log, player_gameweek_points, player_price_history, admin_audit_log, score_corrections. |
-| **Non-admin users blocked from admin** | **PASS** | Admin tables (`admin_audit_log`, `score_corrections`) use `auth.role() = 'service_role'` policies. Admin dashboard uses `useAuth` with email-based admin verification. Edge Functions require service role key or CRON secret. |
+| **RLS enabled on all tables** | **PASS** | 22 tables have `ENABLE ROW LEVEL SECURITY`. Originally `player_ratings` and `quiz_scores` were missing RLS — fixed in `20260316_rls_security_fixes.sql`. |
+| **Non-admin users blocked from admin** | **PASS** | Admin tables use `service_role` policies. Admin dashboard uses `useAuth` with `is_admin` check. `process-gameweek` Edge Function restricted to admin/service-role/CRON only (non-admin users get 403). |
 | **Users cannot modify other teams** | **PASS** | `fantasy_teams` RLS: `auth.uid() = user_id` for INSERT/UPDATE. `fantasy_chips`, `fantasy_transfers`, `fantasy_gameweek_history` similarly scoped. All service layer functions pass `userId` parameter. |
 | **API keys in env vars** | **PASS** | `SPORTMONKS_API_TOKEN` imported from `@env` (react-native-dotenv). Edge Functions use `Deno.env.get()` for `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SPORTMONKS_TOKEN`, `CRON_SECRET`. No hardcoded secrets found in source. |
 | **Login rate limiting** | **PASS** | 5-attempt limit with 60-second lockout added to `LoginScreen`. Supabase also provides built-in API-level rate limiting. |

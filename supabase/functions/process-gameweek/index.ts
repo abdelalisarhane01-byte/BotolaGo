@@ -799,14 +799,27 @@ Deno.serve(async (req: Request) => {
     const isCronCall = cronSecret && token === cronSecret;
 
     if (!isServiceRole && !isCronCall) {
-      // Verify as a Supabase JWT — must be a valid authenticated user
+      // Verify as a Supabase JWT — must be an admin user
       const verifyClient = createClient(supabaseUrl, supabaseServiceKey);
       const { data: { user }, error: authError } = await verifyClient.auth.getUser(token);
       if (authError || !user) {
         log({ step: "auth_failed", detail: authError?.message ?? "Invalid token" });
         return errorResponse("Unauthorized", "UNAUTHORIZED", 401, corsHeaders);
       }
-      log({ step: "auth_verified", detail: user.id });
+
+      // Only admin users can trigger scoring manually
+      const { data: profile } = await verifyClient
+        .from("profiles")
+        .select("is_admin")
+        .eq("id", user.id)
+        .single();
+
+      if (!profile?.is_admin) {
+        log({ step: "auth_denied", detail: `Non-admin user ${user.id} attempted to trigger scoring` });
+        return errorResponse("Admin access required", "FORBIDDEN", 403, corsHeaders);
+      }
+
+      log({ step: "auth_verified", detail: `Admin user ${user.id}` });
     }
 
     const supabase = createClient(supabaseUrl, supabaseServiceKey);
