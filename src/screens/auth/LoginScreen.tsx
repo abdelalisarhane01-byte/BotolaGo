@@ -3,7 +3,6 @@ import {
   View,
   Text,
   StyleSheet,
-  TextInput,
   Pressable,
   KeyboardAvoidingView,
   Platform,
@@ -15,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { Header, Button } from '../../components/common';
+import { Header, Button, AppTextInput } from '../../components/common';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../services/supabase';
 import { typography, spacing, borderRadius } from '../../core/theme';
@@ -148,23 +147,21 @@ export function LoginScreen({ navigation }: Props) {
           <Text style={[styles.or, { color: colors.text }]}>{t('common.or')}</Text>
 
           <Text style={[styles.label, { color: colors.text }]}>{t('auth.email')}</Text>
-          <TextInput
-            style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+          <AppTextInput
+            style={styles.input}
             value={email}
             onChangeText={(text) => { setEmail(text); setError(''); }}
             placeholder={t('auth.emailPlaceholder')}
-            placeholderTextColor={colors.border}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
           />
           <Text style={[styles.label, { color: colors.text }]}>{t('auth.password')}</Text>
-          <TextInput
-            style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+          <AppTextInput
+            style={styles.input}
             value={password}
             onChangeText={(text) => { setPassword(text); setError(''); }}
             placeholder={t('auth.password')}
-            placeholderTextColor={colors.border}
             secureTextEntry
             autoCapitalize="none"
           />

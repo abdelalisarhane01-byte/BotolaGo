@@ -4,7 +4,6 @@ import {
   Text,
   StyleSheet,
   ScrollView,
-  TextInput,
   Pressable,
   KeyboardAvoidingView,
   Platform,
@@ -16,7 +15,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { Header, Button } from '../../components/common';
+import { Header, Button, AppTextInput } from '../../components/common';
 import { useAuth } from '../../context/AuthContext';
 import { typography, spacing, borderRadius } from '../../core/theme';
 import type { OnboardingStackParamList } from '../../core/navigation';
@@ -139,12 +138,11 @@ export function CreatePasswordScreen({ navigation }: Props) {
           <Text style={[styles.or, { color: colors.text }]}>{t('common.or')}</Text>
 
           <Text style={[styles.label, { color: colors.text }]}>{t('auth.email')}</Text>
-          <TextInput
-            style={[styles.input, { borderColor: colors.border, color: colors.text }]}
+          <AppTextInput
+            style={styles.input}
             value={email}
             onChangeText={setEmail}
             placeholder={t('auth.emailPlaceholder')}
-            placeholderTextColor={colors.border}
             keyboardType="email-address"
             autoCapitalize="none"
             autoCorrect={false}
@@ -152,12 +150,11 @@ export function CreatePasswordScreen({ navigation }: Props) {
 
           <Text style={[styles.label, { color: colors.text }]}>{t('auth.createPassword')}</Text>
           <View style={styles.passwordWrap}>
-            <TextInput
-              style={[styles.input, styles.passwordInput, { borderColor: colors.border, color: colors.text }]}
+            <AppTextInput
+              style={[styles.input, styles.passwordInput]}
               value={password}
               onChangeText={setPassword}
               placeholder={t('auth.password')}
-              placeholderTextColor={colors.border}
               secureTextEntry={!showPassword}
               autoCapitalize="none"
             />
