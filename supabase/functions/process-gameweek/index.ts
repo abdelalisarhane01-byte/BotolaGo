@@ -9,6 +9,7 @@
 // Returns: { gameweek, teamsProcessed, matchesScored }
 
 import { createClient, SupabaseClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { successResponse, errorResponse } from "../shared/response.ts";
 
 // Shared scoring modules
 import type {
@@ -786,10 +787,7 @@ Deno.serve(async (req: Request) => {
     }
 
     if (!authHeader) {
-      return new Response(
-        JSON.stringify({ success: false, error: "Missing authorization header" }),
-        { status: 401, headers: corsHeaders },
-      );
+      return errorResponse("Missing authorization header", "UNAUTHORIZED", 401, corsHeaders);
     }
 
     const token = authHeader.replace("Bearer ", "");
@@ -806,10 +804,7 @@ Deno.serve(async (req: Request) => {
       const { data: { user }, error: authError } = await verifyClient.auth.getUser(token);
       if (authError || !user) {
         log({ step: "auth_failed", detail: authError?.message ?? "Invalid token" });
-        return new Response(
-          JSON.stringify({ success: false, error: "Unauthorized" }),
-          { status: 401, headers: corsHeaders },
-        );
+        return errorResponse("Unauthorized", "UNAUTHORIZED", 401, corsHeaders);
       }
       log({ step: "auth_verified", detail: user.id });
     }
@@ -826,10 +821,7 @@ Deno.serve(async (req: Request) => {
         const body = await req.json();
         if (body.gameweek !== undefined) {
           if (typeof body.gameweek !== "number" || body.gameweek < 1 || body.gameweek > 38 || !Number.isInteger(body.gameweek)) {
-            return new Response(
-              JSON.stringify({ success: false, error: "gameweek must be integer 1-38" }),
-              { status: 400, headers: corsHeaders },
-            );
+            return errorResponse("gameweek must be integer 1-38", "BAD_REQUEST", 400, corsHeaders);
           }
           forceGameweek = body.gameweek;
         }
@@ -844,10 +836,7 @@ Deno.serve(async (req: Request) => {
     log({ step: "fetch_fixtures_complete", detail: `${allFixtures.length} fixtures` });
 
     if (allFixtures.length === 0) {
-      return new Response(
-        JSON.stringify({ success: false, error: "No fixtures found for the season" }),
-        { status: 200, headers: corsHeaders },
-      );
+      return errorResponse("No fixtures found for the season", "NOT_FOUND", 200, corsHeaders);
     }
 
     let gameweekToScore: { gameweekNumber: number; roundId: number; fixtures: SportMonksFixture[] } | null = null;
@@ -858,39 +847,34 @@ Deno.serve(async (req: Request) => {
       if (targetIndex >= 0 && targetIndex < rounds.length) {
         const round = rounds[targetIndex];
         if (!round.allFinished) {
-          return new Response(
-            JSON.stringify({ success: false, error: `GW${forceGameweek} not yet complete` }),
-            { status: 200, headers: corsHeaders },
-          );
+          return errorResponse(`GW${forceGameweek} not yet complete`, "GAMEWEEK_INCOMPLETE", 200, corsHeaders);
         }
         gameweekToScore = { gameweekNumber: forceGameweek, roundId: round.roundId, fixtures: round.fixtures };
       } else {
-        return new Response(
-          JSON.stringify({ success: false, error: `GW${forceGameweek} not found (${rounds.length} rounds)` }),
-          { status: 200, headers: corsHeaders },
-        );
+        return errorResponse(`GW${forceGameweek} not found (${rounds.length} rounds)`, "NOT_FOUND", 200, corsHeaders);
       }
     } else {
       gameweekToScore = await findGameweekToScore(supabase, allFixtures);
     }
 
     if (!gameweekToScore) {
-      return new Response(
-        JSON.stringify({
-          success: true,
+      return successResponse(
+        {
           message: "No gameweek requires scoring. All completed gameweeks have been processed.",
-          gameweek: null, teamsProcessed: 0, matchesScored: 0,
-        }),
-        { status: 200, headers: corsHeaders },
+          gameweek: null,
+          teamsProcessed: 0,
+          matchesScored: 0,
+        },
+        corsHeaders,
       );
     }
 
     const result = await processGameweek(supabase, gameweekToScore.gameweekNumber, gameweekToScore.fixtures, rules);
 
-    return new Response(JSON.stringify({ success: true, ...result }), { status: 200, headers: corsHeaders });
+    return successResponse(result, corsHeaders);
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";
     log({ step: "fatal_error", detail: message });
-    return new Response(JSON.stringify({ success: false, error: message }), { status: 500, headers: corsHeaders });
+    return errorResponse(message, "INTERNAL_ERROR", 500, corsHeaders);
   }
 });

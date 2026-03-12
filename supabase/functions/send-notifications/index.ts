@@ -11,6 +11,7 @@
 // Invoke: supabase functions invoke send-notifications --body '{"type":"match_start","data":{...}}'
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+import { successResponse, errorResponse } from '../shared/response.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -193,10 +194,7 @@ Deno.serve(async (req) => {
 
   // Only accept POST
   if (req.method !== 'POST') {
-    return new Response(
-      JSON.stringify({ error: 'Method not allowed. Use POST.' }),
-      { status: 405, headers: { 'Content-Type': 'application/json' } },
-    );
+    return errorResponse('Method not allowed. Use POST.', 'METHOD_NOT_ALLOWED', 405);
   }
 
   // Auth check: require service role key or CRON secret
@@ -205,11 +203,11 @@ Deno.serve(async (req) => {
   const cronSecret = Deno.env.get("CRON_SECRET");
 
   if (!authHeader) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+    return errorResponse("Unauthorized", "UNAUTHORIZED", 401);
   }
   const token = authHeader.replace("Bearer ", "");
   if (token !== serviceKey && !(cronSecret && token === cronSecret)) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+    return errorResponse("Unauthorized", "UNAUTHORIZED", 401);
   }
 
   // Parse request body
@@ -217,10 +215,7 @@ Deno.serve(async (req) => {
   try {
     payload = await req.json();
   } catch {
-    return new Response(
-      JSON.stringify({ error: 'Invalid JSON body' }),
-      { status: 400, headers: { 'Content-Type': 'application/json' } },
-    );
+    return errorResponse('Invalid JSON body', 'BAD_REQUEST', 400);
   }
 
   // Validate type
@@ -233,11 +228,10 @@ Deno.serve(async (req) => {
   ];
 
   if (!payload.type || !validTypes.includes(payload.type)) {
-    return new Response(
-      JSON.stringify({
-        error: `Invalid type. Must be one of: ${validTypes.join(', ')}`,
-      }),
-      { status: 400, headers: { 'Content-Type': 'application/json' } },
+    return errorResponse(
+      `Invalid type. Must be one of: ${validTypes.join(', ')}`,
+      'BAD_REQUEST',
+      400,
     );
   }
 
@@ -249,17 +243,11 @@ Deno.serve(async (req) => {
 
   if (dbError) {
     console.error('[send-notifications] DB error:', dbError.message);
-    return new Response(
-      JSON.stringify({ error: 'Failed to fetch push tokens' }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } },
-    );
+    return errorResponse('Failed to fetch push tokens', 'INTERNAL_ERROR', 500);
   }
 
   if (!profiles || profiles.length === 0) {
-    return new Response(
-      JSON.stringify({ sent: 0, failed: 0, message: 'No registered tokens found' }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } },
-    );
+    return successResponse({ sent: 0, failed: 0, message: 'No registered tokens found' });
   }
 
   // Build notification content
@@ -285,10 +273,7 @@ Deno.serve(async (req) => {
     }));
 
   if (messages.length === 0) {
-    return new Response(
-      JSON.stringify({ sent: 0, failed: 0, message: 'No valid Expo push tokens' }),
-      { status: 200, headers: { 'Content-Type': 'application/json' } },
-    );
+    return successResponse({ sent: 0, failed: 0, message: 'No valid Expo push tokens' });
   }
 
   // Send in chunks of 100 (Expo Push API limit)
@@ -307,13 +292,10 @@ Deno.serve(async (req) => {
     `[send-notifications] type=${payload.type} sent=${totalSent} failed=${totalFailed} total_tokens=${messages.length}`,
   );
 
-  return new Response(
-    JSON.stringify({
-      sent: totalSent,
-      failed: totalFailed,
-      total_tokens: messages.length,
-      type: payload.type,
-    }),
-    { status: 200, headers: { 'Content-Type': 'application/json' } },
-  );
+  return successResponse({
+    sent: totalSent,
+    failed: totalFailed,
+    total_tokens: messages.length,
+    type: payload.type,
+  });
 });

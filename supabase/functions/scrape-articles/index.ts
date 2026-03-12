@@ -4,6 +4,7 @@
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { DOMParser } from 'https://deno.land/x/deno_dom@v0.1.38/deno-dom-wasm.ts';
+import { successResponse, errorResponse } from '../shared/response.ts';
 
 const supabaseUrl = Deno.env.get('SUPABASE_URL')!;
 const supabaseKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
@@ -165,11 +166,11 @@ Deno.serve(async (req) => {
   const cronSecret = Deno.env.get("CRON_SECRET");
 
   if (!authHeader) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+    return errorResponse("Unauthorized", "UNAUTHORIZED", 401);
   }
   const token = authHeader.replace("Bearer ", "");
   if (token !== serviceKey && !(cronSecret && token === cronSecret)) {
-    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+    return errorResponse("Unauthorized", "UNAUTHORIZED", 401);
   }
 
   let inserted = 0;
@@ -217,8 +218,5 @@ Deno.serve(async (req) => {
     timestamp: new Date().toISOString(),
   }));
 
-  return new Response(
-    JSON.stringify({ success: true, inserted, skipped }),
-    { headers: { 'Content-Type': 'application/json' } },
-  );
+  return successResponse({ inserted, skipped });
 });
