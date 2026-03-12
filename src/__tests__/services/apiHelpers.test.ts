@@ -1,5 +1,5 @@
-import { describe, it, expect } from 'vitest';
-import { validateSportMonksResponse, encodeSearchQuery } from '../../services/apiHelpers';
+import { describe, it, expect, vi } from 'vitest';
+import { validateSportMonksResponse, encodeSearchQuery, logApiError } from '../../services/apiHelpers';
 
 describe('validateSportMonksResponse', () => {
   it('returns data array from valid response', () => {
@@ -26,5 +26,26 @@ describe('encodeSearchQuery', () => {
 
   it('trims whitespace', () => {
     expect(encodeSearchQuery('  hello  ')).toBe('hello');
+  });
+});
+
+describe('logApiError', () => {
+  it('logs structured error with status', () => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    logApiError('/fixtures', { response: { status: 429, data: { message: 'Rate limited' } } });
+    expect(spy).toHaveBeenCalledOnce();
+    const logged = JSON.parse(spy.mock.calls[0][0]);
+    expect(logged.type).toBe('api_error');
+    expect(logged.endpoint).toBe('/fixtures');
+    expect(logged.status).toBe(429);
+    spy.mockRestore();
+  });
+
+  it('handles network errors without response', () => {
+    const spy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    logApiError('/players', { message: 'Network Error' });
+    const logged = JSON.parse(spy.mock.calls[0][0]);
+    expect(logged.status).toBe('NETWORK_ERROR');
+    spy.mockRestore();
   });
 });
