@@ -131,6 +131,9 @@ async function sendExpoPushChunk(
   let failed = 0;
 
   try {
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 30000);
+
     const response = await fetch(EXPO_PUSH_URL, {
       method: 'POST',
       headers: {
@@ -139,7 +142,9 @@ async function sendExpoPushChunk(
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(messages),
+      signal: controller.signal,
     });
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
       console.error(
@@ -174,12 +179,37 @@ async function sendExpoPushChunk(
 // ─── Main handler ───────────────────────────────────────────────────────────
 
 Deno.serve(async (req) => {
+  // CORS preflight
+  if (req.method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': Deno.env.get('ALLOWED_ORIGIN') || '*',
+        'Access-Control-Allow-Headers': 'authorization, content-type',
+        'Access-Control-Allow-Methods': 'POST, OPTIONS',
+      },
+    });
+  }
+
   // Only accept POST
   if (req.method !== 'POST') {
     return new Response(
       JSON.stringify({ error: 'Method not allowed. Use POST.' }),
       { status: 405, headers: { 'Content-Type': 'application/json' } },
     );
+  }
+
+  // Auth check: require service role key or CRON secret
+  const authHeader = req.headers.get("authorization");
+  const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+  const cronSecret = Deno.env.get("CRON_SECRET");
+
+  if (!authHeader) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
+  }
+  const token = authHeader.replace("Bearer ", "");
+  if (token !== serviceKey && !(cronSecret && token === cronSecret)) {
+    return new Response(JSON.stringify({ error: "Unauthorized" }), { status: 401 });
   }
 
   // Parse request body
