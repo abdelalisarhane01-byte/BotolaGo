@@ -2,46 +2,11 @@
  * Botola Go Design System
  * Brand colors: #0055FF (primary), #0044CC (dark), #3B82F6 (light)
  * Fonts: Tajawal (display/headlines), Rubik (body/UI)
+ *
+ * IMPORTANT: Colors are NOT exported from this file.
+ * Always use `useAppTheme()` from ThemeContext for colors.
+ * This ensures dark mode works correctly.
  */
-
-export const colors = {
-  // Brand
-  primary: '#0055FF',
-  primaryDark: '#0044CC',
-  primaryLight: '#3B82F6',
-  primaryAccent: '#0055FF',
-  primaryGradient: ['#0044CC', '#0055FF'] as const,
-  accent: '#FFD700',
-
-  // Surfaces & text
-  textPrimary: '#1A1A2E',
-  textSecondary: '#6B7280',
-  textWhite: '#FFFFFF',
-  surfaceWhite: '#FFFFFF',
-  surfaceLight: '#F8FAFC',
-
-  // UI
-  scoreBadge: '#0055FF',
-  border: '#E5E7EB',
-  borderLight: '#F1F5F9',
-
-  // Onboarding / CTA (pink from reference)
-  accentPink: '#FF2882',
-
-  // Semantic
-  success: '#10B981',
-  error: '#EF4444',
-  warning: '#F59E0B',
-
-  // Player ratings
-  ratingLow: '#EF4444',        // 0-40
-  ratingMedium: '#F59E0B',     // 41-60
-  ratingGood: '#10B981',       // 61-80
-  ratingExcellent: '#0055FF',  // 81-100
-
-  // Tab
-  tabInactive: '#9CA3AF',
-} as const;
 
 // ─── Font Families ───────────────────────────────────────────────────────────
 // Display: Tajawal — Arabic-first, bold geometric, used for headlines and scores
@@ -157,7 +122,6 @@ export const borderRadius = {
 } as const;
 
 export const theme = {
-  colors,
   fontFamily,
   typography,
   spacing,
