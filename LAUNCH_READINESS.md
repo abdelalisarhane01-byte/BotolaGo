@@ -119,12 +119,12 @@
 
 ### Important (Should Fix Before Launch)
 
-| # | Issue | Severity | Recommendation |
-|---|-------|----------|----------------|
-| 1 | **No README.md** | Important | Create README with architecture overview, setup steps, env var list, deployment guide. **Timeline: 1-2 hours.** |
-| 2 | **No .env.example** | Important | Create `.env.example` listing all required variables with placeholder values. **Timeline: 15 minutes.** |
-| 3 | **No login rate limiting** | Important | Add exponential backoff or attempt counting to `LoginScreen`. Supabase has built-in rate limiting at the API level, but app-level throttling prevents brute force UX abuse. **Timeline: 30 minutes.** |
-| 4 | **Pre-existing TS error in gameweekManager.ts** | Important | Fix incomplete return type in `isTransferWindowOpen()` catch block — missing `deadline`, `gameweek`, `message` properties. **Timeline: 10 minutes.** |
+| # | Issue | Severity | Status |
+|---|-------|----------|--------|
+| 1 | ~~No README.md~~ | Important | **FIXED** — `README.md` created with architecture, setup, env vars, deployment guide. |
+| 2 | ~~No .env.example~~ | Important | **FIXED** — `.env.example` created with all required variables. |
+| 3 | ~~No login rate limiting~~ | Important | **FIXED** — Added 5-attempt limit with 60s lockout in `LoginScreen`. |
+| 4 | ~~Pre-existing TS error in gameweekManager.ts~~ | Important | **FIXED** — Complete return type in `isTransferWindowOpen()` catch block. |
 
 ### Minor (Fix Post-Launch)
 
@@ -140,7 +140,7 @@
 
 ## 8. Final Recommendation
 
-### **READY TO LAUNCH** (with 4 important fixes recommended before go-live)
+### **READY TO LAUNCH** — All important issues resolved
 
 The app is functionally complete with all core fantasy gameplay features operational:
 
@@ -149,14 +149,11 @@ The app is functionally complete with all core fantasy gameplay features operati
 - **3 Edge Functions** for gameweek processing, notifications, and article scraping
 - **Admin dashboard** with 10 management pages and audit logging
 - **Database layer** with 20+ tables, all with RLS enabled, 30+ indexes
-- **Security** is solid: env-based secrets, RLS on all tables, user-scoped data access, auth-protected Edge Functions
+- **Security** is solid: env-based secrets, RLS on all tables, user-scoped data access, auth-protected Edge Functions, login rate limiting
 - **Performance patterns** are correct: FlatList everywhere, proper memoization, indexed queries
+- **Documentation** complete: README with setup/deploy instructions, .env.example
 
-**Pre-launch checklist (estimated 2 hours total):**
-1. Create `README.md` with setup/deploy instructions
-2. Create `.env.example` with all required variables
-3. Add login attempt throttling
-4. Fix `gameweekManager.ts` type error
+**All 4 pre-launch issues have been resolved.** No blocking issues remain.
 
 **Post-launch roadmap:**
 - Prizes page
