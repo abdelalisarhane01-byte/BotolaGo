@@ -217,6 +217,292 @@ export async function getLeaderboard(limit: number = 50): Promise<LeaderboardEnt
   return (data || []).map((row, i) => ({ ...row, overall_rank: row.overall_rank ?? i + 1 }));
 }
 
+// ─── Player Detail ────────────────────────────────────────────────────────
+
+export interface PlayerDetailRow {
+  id: number;
+  name: string;
+  common_name: string | null;
+  position: string;
+  nationality: string | null;
+  date_of_birth: string | null;
+  height: number | null;
+  weight: number | null;
+  photo_url: string | null;
+  fantasy_price: number | null;
+  total_points: number;
+  team_id: number;
+  teams: { id: number; name: string; short_name: string | null; logo_url: string | null } | null;
+}
+
+export async function getPlayerDetail(playerId: number): Promise<PlayerDetailRow | null> {
+  const { data, error } = await supabase
+    .from('players')
+    .select('*, teams(id, name, short_name, logo_url)')
+    .eq('id', playerId)
+    .single();
+  if (error) return null;
+  return data;
+}
+
+export interface PlayerGwPoints {
+  gameweek: number;
+  total_points: number;
+  minutes_played: number;
+  goals_scored: number;
+  assists: number;
+  clean_sheets: number;
+  goals_conceded: number;
+  yellow_cards: number;
+  red_cards: number;
+  saves: number;
+  bonus: number;
+  points_breakdown: Record<string, number> | null;
+}
+
+export async function getPlayerGameweekPoints(
+  playerId: number,
+  seasonId: number = BOTOLA_SEASON_ID,
+): Promise<PlayerGwPoints[]> {
+  const { data, error } = await supabase
+    .from('player_gameweek_points')
+    .select('gameweek, total_points, minutes_played, goals_scored, assists, clean_sheets, goals_conceded, yellow_cards, red_cards, saves, bonus, points_breakdown')
+    .eq('player_id', playerId)
+    .eq('season_id', seasonId)
+    .order('gameweek', { ascending: true });
+  if (error) return [];
+  return data || [];
+}
+
+export interface PlayerPriceEntry {
+  gameweek: number;
+  price: number;
+}
+
+export async function getPlayerPriceHistory(
+  playerId: number,
+  seasonId: number = BOTOLA_SEASON_ID,
+): Promise<PlayerPriceEntry[]> {
+  const { data, error } = await supabase
+    .from('player_price_history')
+    .select('gameweek, price')
+    .eq('player_id', playerId)
+    .eq('season_id', seasonId)
+    .order('gameweek', { ascending: true });
+  if (error) return [];
+  return data || [];
+}
+
+export async function getPlayerOwnership(
+  playerId: number,
+  seasonId: number = BOTOLA_SEASON_ID,
+): Promise<{ ownershipCount: number; totalTeams: number }> {
+  const { count: totalTeams } = await supabase
+    .from('fantasy_teams')
+    .select('id', { count: 'exact', head: true })
+    .eq('season_id', seasonId);
+
+  const { count: ownershipCount } = await supabase
+    .from('fantasy_teams')
+    .select('id', { count: 'exact', head: true })
+    .eq('season_id', seasonId)
+    .contains('player_ids', [playerId]);
+
+  return {
+    ownershipCount: ownershipCount || 0,
+    totalTeams: totalTeams || 0,
+  };
+}
+
+// ─── Gameweek History ─────────────────────────────────────────────────────
+
+export interface GameweekHistoryRow {
+  id: string;
+  user_id: string;
+  gameweek: number;
+  points: number;
+  player_ids: number[];
+  captain_id: number | null;
+  vice_captain_id: number | null;
+  formation: string | null;
+  chip_used: string | null;
+  transfers_made: number;
+  bench_points: number;
+  overall_rank: number | null;
+}
+
+export async function getGameweekHistory(
+  userId: string,
+  gameweek: number,
+  seasonId: number = BOTOLA_SEASON_ID,
+): Promise<GameweekHistoryRow | null> {
+  const { data, error } = await supabase
+    .from('fantasy_gameweek_history')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('gameweek', gameweek)
+    .eq('season_id', seasonId)
+    .maybeSingle();
+  if (error) return null;
+  return data;
+}
+
+export async function getAllGameweekHistory(
+  userId: string,
+  seasonId: number = BOTOLA_SEASON_ID,
+): Promise<GameweekHistoryRow[]> {
+  const { data, error } = await supabase
+    .from('fantasy_gameweek_history')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('season_id', seasonId)
+    .order('gameweek', { ascending: true });
+  if (error) return [];
+  return data || [];
+}
+
+export async function getGameweekTransfers(
+  userId: string,
+  gameweek: number,
+  seasonId: number = BOTOLA_SEASON_ID,
+): Promise<FantasyTransferRow[]> {
+  const { data, error } = await supabase
+    .from('fantasy_transfers')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('gameweek', gameweek)
+    .eq('season_id', seasonId)
+    .order('transferred_at', { ascending: false });
+  if (error) return [];
+  return data || [];
+}
+
+// ─── Head-to-Head ─────────────────────────────────────────────────────────
+
+export interface UserFantasyProfile {
+  userId: string;
+  username: string;
+  avatarUrl: string | null;
+  teamName: string;
+  totalPoints: number;
+  gwPoints: number;
+  overallRank: number | null;
+  bank: number;
+  playerIds: number[];
+  captainId: number | null;
+  formation: string | null;
+}
+
+export async function getUserFantasyProfile(
+  userId: string,
+  seasonId: number = BOTOLA_SEASON_ID,
+): Promise<UserFantasyProfile | null> {
+  const { data: team } = await supabase
+    .from('fantasy_teams')
+    .select('*')
+    .eq('user_id', userId)
+    .eq('season_id', seasonId)
+    .maybeSingle();
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('username, avatar_url')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (!team) return null;
+
+  return {
+    userId,
+    username: profile?.username || 'Unknown',
+    avatarUrl: profile?.avatar_url || null,
+    teamName: team.team_name,
+    totalPoints: team.total_points || 0,
+    gwPoints: team.gw_points || 0,
+    overallRank: team.overall_rank,
+    bank: team.bank || 0,
+    playerIds: team.player_ids || [],
+    captainId: team.captain_id,
+    formation: team.formation,
+  };
+}
+
+// ─── League Detail ────────────────────────────────────────────────────────
+
+export interface LeagueInfo {
+  id: string;
+  name: string;
+  code: string | null;
+  league_type: string;
+  max_members: number;
+  created_by: string;
+  created_at: string;
+}
+
+export async function getLeagueInfo(leagueId: string): Promise<LeagueInfo | null> {
+  const { data, error } = await supabase
+    .from('fantasy_leagues')
+    .select('*')
+    .eq('id', leagueId)
+    .single();
+  if (error) return null;
+  return data;
+}
+
+export interface LeagueStandingEntry {
+  userId: string;
+  username: string;
+  avatarUrl: string | null;
+  teamName: string;
+  totalPoints: number;
+  gwPoints: number;
+  overallRank: number | null;
+}
+
+export async function getLeagueStandings(
+  leagueId: string,
+  seasonId: number = BOTOLA_SEASON_ID,
+): Promise<LeagueStandingEntry[]> {
+  const { data: members } = await supabase
+    .from('fantasy_league_members')
+    .select('user_id')
+    .eq('league_id', leagueId);
+
+  if (!members || members.length === 0) return [];
+
+  const userIds = members.map((m: any) => m.user_id);
+
+  const { data: teams } = await supabase
+    .from('fantasy_teams')
+    .select('user_id, team_name, total_points, gw_points, overall_rank')
+    .eq('season_id', seasonId)
+    .in('user_id', userIds);
+
+  const { data: profiles } = await supabase
+    .from('profiles')
+    .select('id, username, avatar_url')
+    .in('id', userIds);
+
+  const profileMap = new Map(
+    (profiles || []).map((p: any) => [p.id, p]),
+  );
+
+  return (teams || [])
+    .map((t: any) => {
+      const profile = profileMap.get(t.user_id);
+      return {
+        userId: t.user_id,
+        username: profile?.username || 'Unknown',
+        avatarUrl: profile?.avatar_url || null,
+        teamName: t.team_name,
+        totalPoints: t.total_points || 0,
+        gwPoints: t.gw_points || 0,
+        overallRank: t.overall_rank,
+      };
+    })
+    .sort((a: LeagueStandingEntry, b: LeagueStandingEntry) => b.totalPoints - a.totalPoints);
+}
+
 // ─── Utilities ────────────────────────────────────────────────────────────
 
 /** Ensure player_ids are consistently number[] at the DB boundary. */

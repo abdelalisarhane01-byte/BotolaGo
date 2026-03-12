@@ -328,7 +328,7 @@ export function LeaguesScreen({ navigation }: Props) {
           return (
             <Pressable
               style={[styles.leagueCard, { backgroundColor: colors.card, borderColor: colors.border }]}
-              onPress={() => navigation.navigate('Leaderboard')}
+              onPress={() => navigation.navigate('LeagueDetail', { leagueId: item.id })}
               accessibilityLabel={`${item.name}, ${item.member_count} ${t('leagues.membersLabel')}`}
             >
               {/* Avatar with initials */}
