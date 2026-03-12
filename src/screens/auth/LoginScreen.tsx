@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import {
   View,
   Text,
@@ -23,6 +23,8 @@ import type { OnboardingStackParamList } from '../../core/navigation';
 type Props = NativeStackScreenProps<OnboardingStackParamList, 'Login'>;
 
 const LOGIN_TIMEOUT_MS = 10000;
+const MAX_LOGIN_ATTEMPTS = 5;
+const LOCKOUT_DURATION_MS = 60000; // 1 minute lockout after max attempts
 
 /** Map common Supabase error messages to user-friendly strings */
 function friendlyError(message: string): string {
@@ -54,6 +56,8 @@ export function LoginScreen({ navigation }: Props) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [socialLoading, setSocialLoading] = useState<string | null>(null);
+  const loginAttemptsRef = useRef(0);
+  const lockoutUntilRef = useRef<number>(0);
 
   async function handleGoogleLogin() {
     try {
@@ -80,6 +84,14 @@ export function LoginScreen({ navigation }: Props) {
   }
 
   async function handleLogin() {
+    // Rate limiting: check lockout
+    const now = Date.now();
+    if (now < lockoutUntilRef.current) {
+      const remainingSec = Math.ceil((lockoutUntilRef.current - now) / 1000);
+      setError(`Too many login attempts. Please wait ${remainingSec} seconds.`);
+      return;
+    }
+
     try {
       setLoading(true);
       setError('');
@@ -91,10 +103,20 @@ export function LoginScreen({ navigation }: Props) {
       );
 
       await Promise.race([loginPromise, timeoutPromise]);
+      // Login succeeded — reset attempt counter
+      loginAttemptsRef.current = 0;
       // Navigation happens automatically via auth state change in App.tsx
     } catch (err: any) {
-      const rawMessage = err.message || 'Login failed. Please try again.';
-      setError(friendlyError(rawMessage));
+      // Increment attempt counter and enforce lockout
+      loginAttemptsRef.current += 1;
+      if (loginAttemptsRef.current >= MAX_LOGIN_ATTEMPTS) {
+        lockoutUntilRef.current = Date.now() + LOCKOUT_DURATION_MS;
+        loginAttemptsRef.current = 0;
+        setError('Too many failed attempts. Please wait 1 minute before trying again.');
+      } else {
+        const rawMessage = err.message || 'Login failed. Please try again.';
+        setError(friendlyError(rawMessage));
+      }
       setLoading(false);
     }
   }

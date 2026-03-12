@@ -331,7 +331,12 @@ export async function isTransferWindowOpen(): Promise<{
     console.error('[GameweekManager] Failed to check transfer window:', error);
     // Fail-closed: default to closed when we can't determine deadline
     console.warn('Transfer window check failed, defaulting to CLOSED');
-    return { isOpen: false };
+    return {
+      isOpen: false,
+      deadline: null,
+      gameweek: 0,
+      message: 'Transfer window status unavailable. Please try again later.',
+    };
   }
 }
 
