@@ -87,14 +87,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
   },
   title: {
-    fontSize: 18,
-    fontWeight: '700',
-    lineHeight: 24,
+    ...typography.headlineSmall,
   },
   subtitle: {
-    fontSize: 14,
-    fontWeight: '400',
-    lineHeight: 20,
+    ...typography.bodySmall,
     marginTop: 2,
   },
   right: {

@@ -20,7 +20,7 @@ import { useAppTheme } from '../../context/ThemeContext';
 import { Header } from '../../components/common';
 import { FixtureRow } from '../../components/league/FixtureRow';
 import { SkeletonFixtureRow } from '../../components/common/SkeletonLoader';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography } from '../../core/theme';
 import { useFixtures } from '../../hooks/useFootballData';
 import type { Fixture } from '../../data/mockData';
 import type { BotolaStackParamList } from '../../core/BotolaStack';
@@ -117,7 +117,7 @@ const $ = StyleSheet.create({
 
   /* Date section header — FPL: bold, large */
   dateRow: { paddingVertical: 10, paddingHorizontal: 16 },
-  dateText: { fontSize: 16, fontWeight: '800' },
+  dateText: { ...typography.score },
 
   /* States */
   stateWrap: {
@@ -127,8 +127,8 @@ const $ = StyleSheet.create({
     gap: spacing.sm,
     marginTop: spacing.xxl,
   },
-  stateTitle: { fontSize: 18, fontWeight: '700', marginTop: spacing.sm },
-  stateDesc: { fontSize: 14, textAlign: 'center', lineHeight: 20 },
+  stateTitle: { ...typography.headlineSmall, marginTop: spacing.sm },
+  stateDesc: { ...typography.bodySmall, textAlign: 'center' },
   retryBtn: {
     paddingVertical: 12,
     paddingHorizontal: spacing.lg,
@@ -138,5 +138,5 @@ const $ = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  retryText: { fontSize: 15, fontWeight: '700' },
+  retryText: { ...typography.body, fontWeight: '700' as const },
 });

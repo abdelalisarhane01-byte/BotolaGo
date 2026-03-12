@@ -13,7 +13,7 @@ import { Ionicons } from '@expo/vector-icons';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { useTranslation } from 'react-i18next';
 import { useAppTheme } from '../../context/ThemeContext';
-import { spacing, borderRadius } from '../../core/theme';
+import { spacing, borderRadius, typography } from '../../core/theme';
 import { FixtureCard } from '../../components/league/FixtureCard';
 import { TeamLogo } from '../../components/league/TeamLogo';
 import { SkeletonFixtureRow } from '../../components/common/SkeletonLoader';
@@ -149,7 +149,7 @@ export function BotolaScreen({ navigation }: Props) {
                     <Text style={[styles.resultName, { color: colors.text }]} numberOfLines={1}>{r.homeTeam.shortName}</Text>
                   </View>
                   <View style={[styles.resultScore, { backgroundColor: colors.scoreBadge }]}>
-                    <Text style={styles.resultScoreText}>{r.homeScore} - {r.awayScore}</Text>
+                    <Text style={[styles.resultScoreText, { color: colors.textWhite }]}>{r.homeScore} - {r.awayScore}</Text>
                   </View>
                   <View style={[styles.resultTeam, styles.resultTeamAway]}>
                     <TeamLogo team={r.awayTeam} size={24} />
@@ -207,8 +207,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   quickStatLabel: {
-    fontSize: 11,
-    fontWeight: '600',
+    ...typography.labelSmall,
     marginTop: spacing.xs,
   },
   linksCard: {
@@ -254,9 +253,8 @@ const styles = StyleSheet.create({
     marginHorizontal: spacing.sm,
   },
   resultScoreText: {
-    fontSize: 12,
-    fontWeight: '700',
-    color: '#FFFFFF',
+    ...typography.labelSmall,
+    fontWeight: '700' as const,
   },
   bottomSpacer: { height: spacing.xxl },
 });
