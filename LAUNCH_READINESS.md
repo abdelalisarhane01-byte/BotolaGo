@@ -135,6 +135,9 @@
 | 7 | **No formal DOWN migrations** | Minor | All migrations are additive (CREATE TABLE, ADD COLUMN) which is safe. Formal rollback scripts are a nice-to-have for operational confidence. **Timeline: 2-3 hours.** |
 | 8 | **Admin dashboard TS errors** | Minor | The 167 admin errors are path alias resolution issues when compiled from root tsconfig. Admin builds independently via Vite. Not blocking. **Timeline: 1 hour to add tsconfig path mapping.** |
 | 9 | **No dedicated system_errors table** | Minor | Runtime errors aren't systematically captured. `score_calculation_log` and `admin_audit_log` cover scoring and admin ops. A general error sink would improve observability. **Timeline: 2-3 hours.** |
+| 10 | **No `expo-image` for image caching** | Minor | All remote images use bare `<Image>` with no disk/memory caching. Install `expo-image` for automatic caching, progressive loading, and WebP support. **Timeline: 2-3 hours.** |
+| 11 | **No ErrorBoundary component** | Minor | Client-side crashes are invisible in production. Add a React ErrorBoundary at the app root and consider Sentry/Crashlytics for external monitoring. **Timeline: 1-2 hours.** |
+| 12 | **No `React.memo` on FlatList row components** | Minor | Player list items and leaderboard rows could benefit from `React.memo` to prevent unnecessary re-renders. **Timeline: 1 hour.** |
 
 ---
 
@@ -158,7 +161,10 @@ The app is functionally complete with all core fantasy gameplay features operati
 **Post-launch roadmap:**
 - Prizes page
 - Standalone Live Match Center
-- Runtime error monitoring table
+- Runtime error monitoring (system_errors table + Sentry/Crashlytics)
+- ErrorBoundary component at app root
+- Install `expo-image` for image caching
+- `React.memo` on FlatList row components
 - DOWN migration scripts
 
 ---
