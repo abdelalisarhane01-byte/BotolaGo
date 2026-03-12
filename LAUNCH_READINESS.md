@@ -35,13 +35,13 @@
 | **Admin dashboard** | **PASS** | `admin/` directory: Vite + React app with `LoginPage`, `DashboardPage`, `PlayersPage`, `TeamsPage`, `MatchesPage`, `ScoringRulesPage`, `ScoreOperationsPage`, `NewsPage`, `UsersPage`, `SystemLogsPage`. Auth via `useAuth` hook. Audit logging via `admin_audit_log` table. |
 | **Transfer market** | **PASS** | `TransferMarketScreen.tsx` — search (300ms debounce), position filter chips, sort by points/price/form, budget display, free transfers count. `TransferScreen` handles actual transfer execution with validation. |
 | **Mini-leagues** | **PASS** | `CreateLeagueScreen` (create with name/type/max members), `LeaguesScreen` (list user's leagues), `LeagueDetailScreen` (standings, share invite code, tab toggle for Overall/GW). `fantasy_leagues` + `fantasy_league_members` tables with RLS. |
-| **Notifications** | **PASS** | `send-notifications` Edge Function via Expo Push API. 5 event types: `match_start`, `goal_scored`, `match_end`, `transfer_deadline`, `gameweek_results`. Chunked sending (100/batch). Auth protected. |
+| **Notifications** | **PARTIAL** | Server-side push via Expo Push API works (5 event types, chunked sending, auth protected). Client-side push registration + permission flow works. Missing: in-app notification inbox, mark-as-read, tap-to-navigate. |
 | **Player detail** | **PASS** | `PlayerDetailScreen.tsx` — bio card, season stats table, GW points bar chart, price trend chart, ownership %, "Add to Team" CTA. |
 | **Head-to-head** | **PASS** | `HeadToHeadScreen.tsx` — side-by-side user cards, ComparisonRow stats, position breakdown, GW points chart. |
 | **Live match center** | **PARTIAL** | No standalone "Live Match Center" screen. Live data shown in `MatchDetailScreen` + `FantasyScreen` hub. `useLiveScores` hook provides real-time polling. |
-| **Profile** | **PASS** | `ManageAccountScreen` for profile editing. `MoreScreen` hub with settings, account management, history. |
+| **Profile** | **PARTIAL** | `ManageAccountScreen` for profile editing, `MoreScreen` shows avatar + username + email. Missing: dedicated fantasy stats profile view (total points, rank, best GW). |
 | **Prizes page** | **FAIL** | No prizes/rewards page exists in the codebase. |
-| **Help/rules** | **PASS** | `HelpRulesScreen.tsx` in `src/screens/shared/`. |
+| **Help/rules** | **PARTIAL** | `HelpRulesScreen.tsx` has FAQ accordion with 7 categories. Missing: structured scoring points table showing all values by position. |
 | **Gameweek history** | **PASS** | `GameweekHistoryScreen.tsx` — GW selector, points summary card, Starting XI/Bench lists, transfer activity. |
 
 ---
@@ -54,7 +54,7 @@
 | **Non-admin users blocked from admin** | **PASS** | Admin tables (`admin_audit_log`, `score_corrections`) use `auth.role() = 'service_role'` policies. Admin dashboard uses `useAuth` with email-based admin verification. Edge Functions require service role key or CRON secret. |
 | **Users cannot modify other teams** | **PASS** | `fantasy_teams` RLS: `auth.uid() = user_id` for INSERT/UPDATE. `fantasy_chips`, `fantasy_transfers`, `fantasy_gameweek_history` similarly scoped. All service layer functions pass `userId` parameter. |
 | **API keys in env vars** | **PASS** | `SPORTMONKS_API_TOKEN` imported from `@env` (react-native-dotenv). Edge Functions use `Deno.env.get()` for `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SPORTMONKS_TOKEN`, `CRON_SECRET`. No hardcoded secrets found in source. |
-| **Login rate limiting** | **FAIL** | No explicit rate limiting found in auth flow. Supabase handles some built-in rate limiting, but no custom throttling in `LoginScreen` or auth context. |
+| **Login rate limiting** | **PASS** | 5-attempt limit with 60-second lockout added to `LoginScreen`. Supabase also provides built-in API-level rate limiting. |
 | **Invalid/expired tokens rejected** | **PASS** | Edge Functions verify tokens via `supabase.auth.getUser(token)`. Only service role key and CRON secret bypass user auth. Invalid tokens return 401. |
 
 ---
@@ -138,6 +138,9 @@
 | 10 | **No `expo-image` for image caching** | Minor | All remote images use bare `<Image>` with no disk/memory caching. Install `expo-image` for automatic caching, progressive loading, and WebP support. **Timeline: 2-3 hours.** |
 | 11 | **No ErrorBoundary component** | Minor | Client-side crashes are invisible in production. Add a React ErrorBoundary at the app root and consider Sentry/Crashlytics for external monitoring. **Timeline: 1-2 hours.** |
 | 12 | **No `React.memo` on FlatList row components** | Minor | Player list items and leaderboard rows could benefit from `React.memo` to prevent unnecessary re-renders. **Timeline: 1 hour.** |
+| 13 | **No in-app notification inbox** | Minor | Push notifications are sent but there's no screen to view past notifications, mark as read, or tap to navigate to content. **Timeline: 4-6 hours.** |
+| 14 | **No fantasy stats on profile** | Minor | Profile shows basic info but no fantasy performance stats (total points, rank, best GW). **Timeline: 2-3 hours.** |
+| 15 | **Help/rules lacks scoring points table** | Minor | FAQ-style help exists but no structured table showing exact point values by position (like FPL's scoring page). **Timeline: 1-2 hours.** |
 
 ---
 
@@ -161,6 +164,9 @@ The app is functionally complete with all core fantasy gameplay features operati
 **Post-launch roadmap:**
 - Prizes page
 - Standalone Live Match Center
+- In-app notification inbox with mark-as-read and tap-to-navigate
+- Fantasy stats on profile page (total points, rank, best GW)
+- Structured scoring points table in Help/Rules
 - Runtime error monitoring (system_errors table + Sentry/Crashlytics)
 - ErrorBoundary component at app root
 - Install `expo-image` for image caching
